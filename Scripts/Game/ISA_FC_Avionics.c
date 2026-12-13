@@ -167,6 +167,7 @@ class ISA_FC_Avionics
 
 	// autopilot
 	bool m_bPilotEngaged;
+	protected int m_iPitchAp = 1;           // the pitch mode the AP_ buttons set, where there is no PITCH_AP switch
 	protected int m_iPitchWas = 1;
 	protected int m_iRollWas = 1;
 	protected float m_fHoldAltitude;
@@ -597,7 +598,24 @@ class ISA_FC_Avionics
 	//! \param id of a switch or key just worked. \param way +1 or -1 for what the wheel turned, 0 for a press
 	void Worked(ISA_FC_AircraftComponent plane, ISA_FC_Switches switches, string id, int state, int way)
 	{
-		if (id == "CAUTION")
+		// autopilot push buttons, for cockpits that have them in place of the F-16's PITCH switch
+		if (id == "AP_OFF")
+			SetPitchAp(switches, 1);
+		else if (id == "AP_ATT")
+		{
+			if (PitchAp(switches) == 0)
+				SetPitchAp(switches, 1);
+			else
+				SetPitchAp(switches, 0);
+		}
+		else if (id == "AP_ALT")
+		{
+			if (PitchAp(switches) == 2)
+				SetPitchAp(switches, 1);
+			else
+				SetPitchAp(switches, 2);
+		}
+		else if (id == "CAUTION")
 			m_bMaster = false;
 		else if (id == "F_ACK")
 		{
@@ -729,6 +747,26 @@ class ISA_FC_Avionics
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! The pitch autopilot's mode, 0 attitude hold, 1 off, 2 altitude hold: the PITCH_AP switch where the cockpit has one,
+	//! else what its AP_OFF / AP_ATT / AP_ALT buttons last set
+	int PitchAp(ISA_FC_Switches switches)
+	{
+		int mode = -1;
+		if (switches)
+			mode = switches.State("PITCH_AP", -1);
+		if (mode < 0)
+			return m_iPitchAp;
+		return mode;
+	}
+
+	void SetPitchAp(ISA_FC_Switches switches, int mode)
+	{
+		m_iPitchAp = mode;
+		if (switches)
+			switches.Follow("PITCH_AP", mode);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! PITCH: altitude or attitude hold; ROLL: heading bug, attitude or steerpoint. Within +3 / -1 g, 20 degrees a
 	//! second and 30 degrees of bank. A hand on the stick flies, and what it leaves is held
 	void Autopilot(ISA_FC_Switches switches, ISA_FC_State state, ISA_FC_Inputs inputs, ISA_FC_AircraftData data)
@@ -736,7 +774,7 @@ class ISA_FC_Avionics
 		m_bPilotEngaged = false;
 		if (!switches || !data.m_Control.m_bFlyByWire)
 			return;
-		int pitchMode = switches.State("PITCH_AP", 1);
+		int pitchMode = PitchAp(switches);
 		int rollMode = switches.State("ROLL_AP", 1);
 		if (pitchMode == 1)
 		{
@@ -754,7 +792,7 @@ class ISA_FC_Avionics
 		if (lets)
 		{
 			// the solenoid lets the switch spring back
-			switches.Follow("PITCH_AP", 1);
+			SetPitchAp(switches, 1);
 			m_iPitchWas = 1;
 			return;
 		}
