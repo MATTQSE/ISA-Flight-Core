@@ -27,6 +27,10 @@ class ISA_FC_PilotController
 	protected float m_fUpFrom = -1;   // where the throttle was when the held key to push it went down; -1 not held,
 	protected float m_fDownFrom = -1; // CUTOFF_PRESS the press that took it over the stop to idle
 	protected static const float CUTOFF_PRESS = -0.5;
+	protected vector m_vEyeError;     // [m] where the camera was found, less the eye told, while standing still
+	protected float m_fEyeLogAt;
+	protected float m_fCutoffHeld = -1; // [s] both throttle keys held at idle, to take the lever round the stop to CUTOFF
+	protected static const float CUTOFF_HOLD = 5;
 
 	// told by the first person camera: which aircraft it sits in and where its eye is there
 	static IEntity s_EyeIn;
@@ -313,6 +317,9 @@ class ISA_FC_PilotController
 
 		InputManager input = GetGame().GetInputManager();
 		input.ActivateContext(CONTEXT);
+		// with Alt held the wheel zooms the view (ISA_FC_Camera): its context is taken here, early in the frame
+		if (input.GetActionValue("ISA_FC_HeadMove") > 0.5)
+			input.ActivateContext("ISA_FC_CursorContext");
 		ISA_FC_ControlData control = m_Plane.GetData().m_Control;
 
 		m_fPitchKey = Stick(m_fPitchKey, input.GetActionValue("ISA_FC_PitchUp") - input.GetActionValue("ISA_FC_PitchDown"), control, dt);
@@ -438,8 +445,23 @@ class ISA_FC_PilotController
 			inputs.m_fThrottle = 0;
 			Worked("THR_IDLE", 1, 1);
 		}
-		else if (!cutoff && downPressed && was <= 0.0001)
-			Worked("THR_IDLE", 0, -1);
+		// back to CUTOFF only with both keys held together at idle for a while, never by pulling the power off
+		if (cutoff || up <= 0.5 || down <= 0.5)
+			m_fCutoffHeld = -1;
+		else if (m_fCutoffHeld < 0)
+		{
+			if ((upPressed || downPressed) && was <= 0.0001)
+				m_fCutoffHeld = 0;
+		}
+		else
+		{
+			m_fCutoffHeld += dt;
+			if (m_fCutoffHeld >= CUTOFF_HOLD)
+			{
+				m_fCutoffHeld = -1;
+				Worked("THR_IDLE", 0, -1);
+			}
+		}
 		Cutoff(inputs);
 	}
 
@@ -904,7 +926,23 @@ class ISA_FC_PilotController
 		// where the eye is in the aircraft
 		vector eye;
 		if (camera && Eyes())
-			eye = s_vEyeThere;
+		{
+			// the eye as told, put right by where the camera is found to be while standing still: the two are then of
+			// the same instant. Moving, the told eye with that correction is used
+			vector found = owner.CoordToLocal(camera.GetOrigin());
+			if (state.m_vVelocity.LengthSq() < 4)
+			{
+				vector error = found - s_vEyeThere;
+				if (error.Length() < 0.5)
+					m_vEyeError = error;
+			}
+			eye = s_vEyeThere + m_vEyeError;
+			if (ISA_FC_Sensor.Now() - m_fEyeLogAt > 2)
+			{
+				m_fEyeLogAt = ISA_FC_Sensor.Now();
+				PrintFormat("[ISA_FC] eye told %1 found %2 look %3", s_vEyeThere, found, s_bLook);
+			}
+		}
 		else if (camera)
 			eye = owner.CoordToLocal(camera.GetOrigin());
 		// moving, the camera and the aircraft are not of the same instant: the switches are then put on the screen from
@@ -982,6 +1020,8 @@ class ISA_FC_PilotController
 	protected void OnHud()
 	{
 		m_bPanels = !m_bPanels;
+		// the helmet's sight goes with the panels
+		ISA_FC_Hud.s_bHelmet = m_bPanels;
 	}
 
 	//------------------------------------------------------------------------------------------------

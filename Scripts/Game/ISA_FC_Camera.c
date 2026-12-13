@@ -22,7 +22,8 @@ modded class CharacterCamera1stPersonVehicle
 	protected bool m_bIsaSeat;
 	protected vector m_aIsaTurn[3];                      // the way the view is turned, in the aircraft
 	protected vector m_vIsaShift;                        // [m] where the pilot moved the head with Alt and the mouse
-	protected float m_fIsaZoom = 1;                      // how far the view is zoomed with Alt and the wheel, kept
+	protected float m_fIsaZoom = 1;
+	protected float m_fIsaWheelAt;                       // [s] the last notch of the wheel taken for the zoom                      // how far the view is zoomed with Alt and the wheel, kept
 
 	override void OnActivate(ScriptedCameraItem pPrevCamera, ScriptedCameraItemResult pPrevCameraResult)
 	{
@@ -67,9 +68,17 @@ modded class CharacterCamera1stPersonVehicle
 				// zooms, and the zoom stays when Alt is let go. J puts both back, Alt held or not
 				float move = ISA_SHIFT_PER_COUNT * IsaSensitivity();
 				input.ActivateContext("ISA_FC_CursorContext");    // where the wheel is read
-				float notches = Math.Clamp(input.GetActionValue("ISA_FC_Wheel"), -3, 3);
-				if (notches != 0)
-					m_fIsaZoom = Math.Clamp(m_fIsaZoom * Math.Pow(ISA_ZOOM_STEP, notches), 1, ISA_ZOOM_MOST);
+				// a step for each notch, whatever the size of the value: the wheel's is read only for its sign
+				float turned = input.GetActionValue("ISA_FC_Wheel");
+				float now = ISA_FC_Sensor.Now();
+				if (turned != 0 && now - m_fIsaWheelAt > 0.04)
+				{
+					m_fIsaWheelAt = now;
+					float notch = ISA_ZOOM_STEP;
+					if (turned < 0)
+						notch = 1 / ISA_ZOOM_STEP;
+					m_fIsaZoom = Math.Clamp(m_fIsaZoom * notch, 1, ISA_ZOOM_MOST);
+				}
 				m_vIsaShift = Vector(0, Math.Clamp(m_vIsaShift[1] + up * move, -ISA_SHIFT_UP, ISA_SHIFT_UP), 0);
 			}
 			else

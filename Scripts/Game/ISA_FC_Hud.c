@@ -17,27 +17,29 @@ class ISA_FC_Hud
 	protected static const float GLASS_HALF = 10.5;
 	protected static const float GLASS_TOP = 2;
 	protected static const float GLASS_BOTTOM = -17;
-	protected static const float FIXED_HALF = 8.8;       // the room the tapes and figures take
-	protected static const float FIXED_TOP = -2;
-	protected static const float FIXED_BOTTOM = -14.2;
+	protected static const float FIXED_HALF = 7.1;       // the room the tapes and figures take
+	protected static const float FIXED_TOP = -2.8;
+	protected static const float FIXED_BOTTOM = -12.9;
 
 	// places of the instruments, as on the F-16's glass
 	static int s_iGunSight;                              // air to air gun: 0 EEGS, 1 SNAP (SMS OSB 3 changes it)
-	protected static const float TAPE_X = 6.4;           // speed left, altitude right
-	protected static const float TAPE_Y = -6.5;
-	protected static const float TAPE_HALF = 2.4;
-	protected static const float HEADING_Y = -9.4;
-	protected static const float ROLL_Y = -9.1;          // centre of the arc of the roll scale
-	protected static const float ROLL_RADIUS = 4.1;
-	protected static const float RIGHT_X = 4.8;          // left edge of the block of numbers at the right
-	protected static const float LEFT_X = -5.4;
+	// in degrees from the boresight cross, as measured on a picture of the F-16's HUD in NAV
+	protected static const float TAPE_X = 4.8;           // speed left, altitude right: the scale's ticks
+	protected static const float TAPE_Y = -6.1;
+	protected static const float TAPE_HALF = 2.3;
+	protected static const float HEADING_Y = -9.0;       // foot of the heading scale's ticks; its window below
+	protected static const float ROLL_Y = -9.3;          // centre of the arc of the roll scale
+	protected static const float ROLL_RADIUS = 3.0;
+	protected static const float RIGHT_X = 3.4;          // left edge of the block of numbers at the right
+	protected static const float LEFT_X = -5.0;          // and of that at the left
+	protected static const float LETTERS = 0.6;          // [deg] high
 	// its rows
-	protected static const float ROW_RADAR = -9.4;
-	protected static const float ROW_ALOW = -10.3;
-	protected static const float ROW_RANGE = -11.2;
-	protected static const float ROW_TIME = -12.1;
-	protected static const float ROW_POINT = -13.0;
-	protected static const float ROW_MORE = -13.9;
+	protected static const float ROW_RADAR = -9.3;
+	protected static const float ROW_ALOW = -9.9;
+	protected static const float ROW_RANGE = -10.5;
+	protected static const float ROW_TIME = -11.1;
+	protected static const float ROW_POINT = -11.7;
+	protected static const float ROW_MORE = -12.3;
 
 	protected ref ISA_FC_HudData m_Data;
 	protected ref ISA_FC_CombatData m_Combat;
@@ -65,6 +67,7 @@ class ISA_FC_Hud
 	protected ISA_FC_Avionics m_Avionics;
 	protected int m_iColour = COLOUR;
 	protected bool m_bCombiner;      // seen through the cockpit's glass
+	static bool s_bHelmet = true;                    // the helmet's sight on: Insert turns it off with the panels
 	protected static const float HMCS_BLANK = 12;   // [deg] off the nose the helmet's symbols show: over the HUD they blank
 	protected float m_fFit = 1;      // the fixed layout in the cockpit: made smaller
 	protected float m_fRaise;        // [HUD deg] and moved up, to stay on the glass
@@ -202,7 +205,7 @@ class ISA_FC_Hud
 		// how large a degree is seen, for the lettering: zoomed in it grows with the rest
 		m_fSize = m_Data.m_fScale * m_fCockpitSize;
 		// the helmet's sight, once the head turns off the HUD: over the HUD it blanks
-		bool helmet = m_bCombiner && ISA_FC_PilotController.s_bLook
+		bool helmet = s_bHelmet && m_bCombiner && ISA_FC_PilotController.s_bLook
 			&& vector.Dot(ISA_FC_PilotController.s_vLookAhead, vector.Forward) < Math.Cos(HMCS_BLANK * Math.DEG2RAD);
 		float x0, y0, x1, y1;
 		bool glass = ToScreen(0, 0, x0, y0) && ToScreen(0, -5, x1, y1);
@@ -439,7 +442,7 @@ class ISA_FC_Hud
 		// the whole of the text must be on the glass, not only where it is placed
 		if (m_bCombiner)
 		{
-			float high = 0.8 * m_fCockpitSize;
+			float high = LETTERS * m_fCockpitSize;
 			float wide = 0.62 * high * text.Length();
 			if (x - side * wide < m_fSeenLeft || x + (1 - side) * wide > m_fSeenRight
 				|| y - high * 0.5 < m_fSeenBottom || y + high * 0.5 > m_fSeenTop)
@@ -448,7 +451,7 @@ class ISA_FC_Hud
 		float sx, sy;
 		if (!ToScreen(x, y, sx, sy))
 			return;
-		float letters = m_fPixels * m_fCockpitSize * 0.8;
+		float letters = m_fPixels * m_fCockpitSize * LETTERS;
 		if (m_bFit)
 			letters *= m_fFit;
 		TextAt(sx, sy, text, side, Math.Round(Math.Clamp(letters, 10, 44)));
@@ -833,21 +836,21 @@ class ISA_FC_Hud
 				if (i % 5 == 0)
 					length = 0.4;
 				Line(-TAPE_X, y, -TAPE_X + length, y);
-				if (i % 5 == 0 && Math.AbsFloat(y - TAPE_Y) > 0.9)
+				if (i % 5 == 0 && Math.AbsFloat(y - TAPE_Y) > 0.6)
 					Label(-TAPE_X - 0.15, y, i.ToString(), 1);
 			}
-			Label(-TAPE_X + 0.75, TAPE_Y + 0.45, letter);
+			Label(-TAPE_X + 0.45, TAPE_Y + 0.3, letter);
 		}
 
-		// the window with its point at the scale
-		float tip = -TAPE_X - 0.15;
-		Line(tip, TAPE_Y, tip - 0.35, TAPE_Y + 0.55);
-		Line(tip - 0.35, TAPE_Y + 0.55, tip - 2.4, TAPE_Y + 0.55);
-		Line(tip - 2.4, TAPE_Y + 0.55, tip - 2.4, TAPE_Y - 0.55);
-		Line(tip - 2.4, TAPE_Y - 0.55, tip - 0.35, TAPE_Y - 0.55);
-		Line(tip - 0.35, TAPE_Y - 0.55, tip, TAPE_Y);
+		// the window with its point at the scale, the figures in the middle of the scale's height
+		float tip = -TAPE_X - 0.1;
+		Line(tip, TAPE_Y, tip - 0.3, TAPE_Y + 0.38);
+		Line(tip - 0.3, TAPE_Y + 0.38, tip - 1.7, TAPE_Y + 0.38);
+		Line(tip - 1.7, TAPE_Y + 0.38, tip - 1.7, TAPE_Y - 0.38);
+		Line(tip - 1.7, TAPE_Y - 0.38, tip - 0.3, TAPE_Y - 0.38);
+		Line(tip - 0.3, TAPE_Y - 0.38, tip, TAPE_Y);
 		int value = Math.Round(knots);
-		Label(tip - 0.55, TAPE_Y, value.ToString(), 1);
+		Label(tip - 0.4, TAPE_Y, value.ToString(), 1);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -866,24 +869,24 @@ class ISA_FC_Hud
 				if (i % 5 == 0)
 					length = 0.4;
 				Line(TAPE_X - length, y, TAPE_X, y);
-				if (i % 5 == 0 && i >= 0 && Math.AbsFloat(y - TAPE_Y) > 0.9)
+				if (i % 5 == 0 && i >= 0 && Math.AbsFloat(y - TAPE_Y) > 0.6)
 				{
 					int thousands = i / 10;
 					int hundreds = i % 10;
-					Label(TAPE_X + 0.4, y, string.Format("%1,%2", thousands, hundreds), 0);
+					Label(TAPE_X + 0.15, y, string.Format("%1,%2", thousands, hundreds), 0);
 				}
 			}
 		}
 
-		float tip = TAPE_X + 0.15;
-		Line(tip, TAPE_Y, tip + 0.35, TAPE_Y + 0.55);
-		Line(tip + 0.35, TAPE_Y + 0.55, tip + 3.0, TAPE_Y + 0.55);
-		Line(tip + 3.0, TAPE_Y + 0.55, tip + 3.0, TAPE_Y - 0.55);
-		Line(tip + 3.0, TAPE_Y - 0.55, tip + 0.35, TAPE_Y - 0.55);
-		Line(tip + 0.35, TAPE_Y - 0.55, tip, TAPE_Y);
-		Label(tip + 2.75, TAPE_Y, Feet(feet), 1);
+		float tip = TAPE_X + 0.1;
+		Line(tip, TAPE_Y, tip + 0.3, TAPE_Y + 0.38);
+		Line(tip + 0.3, TAPE_Y + 0.38, tip + 2.1, TAPE_Y + 0.38);
+		Line(tip + 2.1, TAPE_Y + 0.38, tip + 2.1, TAPE_Y - 0.38);
+		Line(tip + 2.1, TAPE_Y - 0.38, tip + 0.3, TAPE_Y - 0.38);
+		Line(tip + 0.3, TAPE_Y - 0.38, tip, TAPE_Y);
+		Label(tip + 1.95, TAPE_Y, Feet(feet), 1);
 		if (letter != "")
-			Label(TAPE_X - 0.8, TAPE_Y + 0.45, letter);
+			Label(TAPE_X - 0.55, TAPE_Y + 0.3, letter);
 	}
 
 	//! The caret of the climb beside the altitude: a degree of the glass for 1000 feet a minute
@@ -915,8 +918,8 @@ class ISA_FC_Hud
 	//! The heading near the bottom, numbers in tens, with a caret toward the steerpoint
 	protected void HeadingTape(float heading, bool track, float scaleY)
 	{
-		float scale = 0.235;
-		float half = 2.8;
+		float scale = 0.19;
+		float half = 2.0;
 		if (m_Avionics.m_iScales > 0)
 		{
 			int first = Math.Ceil((heading - half / scale) / 5);
@@ -928,13 +931,12 @@ class ISA_FC_Hud
 				if (i % 2 == 0)
 					length = 0.4;
 				Line(x, scaleY, x, scaleY + length);
-				if (i % 2 != 0 || Math.AbsFloat(x) < 1.7)
+				if (i % 2 != 0 || Math.AbsFloat(x) < 0.75)
 					continue;
 				int tens = (i / 2 + 36) % 36;
-				if (tens % 2 == 0)
-					Label(x, scaleY - 0.55, tens.ToString(2));
+				Label(x, scaleY - 0.5, tens.ToString(2));
 			}
-			Line(0, scaleY + 0.35, 0, scaleY + 1.1);
+			Line(0, scaleY + 0.2, 0, scaleY + 0.8);
 
 			vector way = m_Avionics.Point() - m_Avionics.Here(m_vOrigin);
 			if (way.LengthSq() > 10000 && m_Avionics.Point() != vector.Zero && m_Avionics.m_bNav)
@@ -950,10 +952,10 @@ class ISA_FC_Hud
 			}
 		}
 
-		Box(0, scaleY - 0.7, 0.95, 0.52);
+		Box(0, scaleY - 0.5, 0.62, 0.36);
 		int value = Math.Round(heading);
 		value = value % 360;
-		Label(0, scaleY - 0.7, value.ToString(3));
+		Label(0, scaleY - 0.5, value.ToString(3));
 		// the ground track instead of the heading is marked
 		if (track)
 		{
@@ -995,20 +997,20 @@ class ISA_FC_Hud
 	//! setting, slant range, time to go and distance to the steerpoint at the right
 	protected void Readouts(ISA_FC_State state, float radar, string mode, ISA_FC_FireControl weapons)
 	{
-		Label(-5.8, -3.6, Decimals(state.m_fLoad, 1));
+		Label(-TAPE_X + 0.3, -3.3, Decimals(state.m_fLoad, 1));
 		if (weapons && weapons.m_bSimulate)
-			Label(LEFT_X, -9.3, "SIM");
+			Label(LEFT_X + 0.3, -8.8, "SIM", 0);
 		else if (weapons && weapons.m_bArm)
-			Label(LEFT_X, -9.3, "ARM");
-		Label(LEFT_X, -10.2, Decimals(state.m_fMach, 2));
-		Label(-6.9, -11.1, Decimals(m_Avionics.m_fMostG, 1), 0);
-		Label(-6.9, -12.0, mode, 0);
+			Label(LEFT_X + 0.3, -8.8, "ARM", 0);
+		Label(LEFT_X + 0.3, -9.4, Decimals(state.m_fMach, 2), 0);
+		Label(LEFT_X, -10.0, Decimals(m_Avionics.m_fMostG, 1), 0);
+		Label(LEFT_X, -10.6, mode, 0);
 
 		if (m_Avionics.m_bRadarAlt)
 		{
 			Label(RIGHT_X, ROW_RADAR, "R", 0);
-			Box(RIGHT_X + 1.85, ROW_RADAR, 1.35, 0.44);
-			Label(RIGHT_X + 2.95, ROW_RADAR, Feet(Math.Max(0, radar)), 1);
+			Box(RIGHT_X + 1.4, ROW_RADAR, 0.9, 0.34);
+			Label(RIGHT_X + 2.2, ROW_RADAR, Feet(Math.Max(0, radar)), 1);
 		}
 		// the low altitude setting flashes below it
 		bool below = !state.m_bOnGround && state.m_fGear < 0.5 && radar < m_Avionics.m_iCaraLow;
@@ -1045,7 +1047,7 @@ class ISA_FC_Hud
 			vector toStation = station.Beacon() - m_vOrigin;
 			toStation[1] = 0;
 			int bearing = (int)Math.Round(ISA_FC_Math.Heading(toStation)) % 360;
-			Label(-6.9, -12.9, Miles(toStation.Length() / 1852) + " TCN" + bearing.ToString(3), 0);
+			Label(LEFT_X, -11.2, Miles(toStation.Length() / 1852) + " TCN" + bearing.ToString(3), 0);
 		}
 	}
 

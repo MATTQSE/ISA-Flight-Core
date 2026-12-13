@@ -207,7 +207,7 @@ HUD_Z = 4.870
 # upper edge, a little inside the frame. The HUD is cut to it as seen from wherever the eye really is
 HUD_EDGE_LOW = (2.660, 4.940)
 HUD_EDGE_HIGH = (2.915, 4.685)
-HUD_LAYOUT = 0.74                         # size of the HUD's layout in the cockpit
+HUD_LAYOUT = 1.0                          # size of the HUD's layout in the cockpit
 
 # small legends of lamps and buttons: name, words, colour of the words, of the face
 TILES = (
