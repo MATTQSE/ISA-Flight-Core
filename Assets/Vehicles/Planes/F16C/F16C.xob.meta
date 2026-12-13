@@ -4,26 +4,30 @@ MetaFileClass {
   FBXResourceClass PC {
    MaterialAssigns {
     MaterialAssignClass "{6C2F1A7E9B4DE010}" {
+     SourceMaterial "ISA_FC_F16Canopy"
+     AssignedMaterial "{6C2F1A7E9B4DE844}Assets/Vehicles/Planes/F16C/Data/ISA_FC_F16Canopy.emat"
+    }
+    MaterialAssignClass "{6C2F1A7E9B4DE011}" {
      SourceMaterial "ISA_FC_F16Ext"
      AssignedMaterial "{6C2F1A7E9B4DE846}Assets/Vehicles/Planes/F16C/Data/ISA_FC_F16Ext.emat"
     }
-    MaterialAssignClass "{6C2F1A7E9B4DE011}" {
+    MaterialAssignClass "{6C2F1A7E9B4DE012}" {
      SourceMaterial "ISA_FC_F16Pit2"
      AssignedMaterial "{6C2F1A7E9B4DE849}Assets/Vehicles/Planes/F16C/Data/ISA_FC_F16Pit2.emat"
     }
-    MaterialAssignClass "{6C2F1A7E9B4DE012}" {
+    MaterialAssignClass "{6C2F1A7E9B4DE013}" {
      SourceMaterial "ISA_FC_F16Glass"
      AssignedMaterial "{6C2F1A7E9B4DE843}Assets/Vehicles/Planes/F16C/Data/ISA_FC_F16Glass.emat"
     }
-    MaterialAssignClass "{6C2F1A7E9B4DE013}" {
+    MaterialAssignClass "{6C2F1A7E9B4DE014}" {
      SourceMaterial "ISA_FC_F16Pit1"
      AssignedMaterial "{6C2F1A7E9B4DE848}Assets/Vehicles/Planes/F16C/Data/ISA_FC_F16Pit1.emat"
     }
-    MaterialAssignClass "{6C2F1A7E9B4DE014}" {
+    MaterialAssignClass "{6C2F1A7E9B4DE015}" {
      SourceMaterial "ISA_FC_F16Pit0"
      AssignedMaterial "{6C2F1A7E9B4DE847}Assets/Vehicles/Planes/F16C/Data/ISA_FC_F16Pit0.emat"
     }
-    MaterialAssignClass "{6C2F1A7E9B4DE015}" {
+    MaterialAssignClass "{6C2F1A7E9B4DE016}" {
      SourceMaterial "ISA_FC_F16Detail"
      AssignedMaterial "{6C2F1A7E9B4DE842}Assets/Vehicles/Planes/F16C/Data/ISA_FC_F16Detail.emat"
     }
@@ -34,9 +38,6 @@ MetaFileClass {
    }
    Common TXOCommonClass "{6C2F1A7E9B4DE020}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
    }
-   ApplicationVendor "Blender Foundation"
-   ApplicationName "Blender (stable FBX IO)"
-   ApplicationVersion "5.3.1"
   }
   FBXResourceClass XBOX_ONE : PC {
    Common TXOCommonClass "{6C2F1A7E9B4DE021}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {

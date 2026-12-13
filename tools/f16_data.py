@@ -278,8 +278,7 @@ EXTERIOR.update(EXT_CANOPY)
 
 # the objects of the blend that are these parts
 EXT_OBJECTS = {"Elevator_L": "StabL", "Elevator_R": "StabR", "flaperon_L": "FlaperonL", "flaperon_R": "FlaperonR",
-               "LEF_L": "LefL", "LEF_R": "LefR", "Rudder": "Rudder", "Canopy_frame": "Canopy", "Canopy_Glass_F": "Canopy",
-               "Canopy_Glass_B": "Canopy"}
+               "LEF_L": "LefL", "LEF_R": "LefR", "Rudder": "Rudder", "Canopy_frame": "Canopy", "Canopy_Glass_F": "Canopy"}
 
 # The empties: MR1/MR2 the launchers on the wing tips, HP1..HP7 the hard points under the wings and the belly
 # (HP1 = station 2 ... HP7 = station 8), HP4L/HP4R the chin stations of the intake, Gun the muzzle
