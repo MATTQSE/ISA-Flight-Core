@@ -1,0 +1,122 @@
+EffectDef {
+ Version 2
+ Emitters {
+  EmitterDef core {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{4392655F611C4B81}Particles/_Materials/Fire/Explosion_Base_03_Rocket.emat"
+   SizeMultiplier 2.4
+   SizeRND 0.72
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.97 0.9 1
+   }
+   Emissivity {
+    0 18
+   }
+   AlphaMast {
+    0 1
+   }
+  }
+  EmitterDef halo {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 5
+   SizeRND 1
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.85 0.55 1
+   }
+   Emissivity {
+    0 6
+   }
+   AlphaMast {
+    0 0.5
+   }
+  }
+  EmitterDef light {
+   MaxNum 1
+   BirthRate 20
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.05
+   Velocity 0
+   Lifetime 0.06
+   EmittingTime 1
+   Repeat 1
+   EnableLight 1
+   MaxLV 8
+   RelativeLV 1
+   LightColorMast {
+    0 1 0.9 0.7
+   }
+   LightIntensityMast {
+    0 1 1 1
+   }
+  }
+  EmitterDef trail {
+   ShapeType Box
+   ShapeSize 0.2 0.2 4
+   ConeAngle 360 360 0
+   MaxNum 1500
+   BirthRate 160
+   BirthRateVel 0
+   Offset 0 0 -2
+   LocalTransform 0
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2.4
+   SizeRND 0.8
+   RandomRotDir 1
+   RandomAngle 1
+   RotMultiplier 20
+   Velocity 0.8
+   AirResistance 0.4
+   WindInfluence 0.6
+   ParentVelRelToAir 0
+   GravityMultiply 0
+   RandomFrame 1
+   Lifetime 7
+   LifetimeRND 1.5
+   EmittingTime 60
+   Repeat 0
+   Color {
+    0 0.96 0.96 0.97
+   }
+   Alpha {
+    0 0 0.03 0.8 0.5 0.5 1 0
+   }
+   Size {
+    0 0.25 0.3 0.6 1 1
+   }
+  }
+ }
+}

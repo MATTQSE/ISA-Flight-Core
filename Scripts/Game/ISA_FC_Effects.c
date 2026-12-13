@@ -346,3 +346,118 @@ class ISA_FC_Effects
 		return weather.GetRainIntensity();
 	}
 }
+
+//! The flares and chaff seen leaving an aircraft, on every machine that draws: each flare a burning ball moved here,
+//! falling and slowing in the air, its smoke left behind; the chaff a puff left where it burst
+class ISA_FC_Flares
+{
+	protected static const ResourceName FLARE = "{6C2F1A7E9B4DD112}Particles/Jet/ISA_FC_Flare.ptc";
+	protected static const ResourceName CHAFF = "{6C2F1A7E9B4DD113}Particles/Jet/ISA_FC_Chaff.ptc";
+	protected static const float BURN = 4.5;      // [s]
+	protected static const float DRAG = 0.9;      // [1/s] how fast it loses its speed through the air
+
+	protected static ref array<ParticleEffectEntity> s_aEffects = {};
+	protected static ref array<vector> s_aPlaces = {};
+	protected static ref array<vector> s_aSpeeds = {};
+	protected static ref array<float> s_aAges = {};
+	protected static float s_fLast;
+	protected static bool s_bTicking;
+
+	//! \param flares, bundles how many left the aircraft
+	static void Drop(IEntity aircraft, vector velocity, int flares, int bundles)
+	{
+		if (System.IsConsoleApp() || !aircraft)
+			return;
+		vector mat[4];
+		aircraft.GetWorldTransform(mat);
+		BaseWorld world = aircraft.GetWorld();
+		// the dispensers sit under the rear fuselage, firing down and out to either side
+		vector rear = mat[3] - mat[2] * 5 - mat[1] * 0.8;
+		for (int i = 0; i < flares; i++)
+		{
+			float side = 1;
+			if (Math.RandomFloat01() < 0.5)
+				side = -1;
+			vector away = mat[0] * side * Math.RandomFloat(12, 22) - mat[1] * Math.RandomFloat(18, 28);
+			vector place = rear + mat[0] * side * 0.6;
+			vector put[4];
+			Way(velocity + away, place, put);
+			ParticleEffectEntitySpawnParams params = new ParticleEffectEntitySpawnParams();
+			params.TargetWorld = world;
+			params.TransformMode = ETransformMode.WORLD;
+			for (int k = 0; k < 4; k++)
+				params.Transform[k] = put[k];
+			ParticleEffectEntity effect = ParticleEffectEntity.SpawnParticleEffect(FLARE, params);
+			if (!effect)
+				continue;
+			effect.SetUseFrameEvent(true);
+			s_aEffects.Insert(effect);
+			s_aPlaces.Insert(place);
+			s_aSpeeds.Insert(velocity + away);
+			s_aAges.Insert(0);
+		}
+		for (int j = 0; j < bundles; j++)
+			ISA_FC_Effect.SpawnLoose(world, CHAFF, rear - mat[1] * 2);
+		if (!s_bTicking && !s_aEffects.IsEmpty())
+		{
+			s_bTicking = true;
+			s_fLast = ISA_FC_Sensor.Now();
+			GetGame().GetCallqueue().CallLater(Tick, 0, true);
+		}
+	}
+
+	//! A frame at place with its z along way
+	protected static void Way(vector way, vector place, out vector mat[4])
+	{
+		vector forward = way.Normalized();
+		if (forward.LengthSq() < 0.5)
+			forward = vector.Forward;
+		vector right = ISA_FC_Math.Cross(vector.Up, forward);
+		if (right.LengthSq() < 0.001)
+			right = vector.Right;
+		right.Normalize();
+		mat[0] = right;
+		mat[1] = ISA_FC_Math.Cross(forward, right);
+		mat[2] = forward;
+		mat[3] = place;
+	}
+
+	protected static void Tick()
+	{
+		float now = ISA_FC_Sensor.Now();
+		float dt = Math.Clamp(now - s_fLast, 0, 0.1);
+		s_fLast = now;
+		for (int i = s_aEffects.Count() - 1; i >= 0; i--)
+		{
+			ParticleEffectEntity effect = s_aEffects[i];
+			float age = s_aAges[i] + dt;
+			if (!effect || age > BURN)
+			{
+				if (effect)
+				{
+					effect.SetDeleteWhenStopped(true);
+					effect.StopEmission();
+				}
+				s_aEffects.Remove(i);
+				s_aPlaces.Remove(i);
+				s_aSpeeds.Remove(i);
+				s_aAges.Remove(i);
+				continue;
+			}
+			vector speed = s_aSpeeds[i] * Math.Pow(2.718282, -DRAG * dt) - vector.Up * 9.81 * dt;
+			vector place = s_aPlaces[i] + speed * dt;
+			s_aSpeeds[i] = speed;
+			s_aPlaces[i] = place;
+			s_aAges[i] = age;
+			vector mat[4];
+			Way(speed, place, mat);
+			effect.SetWorldTransform(mat);
+			effect.Update();
+		}
+		if (s_aEffects.IsEmpty())
+		{
+			s_bTicking = false;
+			GetGame().GetCallqueue().Remove(Tick);
+		}
+	}
+}

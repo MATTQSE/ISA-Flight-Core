@@ -155,19 +155,19 @@ EffectDef {
    }
   }
   EmitterDef Smoke_Trail {
-   ShapeType Point
+   ShapeType Box
+   ShapeSize 0.3 0.3 12
    ConeAngle 360 10 40
    MaxNum 4000
-   BirthRate 30
+   BirthRate 250
    BirthRateRND 0
-   BirthRateVel 0.5
-   Offset 0 0 -2.5
-   Angles 90 0 0
+   BirthRateVel 0
+   Offset 0 0 -8
    LocalTransform 0
    LodMin 0
    LodMax 2
    Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
-   SizeMultiplier 3.2
+   SizeMultiplier 4
    SizeRND 1.4
    RotMultiplier 30
    RotRND 60
@@ -186,7 +186,7 @@ EffectDef {
    AnimFPS 5
    LifetimeByAnim 0
    RandomFrame 1
-   Lifetime 14
+   Lifetime 12
    LifetimeRND 2
    EmittingTime 120
    Repeat 0
@@ -200,7 +200,7 @@ EffectDef {
     0 1 1 0.2
    }
    Size {
-    0 0.22 0.12 0.5 0.45 0.78 1 1
+    0 0.3 0.12 0.5 0.45 0.78 1 1
    }
    AlphaMast {
     0 0.7 0.3 0.3 1 0

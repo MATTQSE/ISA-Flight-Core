@@ -2930,12 +2930,12 @@ AudioClass {
   }
   AmplitudeClass "9235" {
    id 9235
-   name "Range 9000"
+   name "Range 20000"
    version 5
    tl 1024 810
    curve "1/r"
-   innerRange 600
-   outerRange 9000
+   innerRange 3000
+   outerRange 20000
   }
   AmplitudeClass "10259" {
    id 10259
@@ -5956,7 +5956,7 @@ AudioClass {
    name "boom"
    version 7
    tl 768 5940
-   Volume -12
+   Volume 0
    "Disable streaming" 1
    Samples {
     AudioBankSampleClass "boom.wav" {

@@ -86,6 +86,7 @@ class ISA_FC_JetSoundComponent : SoundComponent
 class ISA_FC_Audio
 {
 	protected static const ResourceName SOUNDS = "{6C2F1A7E9B4DD000}Sounds/Jet/ISA_FC_Jet.acp";
+	protected static const float BOOM_NEAREST = 60;  // [m] closer than this the ear rides with the aircraft
 	protected static const float EARSHOT = 20000;     // [m] beyond this nothing of the aircraft is heard (the "far" loop's range)
 	protected static const float QUIET = 0.4;         // [s] silent this long, a loop is stopped
 
@@ -328,7 +329,8 @@ class ISA_FC_Audio
 			m_bBoomed = false;
 			return 0;
 		}
-		if (!m_bBoomed && away < EARSHOT)
+		// the pilot, or a camera riding along, is inside the cone all the while and hears no boom of its own
+		if (!m_bBoomed && away < EARSHOT && away > BOOM_NEAREST)
 			BoomAtEar(state, toEar, away);
 		m_bBoomed = true;
 		return 1;
@@ -340,7 +342,7 @@ class ISA_FC_Audio
 	{
 		vector ear = state.m_vPosition + toEar * away;
 		// the sound's own falling off (1/r past 600 m) then gives that weakening
-		float near = Math.Clamp(600 * Math.Pow(away / 1500, 0.75), 30, 8000);
+		float near = Math.Clamp(3000 * Math.Pow(away / 1500, 0.75), 10, 18000) * 0.2;
 		vector mat[4];
 		Math3D.MatrixIdentity4(mat);
 		mat[3] = ear - toEar * near;

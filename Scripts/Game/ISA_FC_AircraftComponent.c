@@ -1460,6 +1460,9 @@ class ISA_FC_AircraftComponent : ScriptComponent
 			return;
 		if (m_Audio && (flares < m_Loadout.m_iFlares || bundles < m_Loadout.m_iChaff))
 			m_Audio.Play("flare");
+		if (m_State)
+			ISA_FC_Flares.Drop(GetOwner(), m_State.m_vVelocity, Math.Max(0, m_Loadout.m_iFlares - flares),
+				Math.Max(0, m_Loadout.m_iChaff - bundles));
 		m_Loadout.m_iFlares = flares;
 		m_Loadout.m_iChaff = bundles;
 	}

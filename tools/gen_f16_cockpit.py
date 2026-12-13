@@ -591,7 +591,7 @@ SCREENS = {
     "aoa_index": (("lens", [("cockpit.ac", n) for n in ("down", "steady", "up")]), []),
     "ar_nws": (("lens", [("cockpit.ac", n) for n in ("rdy", "ar_nws", "disc")]), []),
 }
-RAISE = {"aoa_index": 0.023, "ar_nws": 0.023}   # [m] up the lens
+RAISE = {}   # [m] up the lens: none, the lamps lie on FlightGear's own lenses
 # the CMDS panel's display windows, painted lit on FlightGear's panel: each laid on its own window.
 # (a0, b0, a1, b1) on the panel's texture, from its top left; (x, y, wide, high) in the 192 x 64 cell "cmds"
 CMDS_LENS = [("panels_mlu_left-aux-console.ac", "EW_RIGHT_50_1")]

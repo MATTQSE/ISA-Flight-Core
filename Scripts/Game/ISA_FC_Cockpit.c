@@ -43,6 +43,11 @@ class ISA_FC_Cockpit
 		Show(false);
 	}
 
+	ISA_FC_Mfd GetMfd()
+	{
+		return m_Mfd;
+	}
+
 	//------------------------------------------------------------------------------------------------
 	bool IsValid()
 	{

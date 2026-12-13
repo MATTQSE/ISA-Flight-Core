@@ -95,6 +95,10 @@ class ISA_FC_Mfd
 	protected float m_fOriginX;    // where what is drawn begins, and how large it is
 	protected float m_fOriginY;
 	protected float m_fZoom = 1;
+	protected float m_fBaseX;      // where the cells lie, and their measure: the render target, or the player's screen
+	protected float m_fBaseY;
+	protected float m_fBaseK = SHARP;
+	protected ISA_FC_Mfd m_Twin;   // on the player's screen: the cockpit's displays, whose pages and settings it shows
 	protected float m_fFuelSeen = -1;
 	protected float m_fFuelTime;
 	protected float m_fFlow;       // [kg/h]
@@ -174,6 +178,35 @@ class ISA_FC_Mfd
 		FrameSlot.SetOffsets(widget, 0, 0, 0, 0);
 	}
 
+	//! The cockpit's displays, followed by these on the player's screen
+	void SetTwin(ISA_FC_Mfd twin)
+	{
+		m_Twin = twin;
+	}
+
+	//! The pages, menus and settings of the cockpit's displays
+	protected void Take(ISA_FC_Mfd from)
+	{
+		m_aSlots = from.m_aSlots;
+		m_aSlot = from.m_aSlot;
+		m_aMenu = from.m_aMenu;
+		m_aClean = from.m_aClean;
+		m_aBright = from.m_aBright;
+		m_aTyping = from.m_aTyping;
+		m_aTyped = from.m_aTyped;
+		m_aCntl = from.m_aCntl;
+		m_iTfrMode = from.m_iTfrMode;
+		m_iTfrClear = from.m_iTfrClear;
+		m_bHsdRings = from.m_bHsdRings;
+		m_bHsdRoute = from.m_bHsdRoute;
+		m_bHsdBull = from.m_bHsdBull;
+		m_bHsdFcr = from.m_bHsdFcr;
+		m_sDte = from.m_sDte;
+		m_bHsdCentred = from.m_bHsdCentred;
+		m_iHsdMiles = from.m_iHsdMiles;
+		m_bHsdCoupled = from.m_bHsdCoupled;
+	}
+
 	void SetVisible(bool visible)
 	{
 		if (m_wRoot)
@@ -203,41 +236,42 @@ class ISA_FC_Mfd
 		m_Combat = data.m_Combat;
 
 		float wide = m_Workspace.DPIUnscale(m_Workspace.GetWidth());
-		float top = m_Workspace.DPIUnscale(m_Workspace.GetHeight()) - MARGIN - SIZE;
-
-		Engine(MARGIN, top, state, inputs, data);
-		Systems(MARGIN + SIZE + GAP, top, state, inputs);
-		if (ISA_FC_Threats.s_bOn)
-			Scope(state, wide - MARGIN - SIZE, top, SIZE);
+		float high = m_Workspace.DPIUnscale(m_Workspace.GetHeight());
+		// the two displays as they are in the cockpit, pages, legends and all, the cockpit's own state
+		if (m_Twin)
+			Take(m_Twin);
 		m_bShowVideo = false;
 		m_bShowInset = false;
-		if (weapons && (!m_Avionics || m_Avionics.m_bMfdPower))
+		int master = Master(weapons);
+		m_bGunShown = weapons && weapons.Gun() && weapons.Master() != ISA_FC_EMaster.AG;
+		m_Fc = weapons;
+		float side = Math.Min(high * 0.42, 460);
+		float top = high - MARGIN - side;
+		m_bOutside = false;
+		for (int i = 0; i < 2; i++)
 		{
-			float upper = top - GAP - RADAR_SIZE;
-			float right = wide - MARGIN - RADAR_SIZE;
-			bool radar = !weapons.m_bRadarOff;
-			bool pod = weapons.m_bPodPower && weapons.m_Pod.m_bAboard && (weapons.PodSoi() || weapons.m_bPodPage);
-			bool stores = !weapons.m_bInhibit;
-			bool seeker = stores && (weapons.Maverick() || weapons.Harm());
-			if (radar)
-				Radar(MARGIN, upper, state, weapons, loadout, sea);
-			bool had = weapons.HadSoi();
-			if (had)
-				HadPage(right, upper, state, weapons);
-			else if (pod)
-				PodPage(right, upper, state, weapons, sea);
-			else if (seeker && weapons.Maverick())
-				MaverickPage(right, upper, state, weapons, loadout);
-			else if (seeker)
-				HarmPage(right, upper, state, weapons, loadout);
-			else if (stores)
-				Stores(wide - MARGIN - SIZE, top - GAP - SIZE, weapons, loadout, data.m_Combat);
-			// the box round the display the keys speak to
-			if (had || pod && weapons.PodSoi() || seeker && weapons.WeaponSoi())
-				Frame(right + 4, upper + 4, RADAR_SIZE - 8, RADAR_SIZE - 8, WHITE);
-			else if (radar && (pod || seeker))
-				Frame(MARGIN + 4, upper + 4, RADAR_SIZE - 8, RADAR_SIZE - 8, WHITE);
+			m_fBaseX = MARGIN;
+			if (i == 1)
+				m_fBaseX = wide - MARGIN - side;
+			m_fBaseY = top;
+			m_fBaseK = side / 512;
+			DrawSide(i, 0, state, inputs, data, origin, sea, weapons, loadout, master);
+			Cell(0, 0, 1);
+			bool soi = weapons && (!m_Avionics || m_Avionics.m_bMfdPower) && (i == 1 && (weapons.PodSoi() || weapons.WeaponSoi() || weapons.HadSoi())
+				|| i == 0 && !weapons.PodSoi() && !weapons.WeaponSoi() && !weapons.HadSoi() && (weapons.m_Pod.m_bAboard || weapons.Maverick() || weapons.Harm()));
+			if (soi)
+				Frame(3, 3, 506, 506, WHITE);
+			int veil = (1 - m_aBright[i]) * 235;
+			if (veil > 0)
+				Rect(0, 0, 512, 512, ARGB(veil, 0, 0, 0));
 		}
+		m_fBaseX = 0;
+		m_fBaseY = 0;
+		m_fBaseK = 1;
+		Cell(0, 0, 1);
+		m_bOutside = true;
+		if (ISA_FC_Threats.s_bOn)
+			Scope(state, (wide - SIZE) * 0.5, high - MARGIN - SIZE, SIZE);
 		if (m_wVideo && m_bVideo && !m_bShowVideo)
 		{
 			m_wVideo.SetVisible(false);
@@ -263,6 +297,9 @@ class ISA_FC_Mfd
 		if (!m_wRoot)
 			return;
 		m_bOutside = false;
+		m_fBaseX = 0;
+		m_fBaseY = 0;
+		m_fBaseK = SHARP;
 		m_aCommands.Clear();
 		m_iTexts = 0;
 		m_Combat = data.m_Combat;
@@ -273,78 +310,7 @@ class ISA_FC_Mfd
 		m_bGunShown = weapons && weapons.Gun() && weapons.Master() != ISA_FC_EMaster.AG;
 		m_Fc = weapons;
 		for (int side = 0; side < 2; side++)
-		{
-			float left = side * 512;
-			Cell(left, 0, 1);
-			if (m_Avionics && !m_Avionics.m_bMfdPower)
-			{
-				Rect(0, 0, 512, 512, 0xFF000000);
-				continue;
-			}
-			int page = Shown(side, weapons);
-			if (m_aMenu[side])
-			{
-				Rect(0, 0, 512, 512, BACK);
-				Menu(side, master);
-				continue;
-			}
-			bool large = page == PAGE_FCR || page == PAGE_TGP || page == PAGE_WPN || page == PAGE_HAD;
-			if (large)
-				Cell(left + PAGE_IN, PAGE_IN, PAGE_SIDE / RADAR_SIZE);
-			else
-				Cell(left + PAGE_IN, PAGE_IN, PAGE_SIDE / SIZE);
-			switch (page)
-			{
-				case PAGE_FCR:
-					if (m_aCntl[side])
-						FcrControl(weapons);
-					else
-						Radar(0, 0, state, weapons, loadout, sea);
-					break;
-				case PAGE_TFR: TfrPage(state, origin, sea); break;
-				case PAGE_DTE: DtePage(); break;
-				case PAGE_TCN: TcnPage(state); break;
-				case PAGE_TGP:
-					if (weapons.m_bPodPower)
-						PodPage(0, 0, state, weapons, sea);
-					else
-						Off("TGP OFF");
-					break;
-				case PAGE_WPN:
-					if (weapons.Maverick() && !weapons.m_bMavPower)
-						Off("MAV OFF");
-					else if (weapons.Maverick() && !weapons.m_Maverick.m_bOn)
-						Off("NOT TIMED OUT");
-					else if (weapons.Maverick())
-						MaverickPage(0, 0, state, weapons, loadout);
-					else if (!weapons.m_bHarmPower)
-						Off("HARM OFF");
-					else
-						HarmPage(0, 0, state, weapons, loadout);
-					break;
-				case PAGE_SMS: Stores(0, 0, weapons, loadout, data.m_Combat); break;
-				case PAGE_HSD:
-					if (m_aCntl[side])
-						HsdControl();
-					else
-						Navigation(0, 0, state, origin);
-					break;
-				case PAGE_ENG: Engine(0, 0, state, inputs, data); break;
-				case PAGE_SYS: Systems(0, 0, state, inputs); break;
-				case PAGE_BLANK: Rect(0, 0, SIZE, SIZE, BACK); break;
-				case PAGE_HAD: HadPage(0, 0, state, weapons); break;
-			}
-			Cell(left, 0, 1);
-			Rect(0, 0, 512, PAGE_IN, BACK);
-			Rect(0, PAGE_IN + PAGE_SIDE, 512, 512 - PAGE_IN - PAGE_SIDE, BACK);
-			Rect(0, PAGE_IN, PAGE_IN, PAGE_SIDE, BACK);
-			Rect(PAGE_IN + PAGE_SIDE, PAGE_IN, 512 - PAGE_IN - PAGE_SIDE, PAGE_SIDE, BACK);
-			Legends(side, master, page);
-			if (page == PAGE_SMS)
-				StoresSettings(side, weapons, loadout, data.m_Combat);
-			else if (page == PAGE_WPN && weapons.Maverick())
-				MaverickSettings(side, weapons);
-		}
+			DrawSide(side, side * 512, state, inputs, data, origin, sea, weapons, loadout, master);
 		// the box round the display the keys speak to
 		if (weapons && (!m_Avionics || m_Avionics.m_bMfdPower))
 		{
@@ -907,12 +873,87 @@ class ISA_FC_Mfd
 		}
 	}
 
+	//! One display's page, its legends and settings, in the cell at left of the render target's measure
+	protected void DrawSide(int side, float left, ISA_FC_State state, ISA_FC_Inputs inputs, ISA_FC_AircraftData data,
+		vector origin, float sea, ISA_FC_FireControl weapons, ISA_FC_Loadout loadout, int master)
+	{
+		Cell(left, 0, 1);
+		if (m_Avionics && !m_Avionics.m_bMfdPower)
+		{
+			Rect(0, 0, 512, 512, 0xFF000000);
+			return;
+		}
+		int page = Shown(side, weapons);
+		if (m_aMenu[side])
+		{
+			Rect(0, 0, 512, 512, BACK);
+			Menu(side, master);
+			return;
+		}
+		bool large = page == PAGE_FCR || page == PAGE_TGP || page == PAGE_WPN || page == PAGE_HAD;
+		if (large)
+			Cell(left + PAGE_IN, PAGE_IN, PAGE_SIDE / RADAR_SIZE);
+		else
+			Cell(left + PAGE_IN, PAGE_IN, PAGE_SIDE / SIZE);
+		switch (page)
+		{
+			case PAGE_FCR:
+				if (m_aCntl[side])
+					FcrControl(weapons);
+				else
+					Radar(0, 0, state, weapons, loadout, sea);
+				break;
+			case PAGE_TFR: TfrPage(state, origin, sea); break;
+			case PAGE_DTE: DtePage(); break;
+			case PAGE_TCN: TcnPage(state); break;
+			case PAGE_TGP:
+				if (weapons.m_bPodPower)
+					PodPage(0, 0, state, weapons, sea);
+				else
+					Off("TGP OFF");
+				break;
+			case PAGE_WPN:
+				if (weapons.Maverick() && !weapons.m_bMavPower)
+					Off("MAV OFF");
+				else if (weapons.Maverick() && !weapons.m_Maverick.m_bOn)
+					Off("NOT TIMED OUT");
+				else if (weapons.Maverick())
+					MaverickPage(0, 0, state, weapons, loadout);
+				else if (!weapons.m_bHarmPower)
+					Off("HARM OFF");
+				else
+					HarmPage(0, 0, state, weapons, loadout);
+				break;
+			case PAGE_SMS: Stores(0, 0, weapons, loadout, data.m_Combat); break;
+			case PAGE_HSD:
+				if (m_aCntl[side])
+					HsdControl();
+				else
+					Navigation(0, 0, state, origin);
+				break;
+			case PAGE_ENG: Engine(0, 0, state, inputs, data); break;
+			case PAGE_SYS: Systems(0, 0, state, inputs); break;
+			case PAGE_BLANK: Rect(0, 0, SIZE, SIZE, BACK); break;
+			case PAGE_HAD: HadPage(0, 0, state, weapons); break;
+		}
+		Cell(left, 0, 1);
+		Rect(0, 0, 512, PAGE_IN, BACK);
+		Rect(0, PAGE_IN + PAGE_SIDE, 512, 512 - PAGE_IN - PAGE_SIDE, BACK);
+		Rect(0, PAGE_IN, PAGE_IN, PAGE_SIDE, BACK);
+		Rect(PAGE_IN + PAGE_SIDE, PAGE_IN, 512 - PAGE_IN - PAGE_SIDE, PAGE_SIDE, BACK);
+		Legends(side, master, page);
+		if (page == PAGE_SMS)
+			StoresSettings(side, weapons, loadout, data.m_Combat);
+		else if (page == PAGE_WPN && weapons.Maverick())
+			MaverickSettings(side, weapons);
+	}
+
 	//! Only the cockpit's screens are drawn in cells
 	protected void Cell(float x, float y, float zoom)
 	{
-		m_fOriginX = x * SHARP;
-		m_fOriginY = y * SHARP;
-		m_fZoom = zoom * SHARP;
+		m_fOriginX = m_fBaseX + x * m_fBaseK;
+		m_fOriginY = m_fBaseY + y * m_fBaseK;
+		m_fZoom = zoom * m_fBaseK;
 	}
 
 	//! A round instrument filling a cell: three quarters of a turn, its value in figures below the middle

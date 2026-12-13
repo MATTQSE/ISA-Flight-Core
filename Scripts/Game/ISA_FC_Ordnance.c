@@ -980,6 +980,9 @@ class ISA_FC_Ordnance
 		float smoke = 1;
 		if (shot.m_fTime >= shot.m_Weapon.m_fBoostTime)
 			smoke = SUSTAIN_SMOKE;
+		// as many puffs per metre at any speed: the effect is moved by hand, it knows no speed of its own
+		smoke *= Math.Clamp(shot.m_vVelocity.Length() / 500, 0.2, 1.6);
+		smoke = Math.Round(smoke * 20) / 20;
 		if (smoke != shot.m_fPlume && shot.m_Flame.GetParticles())
 		{
 			shot.m_fPlume = smoke;

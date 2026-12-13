@@ -29,8 +29,7 @@ class ISA_FC_PilotController
 	protected static const float CUTOFF_PRESS = -0.5;
 	protected vector m_vEyeError;     // [m] where the camera was found, less the eye told, while standing still
 	protected float m_fEyeLogAt;
-	protected float m_fCutoffHeld = -1; // [s] both throttle keys held at idle, to take the lever round the stop to CUTOFF
-	protected static const float CUTOFF_HOLD = 5;
+	protected bool m_bCutoffKey;      // the IDLE / CUTOFF key held
 	// HOTAS axes: the throttle lever takes over once it moves; axes giving -1..1 are found by going below zero
 	protected float m_fLeverWas;
 	protected bool m_bLever;
@@ -103,7 +102,10 @@ class ISA_FC_PilotController
 			if (!m_Cockpit.IsValid())
 				m_Cockpit = null;
 			else
+			{
 				m_Cockpit.SetAvionics(m_Avionics);
+				m_Mfd.SetTwin(m_Cockpit.GetMfd());
+			}
 		}
 		if (m_Plane.GetData().m_Combat && m_Plane.GetLoadout())
 		{
@@ -385,7 +387,13 @@ class ISA_FC_PilotController
 		// CMS forward: once for each press
 		bool decoys = input.GetActionValue("ISA_FC_Decoys") > 0.5;
 		if (decoys && !m_bDecoyDown)
+		{
 			m_Avionics.Dispense(m_Switches);
+			ISA_FC_Loadout held = m_Plane.GetLoadout();
+			if (held)
+				PrintFormat("[ISA_FC] CMS forward: battery %1, mode %2, CH %3, FL %4, chaff %5, flares %6", m_Avionics.m_bBattery,
+					m_Avionics.m_iCmds, m_Avionics.m_bShowChaff, m_Avionics.m_bShowFlare, held.m_iChaff, held.m_iFlares);
+		}
 		m_bDecoyDown = decoys;
 	}
 
@@ -456,30 +464,19 @@ class ISA_FC_PilotController
 
 		if (!stop)
 			return;
-		// over the stop: up from CUTOFF, back from IDLE with the lever already there
-		if (cutoff && upPressed)
+		// over the stop by a key of its own (ISA_FC_IdleCutoff): CUTOFF to IDLE, and back with the lever at idle
+		bool key = input.GetActionValue("ISA_FC_IdleCutoff") > 0.5;
+		if (key && !m_bCutoffKey)
 		{
-			m_fUpFrom = CUTOFF_PRESS;
-			inputs.m_fThrottle = 0;
-			Worked("THR_IDLE", 1, 1);
-		}
-		// back to CUTOFF only with both keys held together at idle for a while, never by pulling the power off
-		if (cutoff || up <= 0.5 || down <= 0.5)
-			m_fCutoffHeld = -1;
-		else if (m_fCutoffHeld < 0)
-		{
-			if ((upPressed || downPressed) && was <= 0.0001)
-				m_fCutoffHeld = 0;
-		}
-		else
-		{
-			m_fCutoffHeld += dt;
-			if (m_fCutoffHeld >= CUTOFF_HOLD)
+			if (cutoff)
 			{
-				m_fCutoffHeld = -1;
-				Worked("THR_IDLE", 0, -1);
+				inputs.m_fThrottle = 0;
+				Worked("THR_IDLE", 1, 1);
 			}
+			else if (was <= 0.0001)
+				Worked("THR_IDLE", 0, -1);
 		}
+		m_bCutoffKey = key;
 		Cutoff(inputs);
 	}
 

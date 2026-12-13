@@ -526,7 +526,7 @@ LOOPS = (("whine", whine, 0.11, (5000, 40)), ("roar", roar, 0.20, (9000, 80)), (
          ("lowspeed", lowspeed, 0.08, None), ("seek", seek, 0.07, None),
          ("rwr_lock", rwr_lock, 0.3, None)) + RADAR_LOOPS
 SINGLES = (("lightoff", lightoff, 0.8, (900, 12)), ("abstart", abstart, 0.95, (3000, 40)),
-           ("boom", boom, 0.97, (9000, 600)), ("shutdown", shutdown, 0.6, (300, 6)),
+           ("boom", boom, 0.97, (20000, 3000)), ("shutdown", shutdown, 0.6, (300, 6)),
            ("touchdown", touchdown, 0.8, (500, 10)), ("gear", gear, 0.45, (150, 4)),
            ("missile", missile, 0.9, (2500, 20)), ("flare", flare, 0.7, (500, 8)), ("gunstop", gunstop, 0.4, (500, 8)),
            ("rwr_new", rwr_new, 0.3, None), ("rwr_newg", rwr_newg, 0.3, None), ("rwr_launch", rwr_launch, 0.35, None),
@@ -537,6 +537,7 @@ SINGLES = (("lightoff", lightoff, 0.8, (900, 12)), ("abstart", abstart, 0.95, (3
 
 # every sound of the jet by this much [dB]: -12 is a quarter of the loudness as made
 MASTER = -12
+LOUDER = {"boom": 12}     # [dB] over MASTER: the sonic boom, very loud
 
 # these play recordings that come with the game, at the given level [dB], in place of a file of the mod
 GAME = "Sounds/Vehicles/"
@@ -725,7 +726,7 @@ def project():
             body += ["   pi {", "    3 0", "   }", "   pu {", "    3 0", "   }", '   "Loop count" 255',
                      '   "Infinite loop" 1', '   "Termination Fade Out" 150', '   "Fade in time" 80']
         files = ["%s%sISA_FC_%s.wav" % (wav_guid(name), FOLDER, name)]
-        volume = MASTER
+        volume = MASTER + LOUDER.get(name, 0)
         if name in VANILLA:
             own, files = VANILLA[name]
             volume += own

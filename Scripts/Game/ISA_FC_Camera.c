@@ -13,8 +13,9 @@ modded class CharacterCamera1stPersonVehicle
 	protected static const float ISA_ZOOM_STEP = 1.15;   // the view narrows by this for a notch of the wheel, Alt held
 	protected static const float ISA_ZOOM_MOST = 5;
 	// where the seated pilot's eye is from the cockpit's design eye
-	protected static const float ISA_LOW = 0;        // the eye where FlightGear has it (f16-base.xml)
+	protected static const float ISA_LOW = -0.063;   // the eye level with a third down the HUD's glass (2.66 to 2.915 m up)
 	protected static const float ISA_BACK = 0;
+	protected static const float ISA_REST_PITCH = 0;   // [deg] the view at rest: level, a third down the HUD
 	protected float m_fIsaYaw;
 	protected float m_fIsaPitch;
 	protected float m_fIsaWide;                          // [deg] the widest the view has been: not zoomed
@@ -29,7 +30,7 @@ modded class CharacterCamera1stPersonVehicle
 	{
 		super.OnActivate(pPrevCamera, pPrevCameraResult);
 		m_fIsaYaw = 0;
-		m_fIsaPitch = 0;
+		m_fIsaPitch = ISA_REST_PITCH;
 		m_fIsaWide = 0;
 		m_bIsaSeat = false;
 		m_vIsaShift = vector.Zero;
@@ -90,6 +91,8 @@ modded class CharacterCamera1stPersonVehicle
 			{
 				m_vIsaShift = vector.Zero;
 				m_fIsaZoom = 1;
+				m_fIsaYaw = 0;
+				m_fIsaPitch = ISA_REST_PITCH;
 			}
 		}
 

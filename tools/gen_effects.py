@@ -184,18 +184,46 @@ def missile():
              ("Lifetime", 0.06), ("EmittingTime", 1), ("Repeat", 1), ("EnableLight", 1), ("MaxLV", 7), ("RelativeLV", 1)]
     out += emitter("light", light, [("LightColorMast", (0, 1, 0.62, 0.25)), ("LightIntensityMast", (0, 1, 1, 1))])
     # the trail: so much smoke per metre flown, puffs that swell and drift with the wind
-    smoke = [("ShapeType", "Point"), ("ConeAngle", (360, 10, 40)), ("MaxNum", 4000), ("BirthRate", 30),
-             ("BirthRateRND", 0), ("BirthRateVel", 0.5), ("Offset", (0, 0, -2.5)), ("Angles", (90, 0, 0)),
+    # the missile is moved by the script, not by physics: the emitter has no speed of its own (BirthRateVel gives
+    # nothing) and jumps some ten metres a frame. So the puffs are born anywhere along a box that long behind the
+    # nozzle, at a rate the script sets from the speed
+    smoke = [("ShapeType", "Box"), ("ShapeSize", (0.3, 0.3, 12)), ("ConeAngle", (360, 10, 40)), ("MaxNum", 4000),
+             ("BirthRate", 250), ("BirthRateRND", 0), ("BirthRateVel", 0), ("Offset", (0, 0, -8)),
              ("LocalTransform", 0), ("LodMin", 0), ("LodMax", 2), ("Material", '"%s"' % CLOUD),
-             ("SizeMultiplier", 3.2), ("SizeRND", 1.4), ("RotMultiplier", 30), ("RotRND", 60), ("RandomRotDir", 1),
+             ("SizeMultiplier", 4.0), ("SizeRND", 1.4), ("RotMultiplier", 30), ("RotRND", 60), ("RandomRotDir", 1),
              ("RandomAngle", 1), ("FlipU", "Random"), ("Velocity", 3), ("VelocityRND", 2), ("VelAffect", 0.02),
              ("AirResistance", 0.05), ("AirResistanceRND", 5), ("WindInfluence", 0.5), ("ParentVelRelToAir", 0),
              ("GravityMultiply", 0.01), ("AnimOnce", 1), ("AnimFPS", 5), ("LifetimeByAnim", 0), ("RandomFrame", 1),
-             ("Lifetime", 14), ("LifetimeRND", 2), ("EmittingTime", 120), ("Repeat", 0)]
+             ("Lifetime", 12), ("LifetimeRND", 2), ("EmittingTime", 120), ("Repeat", 0)]
     out += emitter("Smoke_Trail", smoke, [("Color", (0, 1, 1, 1)), ("Alpha", (0, 0, 0.02, 1, 0.6, 0.8, 1, 0)),
-                                          ("RotationSpeed", (0, 1, 1, 0.2)), ("Size", (0, 0.22, 0.12, 0.5, 0.45, 0.78, 1, 1)),
+                                          ("RotationSpeed", (0, 1, 1, 0.2)), ("Size", (0, 0.3, 0.12, 0.5, 0.45, 0.78, 1, 1)),
                                           ("AlphaMast", (0, 0.7, 0.3, 0.3, 1, 0))])
     return out
+
+
+def flare():
+    """an MJU-7 flare: a white-hot ball, its light on what is near, a thick white smoke trail. The script moves it
+    (ISA_FC_Flares) with its z along its way and stops it when it has burnt out"""
+    out = still("core", (0, 0, 0), 2.4, (1, 0.97, 0.9, 1), 18, 1.0, GLOW, 0.3)
+    out += still("halo", (0, 0, 0), 5.0, (1, 0.85, 0.55, 1), 6, 0.5, SOFT, 0.2)
+    light = [("MaxNum", 1), ("BirthRate", 20), ("LocalTransform", 1), ("LodMin", 0), ("LodMax", 2),
+             ("Material", '"%s"' % SOFT), ("SizeMultiplier", 0.05), ("Velocity", 0), ("Lifetime", 0.06),
+             ("EmittingTime", 1), ("Repeat", 1), ("EnableLight", 1), ("MaxLV", 8), ("RelativeLV", 1)]
+    out += emitter("light", light, [("LightColorMast", (0, 1, 0.9, 0.7)), ("LightIntensityMast", (0, 1, 1, 1))])
+    smoke = [("ShapeType", "Box"), ("ShapeSize", (0.2, 0.2, 4)), ("ConeAngle", (360, 360, 0)), ("MaxNum", 1500),
+             ("BirthRate", 160), ("BirthRateVel", 0), ("Offset", (0, 0, -2)), ("LocalTransform", 0), ("LodMin", 0),
+             ("LodMax", 2), ("Material", '"%s"' % CLOUD), ("SizeMultiplier", 2.4), ("SizeRND", 0.8),
+             ("RandomRotDir", 1), ("RandomAngle", 1), ("RotMultiplier", 20), ("Velocity", 0.8), ("AirResistance", 0.4),
+             ("WindInfluence", 0.6), ("ParentVelRelToAir", 0), ("GravityMultiply", 0), ("RandomFrame", 1),
+             ("Lifetime", 7), ("LifetimeRND", 1.5), ("EmittingTime", 60), ("Repeat", 0)]
+    out += emitter("trail", smoke, [("Color", (0, 0.96, 0.96, 0.97)), ("Alpha", (0, 0, 0.03, 0.8, 0.5, 0.5, 1, 0)),
+                                    ("Size", (0, 0.25, 0.3, 0.6, 1, 1))])
+    return out
+
+
+def chaff():
+    """a bundle of chaff bursting behind the aircraft: a faint grey glitter that spreads and hangs"""
+    return drift("cloud", 400, 0, 60, 3.0, 4.0, 4.0, (0.75, 0.76, 0.8), 0.35, PUFF, 1.0, once=0.15, speed=6)
 
 
 def touchdown():
@@ -244,6 +272,8 @@ EFFECTS = (
     ("LampWhite", lamp((1.0, 0.97, 0.90), 0.30, 14)),
     ("LampForm", lamp((0.55, 1.0, 0.30), 0.16, 4, 0.6)),
     ("LampStrobe", lamp((1.0, 1.0, 1.0), 0.70, 40)),
+    ("Flare", flare()),
+    ("Chaff", chaff()),
 )
 
 

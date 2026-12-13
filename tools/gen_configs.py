@@ -47,7 +47,7 @@ F16C.update({
     "image": "{6C2F1A7E9B4DC0F0}UI/Textures/EditorPreviews/ISA_FC_F16C.edds",
     "Mass": {"m_fEmptyMass": 8900, "m_fFuelCapacity": 3200, "m_fPayload": 400, "m_vCentreOfGravity": (0, 1.64, 0),
              "m_fInertiaPitch": 75700, "m_fInertiaYaw": 85500, "m_fInertiaRoll": 12900},
-    "Aero": {"m_fWingArea": 27.9, "m_fWingSpan": 9.96, "m_fLiftSlope": 5.4, "m_fLiftMax": 2.5, "m_fStallAngle": 32, "m_fFlapLift": 0.55,
+    "Aero": {"m_fWingArea": 27.9, "m_fWingSpan": 9.96, "m_fLiftSlope": 5.4, "m_fLiftMax": 1.7, "m_fStallAngle": 28, "m_fStallWidth": 8, "m_fFlapLift": 0.55,
              "m_fDragZero": 0.0175, "m_fInducedDrag": 0.09,
              "m_bAutoFlaps": True},
     # F100-PW-229
