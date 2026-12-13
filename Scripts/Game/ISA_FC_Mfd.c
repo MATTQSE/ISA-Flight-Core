@@ -67,6 +67,7 @@ class ISA_FC_Mfd
 	protected static const int AMBER = 0xFFFFB020;
 	protected static const int GREEN = 0xFF4AD468;
 	protected static const int DED_COLOUR = 0xFFB8F040;    // the DED and PFL's yellow green
+	protected static const int CMDS_COLOUR = 0xFF8CD23C;   // the CMDS panel's green
 	protected static const int DIM = 0xFF1E6B30;
 	protected static const int WHITE = 0xFFC8D2CA;
 	protected static const int RED = 0xFFFF4040;
@@ -1010,32 +1011,30 @@ class ISA_FC_Mfd
 			LampHalf(256 - CAUTION_X[i] - 27, CAUTION_Y[i] - 6.5, 54, 13, legend, lit, AMBER, 6);
 		}
 
+		// the CMDS panel's windows: NO GO, GO, DISPENSE RDY above; the counts of O1, O2, CH and FL below
 		Cell(832, 704, 1);
 		Rect(0, 0, 192, 64, 0xFF000000);
 		if (!loadout || !battery || !m_Avionics || m_Avionics.m_iCmds == ISA_FC_Avionics.CMDS_OFF)
 			return;
-		string ready = "GO";
-		if (m_Avionics.m_iCmds == ISA_FC_Avionics.CMDS_STBY)
-			ready = "STBY";
-		else if (m_Avionics.m_bDispenseReady)
-			ready = "RDY";
-		else if (loadout.m_iChaff + loadout.m_iFlares == 0)
-			ready = "NO GO";
-		Label(32, 32, ready, GREEN, 18);
+		bool empty = loadout.m_iChaff + loadout.m_iFlares == 0;
+		if (empty)
+			Label(22, 10, "NO GO", CMDS_COLOUR, 13);
+		else
+			Label(58, 10, "GO", CMDS_COLOUR, 13);
+		if (m_Avionics.m_bDispenseReady)
+			Label(127, 10, "DISPENSE  RDY", CMDS_COLOUR, 13);
 		if (m_Avionics.m_bShowChaff)
-		{
-			string chaff = "CH " + loadout.m_iChaff.ToString();
-			if (loadout.m_iChaff <= m_Avionics.m_iBingoChaff)
-				chaff += " LO";
-			Label(128, 20, chaff, GREEN, 18);
-		}
+			Label(120, 33, CmdsCount(loadout.m_iChaff, m_Avionics.m_iBingoChaff), CMDS_COLOUR, 14);
 		if (m_Avionics.m_bShowFlare)
-		{
-			string flare = "FL " + loadout.m_iFlares.ToString();
-			if (loadout.m_iFlares <= m_Avionics.m_iBingoFlare)
-				flare += " LO";
-			Label(128, 44, flare, GREEN, 18);
-		}
+			Label(168, 33, CmdsCount(loadout.m_iFlares, m_Avionics.m_iBingoFlare), CMDS_COLOUR, 14);
+	}
+
+	//! A count in its window: Lo before it at or below the bingo
+	protected string CmdsCount(int count, int bingo)
+	{
+		if (count <= bingo)
+			return "Lo" + count.ToString();
+		return count.ToString();
 	}
 
 	//! One symbol of the AoA indexer, in a third of its 64 x 128 cell: 0 the chevron down, 1 the ring, 2 the chevron up

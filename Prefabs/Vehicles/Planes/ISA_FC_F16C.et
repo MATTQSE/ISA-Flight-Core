@@ -6,6 +6,7 @@ Vehicle {
    m_UIInfo SCR_EditableVehicleUIInfo "{6C2F1A7E9B4D51E1}" {
     Name "F-16C Block 52"
     m_sFaction "US"
+    m_Image "{6C2F1A7E9B4DC0F0}UI/Textures/EditorPreviews/ISA_FC_F16C.edds"
     m_aAuthoredLabels {
      ENTITYTYPE_VEHICLE FACTION_US
     }

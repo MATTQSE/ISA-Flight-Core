@@ -44,6 +44,7 @@ F16C.update({
     "name": "F-16C Block 52",
     # in the Game Master among the vehicles of the US
     "editor": ("F-16C Block 52", "US"),
+    "image": "{6C2F1A7E9B4DC0F0}UI/Textures/EditorPreviews/ISA_FC_F16C.edds",
     "Mass": {"m_fEmptyMass": 8900, "m_fFuelCapacity": 3200, "m_fPayload": 400, "m_vCentreOfGravity": (0, 1.64, 0),
              "m_fInertiaPitch": 75700, "m_fInertiaYaw": 85500, "m_fInertiaRoll": 12900},
     "Aero": {"m_fWingArea": 27.9, "m_fWingSpan": 9.96, "m_fLiftSlope": 5.4, "m_fLiftMax": 2.5, "m_fStallAngle": 32, "m_fFlapLift": 0.55,
@@ -620,7 +621,8 @@ def prefab(name, conf_guid, conf_rel, spec, base):
         editor = "\n".join([
             '  SCR_EditableVehicleComponent "%s" {' % guid(base + 0xE0), "   m_EntityType VEHICLE",
             '   m_UIInfo SCR_EditableVehicleUIInfo "%s" {' % guid(base + 0xE1), '    Name "%s"' % label,
-            '    m_sFaction "%s"' % faction, "    m_aAuthoredLabels {",
+            '    m_sFaction "%s"' % faction] + (['    m_Image "%s"' % spec["image"]] if spec.get("image") else []) + [
+            "    m_aAuthoredLabels {",
             "     ENTITYTYPE_VEHICLE FACTION_%s" % faction, "    }", "    m_aAutoLabels {",
             "     FACTION_%s ENTITYTYPE_VEHICLE" % faction, "    }", "    m_EntityBudgetCost {",
             '     SCR_EntityBudgetValue "%s" {' % guid(base + 0xE2), "      m_BudgetType VEHICLES", "      m_Value 1",

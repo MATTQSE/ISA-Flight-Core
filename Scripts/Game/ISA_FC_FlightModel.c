@@ -295,9 +295,15 @@ class ISA_FC_FlightModel
 			float want = pitch * 0.16;
 			float turn = Math.Clamp((want - state.m_fPitchRate) / 0.08, -pitchAccelMax, pitchAccelMax);
 			pitchAccel = turn * lifting + pitch * pitchVector;
-			// the tailplane carries the nose-down weight as far as the stick asks, or she would rotate at a crawl
-			if (pitch > 0 && m_fMomentPitch < 0)
-				pitchAccel -= m_fMomentPitch / Math.Max(1, m_Data.m_Mass.m_fInertiaPitch) * lifting * pitch;
+			// the tailplane carries the nose-down weight as far as the stick asks, or she would rotate at a crawl.
+			// On the main wheels alone, the nose held up after the touchdown (aerodynamic braking), it carries all of it
+			// with the stick let go: the attitude stays until the speed is too low for the tail to hold it, or the stick
+			// is pushed
+			float carry = Math.Max(pitch, 0);
+			if (pitch >= 0 && NoseOff())
+				carry = 1;
+			if (m_fMomentPitch < 0)
+				pitchAccel -= m_fMomentPitch / Math.Max(1, m_Data.m_Mass.m_fInertiaPitch) * lifting * carry;
 		}
 		else
 		{
@@ -489,6 +495,22 @@ class ISA_FC_FlightModel
 		if (state.m_bOnGround)
 			return 0;
 		return 1 - ISA_FC_Math.Share(knots, aero.m_fAutoFlapCleanFull, aero.m_fAutoFlapCleanNone);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The foremost wheel is off the ground while another is on it
+	protected bool NoseOff()
+	{
+		int count = m_Data.m_Gear.m_aWheels.Count();
+		if (count < 2 || m_aTouching.Count() < count)
+			return false;
+		int nose = 0;
+		for (int w = 1; w < count; w++)
+		{
+			if (WheelOffset(w)[2] > WheelOffset(nose)[2])
+				nose = w;
+		}
+		return !m_aTouching[nose];
 	}
 
 	//------------------------------------------------------------------------------------------------

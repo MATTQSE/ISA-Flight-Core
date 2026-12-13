@@ -592,6 +592,13 @@ SCREENS = {
     "ar_nws": (("lens", [("cockpit.ac", n) for n in ("rdy", "ar_nws", "disc")]), []),
 }
 RAISE = {"aoa_index": 0.023, "ar_nws": 0.023}   # [m] up the lens
+# the CMDS panel's display windows, painted lit on FlightGear's panel: each laid on its own window.
+# (a0, b0, a1, b1) on the panel's texture, from its top left; (x, y, wide, high) in the 192 x 64 cell "cmds"
+CMDS_LENS = [("panels_mlu_left-aux-console.ac", "EW_RIGHT_50_1")]
+CMDS_WINDOWS = (((0.273, 0.046, 0.386, 0.125), (0, 0, 44, 20)),       # NO GO
+                ((0.4045, 0.046, 0.4757, 0.125), (44, 0, 28, 20)),    # GO
+                ((0.565, 0.046, 0.849, 0.125), (72, 0, 110, 20)),     # DISPENSE RDY
+                ((0.263, 0.176, 0.833, 0.256), (0, 24, 192, 18)))     # O1 O2 CH FL
 WHEEL_LAMPS = [("panels_mlu_left-aux-console.ac", n) for n in ("GEAR-nose", "GEAR-left", "GEAR-right")]
 LIFT = 0.0008       # [m] the screens stand this far out of what they lie on
 
@@ -739,6 +746,16 @@ def screen_faces(eye):
             turn = [2 * math.pi * k / 28 for k in range(28)]
             pts = [tuple(c[i] + r[i] * math.cos(a) * radius + u[i] * math.sin(a) * radius for i in range(3)) for a in turn]
             out.append((cell, pts, [(0.5 + math.cos(a) * 0.5, 0.5 - math.sin(a) * 0.5) for a in turn]))
+    c, r, u, n, hw, hh = _lens(CMDS_LENS, eye)
+    turned = sum(_cross(r, u)[i] * (eye[i] - c[i]) for i in range(3)) > 0
+    for (a0, b0, a1, b1), (x, y, w, h) in CMDS_WINDOWS:
+        corners = ((a0, b0), (a1, b0), (a1, b1), (a0, b1))
+        pts = [tuple(c[i] + r[i] * (2 * a - 1) * hw + u[i] * (1 - 2 * b) * hh for i in range(3)) for a, b in corners]
+        left, right = x / 192.0, (x + w) / 192.0
+        if turned:
+            left, right = right, left
+        top, bottom = y / 64.0, (y + h) / 64.0
+        out.append(("cmds", pts, ((left, top), (right, top), (right, bottom), (left, bottom))))
     # the altimeter FlightGear takes from elsewhere stands where the airspeed's does, the other side of the middle
     kias = next(o for o in out if o[0] == "kias")
     out.remove(kias)

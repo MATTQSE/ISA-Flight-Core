@@ -1127,6 +1127,13 @@ class ISA_FC_FireControl
 		float best = Math.Cos(Math.Max(1, missile.m_fSeekerView) * Math.DEG2RAD);
 		vector bore = state.m_vForward - state.m_vUp * 0.05;     // three degrees below the nose
 		bore.Normalize();
+		// with the helmet's sight on, the seeker looks where the head does, as far as it can turn from the nose
+		if (ISA_FC_Hud.s_bHelmet && ISA_FC_PilotController.s_bLook)
+		{
+			vector head = state.Turned(ISA_FC_PilotController.s_vLookAhead).Normalized();
+			if (vector.Dot(head, state.m_vForward) > Math.Cos(missile.m_fSeekerGimbal * Math.DEG2RAD))
+				bore = head;
+		}
 		foreach (ISA_FC_Target target : ISA_FC_Contacts.s_aTargets)
 		{
 			if (!target.IsAir())

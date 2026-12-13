@@ -1309,3 +1309,14 @@ SEA の波クラッター、リアーム画面の塗装と機番(モデルがな
 - README を MOD の目的だけにした。
 - チャフ/フレア (ISA_FC_Decoys) のキーを 6 → C
 - 後ろのガラスまわりのフレーム (Canopy_frame のうち前のガラスより後ろ、74 面) も機体側に残す (export_pfg_fg.py の REAR_Y = 4.90)。
+
+## 2026-12-13 CMDSパネル表示窓・AIM-9Xヘルメット照準
+- CMDSパネルの表示窓（STATUS NO GO/GO、DISPENSE RDY、O1/O2/CH/FL残数）はFGテクスチャに点灯状態で描かれていたため、各窓の上にスクリーン面を重ねて実状態を表示（gen_f16_cockpit.py CMDS_WINDOWS、Mfd "cmds"セル）
+  - MODE OFFまたは電源なしで消灯。GO/NO GOは残弾有無、RDYはm_bDispenseReady、CH/FLはスイッチON時に残数（ビンゴ以下で"Lo"）
+- AIM-9X: HMCS表示中は頭の向きをシーカー探索方向に使用（シーカー首振り角内のみ）。HMCSにシーカー目標の円を表示
+- コンパイルOK、F16C fbx/png再インポート済み。ゲーム内未確認
+
+## 2026-12-13 F-16カタログ画像
+- ユーザー提供のスクリーンショットを4:3（800x600、Vanillaのプレビューは400x300）に切り出し UI/Textures/EditorPreviews/ISA_FC_F16C.png として追加
+- gen_configs.py に "image" を追加し、F-16 プレハブの SCR_EditableVehicleUIInfo に m_Image を設定
+- edds変換（reimport）はWorkbench起動中のため未実施

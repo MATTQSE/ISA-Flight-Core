@@ -13,8 +13,8 @@ modded class CharacterCamera1stPersonVehicle
 	protected static const float ISA_ZOOM_STEP = 1.15;   // the view narrows by this for a notch of the wheel, Alt held
 	protected static const float ISA_ZOOM_MOST = 5;
 	// where the seated pilot's eye is from the cockpit's design eye
-	protected static const float ISA_LOW = -0.083;
-	protected static const float ISA_BACK = -0.045;
+	protected static const float ISA_LOW = 0;        // the eye where FlightGear has it (f16-base.xml)
+	protected static const float ISA_BACK = 0;
 	protected float m_fIsaYaw;
 	protected float m_fIsaPitch;
 	protected float m_fIsaWide;                          // [deg] the widest the view has been: not zoomed

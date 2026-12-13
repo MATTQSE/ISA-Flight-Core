@@ -17,29 +17,28 @@ class ISA_FC_Hud
 	protected static const float GLASS_HALF = 10.5;
 	protected static const float GLASS_TOP = 2;
 	protected static const float GLASS_BOTTOM = -17;
-	protected static const float FIXED_HALF = 7.1;       // the room the tapes and figures take
-	protected static const float FIXED_TOP = -2.8;
-	protected static const float FIXED_BOTTOM = -12.9;
+	protected static const float FIXED_HALF = 9.2;       // the room the tapes and figures take
+	protected static const float FIXED_TOP = -2.9;
+	protected static const float FIXED_BOTTOM = -13.6;
 
 	// places of the instruments, as on the F-16's glass
 	static int s_iGunSight;                              // air to air gun: 0 EEGS, 1 SNAP (SMS OSB 3 changes it)
 	// in degrees from the boresight cross, as measured on a picture of the F-16's HUD in NAV
-	protected static const float TAPE_X = 4.8;           // speed left, altitude right: the scale's ticks
-	protected static const float TAPE_Y = -6.1;
-	protected static const float TAPE_HALF = 2.3;
-	protected static const float HEADING_Y = -9.0;       // foot of the heading scale's ticks; its window below
-	protected static const float ROLL_Y = -9.3;          // centre of the arc of the roll scale
-	protected static const float ROLL_RADIUS = 3.0;
-	protected static const float RIGHT_X = 3.4;          // left edge of the block of numbers at the right
-	protected static const float LEFT_X = -5.0;          // and of that at the left
+	protected static const float TAPE_X = 6.0;           // speed left, altitude right: inner end of the scale's ticks
+	protected static const float TAPE_Y = -6.3;
+	protected static const float TAPE_HALF = 2.25;
+	protected static const float HEADING_Y = -9.2;       // foot of the heading scale's ticks; its window below
+	protected static const float ROLL_Y = -9.0;          // centre of the arc of the roll scale
+	protected static const float ROLL_RADIUS = 4.0;
+	protected static const float RIGHT_X = 4.5;          // left edge of the block of numbers at the right
 	protected static const float LETTERS = 0.6;          // [deg] high
 	// its rows
-	protected static const float ROW_RADAR = -9.3;
-	protected static const float ROW_ALOW = -9.9;
-	protected static const float ROW_RANGE = -10.5;
-	protected static const float ROW_TIME = -11.1;
-	protected static const float ROW_POINT = -11.7;
-	protected static const float ROW_MORE = -12.3;
+	protected static const float ROW_RADAR = -9.4;
+	protected static const float ROW_ALOW = -10.1;
+	protected static const float ROW_RANGE = -10.75;
+	protected static const float ROW_TIME = -11.4;
+	protected static const float ROW_POINT = -12.1;
+	protected static const float ROW_MORE = -12.8;
 
 	protected ref ISA_FC_HudData m_Data;
 	protected ref ISA_FC_CombatData m_Combat;
@@ -559,6 +558,19 @@ class ISA_FC_Hud
 			TextAt(ax, cy + 12 * u, arm, 0.5, letters);
 			TextAt(ax, cy + 15 * u, ModeText(weapons, loadout), 0.5, letters);
 
+			// the heat seeker's target: a circle on it
+			if (weapons.m_Seeker != RplId.Invalid())
+			{
+				foreach (ISA_FC_Target held : ISA_FC_Contacts.s_aTargets)
+				{
+					if (held.m_Id != weapons.m_Seeker)
+						continue;
+					vector seen = m_Workspace.ProjWorldToScreen(held.At(ISA_FC_Sensor.Now()), m_World);
+					if (seen[2] > 0)
+						RingAt(seen[0], seen[1], 2.5 * u, pen);
+				}
+			}
+
 			ISA_FC_Track bug = weapons.m_Radar.Bugged();
 			if (bug)
 			{
@@ -832,23 +844,23 @@ class ISA_FC_Hud
 				if (i < 0)
 					continue;
 				float y = TAPE_Y + (i * 10 - knots) * scale;
-				float length = 0.25;
+				float length = 0.35;
 				if (i % 5 == 0)
-					length = 0.4;
-				Line(-TAPE_X, y, -TAPE_X + length, y);
+					length = 0.6;
+				Line(-TAPE_X - length, y, -TAPE_X, y);
 				if (i % 5 == 0 && Math.AbsFloat(y - TAPE_Y) > 0.6)
-					Label(-TAPE_X - 0.15, y, i.ToString(), 1);
+					Label(-TAPE_X - 0.65, y, i.ToString(), 1);
 			}
-			Label(-TAPE_X + 0.45, TAPE_Y + 0.3, letter);
+			Label(-TAPE_X + 0.4, TAPE_Y + 0.6, letter);
 		}
 
 		// the window with its point at the scale, the figures in the middle of the scale's height
-		float tip = -TAPE_X - 0.1;
-		Line(tip, TAPE_Y, tip - 0.3, TAPE_Y + 0.38);
-		Line(tip - 0.3, TAPE_Y + 0.38, tip - 1.7, TAPE_Y + 0.38);
-		Line(tip - 1.7, TAPE_Y + 0.38, tip - 1.7, TAPE_Y - 0.38);
-		Line(tip - 1.7, TAPE_Y - 0.38, tip - 0.3, TAPE_Y - 0.38);
-		Line(tip - 0.3, TAPE_Y - 0.38, tip, TAPE_Y);
+		float tip = -TAPE_X - 0.65;
+		Line(tip, TAPE_Y, tip - 0.3, TAPE_Y + 0.37);
+		Line(tip - 0.3, TAPE_Y + 0.37, tip - 1.9, TAPE_Y + 0.37);
+		Line(tip - 1.9, TAPE_Y + 0.37, tip - 1.9, TAPE_Y - 0.37);
+		Line(tip - 1.9, TAPE_Y - 0.37, tip - 0.3, TAPE_Y - 0.37);
+		Line(tip - 0.3, TAPE_Y - 0.37, tip, TAPE_Y);
 		int value = Math.Round(knots);
 		Label(tip - 0.4, TAPE_Y, value.ToString(), 1);
 	}
@@ -865,35 +877,35 @@ class ISA_FC_Hud
 			for (int i = first; i <= last; i++)
 			{
 				float y = TAPE_Y + (i * 100 - feet) * scale;
-				float length = 0.25;
+				float length = 0.35;
 				if (i % 5 == 0)
-					length = 0.4;
-				Line(TAPE_X - length, y, TAPE_X, y);
+					length = 0.6;
+				Line(TAPE_X, y, TAPE_X + length, y);
 				if (i % 5 == 0 && i >= 0 && Math.AbsFloat(y - TAPE_Y) > 0.6)
 				{
 					int thousands = i / 10;
 					int hundreds = i % 10;
-					Label(TAPE_X + 0.15, y, string.Format("%1,%2", thousands, hundreds), 0);
+					Label(TAPE_X + 0.75, y, string.Format("%1,%2", thousands, hundreds), 0);
 				}
 			}
 		}
 
-		float tip = TAPE_X + 0.1;
-		Line(tip, TAPE_Y, tip + 0.3, TAPE_Y + 0.38);
-		Line(tip + 0.3, TAPE_Y + 0.38, tip + 2.1, TAPE_Y + 0.38);
-		Line(tip + 2.1, TAPE_Y + 0.38, tip + 2.1, TAPE_Y - 0.38);
-		Line(tip + 2.1, TAPE_Y - 0.38, tip + 0.3, TAPE_Y - 0.38);
-		Line(tip + 0.3, TAPE_Y - 0.38, tip, TAPE_Y);
-		Label(tip + 1.95, TAPE_Y, Feet(feet), 1);
+		float tip = TAPE_X + 0.65;
+		Line(tip, TAPE_Y, tip + 0.3, TAPE_Y + 0.37);
+		Line(tip + 0.3, TAPE_Y + 0.37, tip + 2.4, TAPE_Y + 0.37);
+		Line(tip + 2.4, TAPE_Y + 0.37, tip + 2.4, TAPE_Y - 0.37);
+		Line(tip + 2.4, TAPE_Y - 0.37, tip + 0.3, TAPE_Y - 0.37);
+		Line(tip + 0.3, TAPE_Y - 0.37, tip, TAPE_Y);
+		Label(tip + 2.25, TAPE_Y, Feet(feet), 1);
 		if (letter != "")
-			Label(TAPE_X - 0.55, TAPE_Y + 0.3, letter);
+			Label(TAPE_X - 0.4, TAPE_Y + 0.6, letter);
 	}
 
 	//! The caret of the climb beside the altitude: a degree of the glass for 1000 feet a minute
 	protected void Climb(ISA_FC_State state)
 	{
 		float rate = Math.Clamp(state.m_vVelocity[1] * 196.85 / 1000, -2.2, 2.2);
-		float x = TAPE_X - 0.75;
+		float x = TAPE_X - 0.55;
 		float y = TAPE_Y + rate;
 		Line(x, y + 0.22, x + 0.28, y);
 		Line(x + 0.28, y, x, y - 0.22);
@@ -918,8 +930,8 @@ class ISA_FC_Hud
 	//! The heading near the bottom, numbers in tens, with a caret toward the steerpoint
 	protected void HeadingTape(float heading, bool track, float scaleY)
 	{
-		float scale = 0.19;
-		float half = 2.0;
+		float scale = 0.23;
+		float half = 2.8;
 		if (m_Avionics.m_iScales > 0)
 		{
 			int first = Math.Ceil((heading - half / scale) / 5);
@@ -931,12 +943,13 @@ class ISA_FC_Hud
 				if (i % 2 == 0)
 					length = 0.4;
 				Line(x, scaleY, x, scaleY + length);
-				if (i % 2 != 0 || Math.AbsFloat(x) < 0.75)
+				if (i % 2 != 0 || Math.AbsFloat(x) < 1.2)
 					continue;
 				int tens = (i / 2 + 36) % 36;
-				Label(x, scaleY - 0.5, tens.ToString(2));
+				if (tens % 2 == 0)
+					Label(x, scaleY - 0.55, tens.ToString(2));
 			}
-			Line(0, scaleY + 0.2, 0, scaleY + 0.8);
+			Line(0, scaleY + 0.4, 0, scaleY + 1.1);
 
 			vector way = m_Avionics.Point() - m_Avionics.Here(m_vOrigin);
 			if (way.LengthSq() > 10000 && m_Avionics.Point() != vector.Zero && m_Avionics.m_bNav)
@@ -952,10 +965,10 @@ class ISA_FC_Hud
 			}
 		}
 
-		Box(0, scaleY - 0.5, 0.62, 0.36);
+		Box(0, scaleY - 0.7, 0.65, 0.36);
 		int value = Math.Round(heading);
 		value = value % 360;
-		Label(0, scaleY - 0.5, value.ToString(3));
+		Label(0, scaleY - 0.7, value.ToString(3));
 		// the ground track instead of the heading is marked
 		if (track)
 		{
@@ -997,20 +1010,20 @@ class ISA_FC_Hud
 	//! setting, slant range, time to go and distance to the steerpoint at the right
 	protected void Readouts(ISA_FC_State state, float radar, string mode, ISA_FC_FireControl weapons)
 	{
-		Label(-TAPE_X + 0.3, -3.3, Decimals(state.m_fLoad, 1));
+		Label(-5.8, -3.4, Decimals(state.m_fLoad, 1));
 		if (weapons && weapons.m_bSimulate)
-			Label(LEFT_X + 0.3, -8.8, "SIM", 0);
+			Label(-5.8, -9.1, "SIM", 0);
 		else if (weapons && weapons.m_bArm)
-			Label(LEFT_X + 0.3, -8.8, "ARM", 0);
-		Label(LEFT_X + 0.3, -9.4, Decimals(state.m_fMach, 2), 0);
-		Label(LEFT_X, -10.0, Decimals(m_Avionics.m_fMostG, 1), 0);
-		Label(LEFT_X, -10.6, mode, 0);
+			Label(-5.8, -9.1, "ARM", 0);
+		Label(-6.0, -9.8, Decimals(state.m_fMach, 2), 0);
+		Label(-6.9, -10.4, Decimals(m_Avionics.m_fMostG, 1), 0);
+		Label(-7.0, -11.0, mode, 0);
 
 		if (m_Avionics.m_bRadarAlt)
 		{
 			Label(RIGHT_X, ROW_RADAR, "R", 0);
-			Box(RIGHT_X + 1.4, ROW_RADAR, 0.9, 0.34);
-			Label(RIGHT_X + 2.2, ROW_RADAR, Feet(Math.Max(0, radar)), 1);
+			Box(RIGHT_X + 1.65, ROW_RADAR, 1.1, 0.35);
+			Label(RIGHT_X + 2.6, ROW_RADAR, Feet(Math.Max(0, radar)), 1);
 		}
 		// the low altitude setting flashes below it
 		bool below = !state.m_bOnGround && state.m_fGear < 0.5 && radar < m_Avionics.m_iCaraLow;
@@ -1047,7 +1060,7 @@ class ISA_FC_Hud
 			vector toStation = station.Beacon() - m_vOrigin;
 			toStation[1] = 0;
 			int bearing = (int)Math.Round(ISA_FC_Math.Heading(toStation)) % 360;
-			Label(LEFT_X, -11.2, Miles(toStation.Length() / 1852) + " TCN" + bearing.ToString(3), 0);
+			Label(-7.0, -11.6, Miles(toStation.Length() / 1852) + " TCN" + bearing.ToString(3), 0);
 		}
 	}
 
