@@ -17,6 +17,9 @@ PROPERTIES = {"sim/variant-id": VARIANT, "sim/rendering/shaders/skydome": 1, "si
               "sim/rendering/shaders/quality-level": 5, "sim/rendering/shaders/model": 3}
 
 
+FGDATA = os.environ.get("ISA_FC_FGDATA", r"C:/Claude/Arma Reforger/_downloads/fgdata")
+
+
 class Piece:
     def __init__(self, chain, texture, colour, alpha, faces, source, model):
         self.chain = chain              # its own name last, the groups it is in before
@@ -303,6 +306,9 @@ def _resolve(repo, here, path):
     path = path.strip()
     if path.startswith("Aircraft/f16/"):
         return os.path.join(repo, path[len("Aircraft/f16/"):])
+    # FlightGear's shared models (FGData), such as the altimeter of Aircraft/Instruments-3d
+    if path.lstrip("/").startswith("Aircraft/"):
+        return os.path.join(FGDATA, path.lstrip("/"))
     return os.path.normpath(os.path.join(here, path))
 
 

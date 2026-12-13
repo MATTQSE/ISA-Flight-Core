@@ -1364,3 +1364,15 @@ SEA の波クラッター、リアーム画面の塗装と機番(モデルがな
   - 送信状態はレーダー状態と一緒にサーバーへ (ISA_FC_AskRadar の jamming は XMIT 値)、接触情報フラグ JAMMING (256、SECTION は 512 に)。後方アンテナのみの判定はサーバーで見る側の位置から
   - gen_f16_cockpit: 2 位置の隣を真似る 3 位置スイッチは中間を中央に
 - HMCS: 左コンソールの HMCS SYMBOLOGY INT ノブ (SYMBOLOGY) を OFF|DIM|MID|BRT に。OFF (初期位置) と主電源なしでヘルメット表示が消える。明るさはノブで 1/3〜1
+
+## 2026-12-14 FG製高度計 (ISA JTS から逆輸入)
+- 計器盤の高度計を、画面に描いた丸から FlightGear の 3D 高度計 (FGData Aircraft/Instruments-3d/altimeter、GPL-2.0-or-later) に置き換え。ISA JTS (Unity) の FcAltimeter と同じ動き (f16 の altimeter.xml どおり)
+  - モデル置き場: C:/Claude/Arma Reforger/_downloads/fgdata/Aircraft/Instruments-3d/altimeter (環境変数 ISA_FC_FGDATA で変更可)。fg_cockpit._resolve が /Aircraft/... をここから読む
+  - 針: 1000 ft で 1 回転 (ISA_FC_EGauge.ALT = 高度 mod 1000)
+  - ドラム: FG はテクスチャを流す (textranslate) が Reforger ではできないので、10 面の回転ドラムに作り替え (gen_f16_cockpit.altimeter)。百・千・万の位を SimGear の step/scroll どおりに回す (ALT_100/1000/10000、0〜10)
+  - 気圧窓 (29.92) は固定の向きのドラム
+  - フラグ (負高度・1000 ft 未満・10000 ft 未満) は FG の select の代わりに 3 cm 奥へスライドして隠す
+  - 電源 (バッテリー) なしは FG と同じく止まる (針 0、ドラムは初期位置、フラグなし)
+  - 画面の ALT セル (192,512) は使わなくなった (描画も削除)
+  - export_pfg_fg: blend (F-16_PreFG_FG.blend) に無い altimeter.ac の部品は読み込んだ形のまま使う
+  - 文字盤の UV が u = -0.0004 にはみ出し、アトラスで折り返し扱いになって縞模様になるので 0〜1 に丸めた

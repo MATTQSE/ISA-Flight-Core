@@ -40,10 +40,118 @@ def load():
         p.faces = [([to_game(q) for q in pts], uvs, two) for pts, uvs, two in p.faces]
         if p.texture and not os.path.exists(p.texture):
             p.texture = _find(os.path.basename(p.texture))
+    pieces = altimeter(pieces)
     _cache["all"] = pieces
     pieces = [p for p in pieces if not (p.texture and os.path.basename(p.texture) in DROP_TEXTURES)]
     _cache["pieces"], _cache["anims"] = pieces, anims
     return pieces, anims
+
+
+# ---------------------------------------------------------------- FlightGear's altimeter (FGData Instruments-3d)
+# Its drums are flat strips whose texture FlightGear scrolls (textranslate), which the game cannot: each is made a drum
+# of ten faces, a digit on each, turned a tenth of a turn a digit. The drum -> the value that turns it (None: still,
+# at the digit given: the barometric setting 29.92)
+ALTIMETER_DRUMS = {"drum-1": "alt_100", "drum-2": "alt_1000", "drum-3": "alt_10000",
+                   "drum-inhg-1": 2, "drum-inhg-2": 9, "drum-inhg-3": 9, "drum-inhg-4": 2}
+# its flags, shown by FlightGear's select: hidden by sliding them behind the instrument
+ALTIMETER_FLAGS = {"negativ-flag": "alt_neg", "below-1000-flag": "alt_below1000", "below-10000-flag": "alt_below10000"}
+ALTIMETER_DROP = ("ingh-knob-left", "ingh-knob-right")   # FlightGear's unseen pick areas
+
+
+def _altimeter_frame(piece):
+    """(centre, dP/du, dP/dv, centre u, centre v, u span) of one flat strip, its corners' fit."""
+    pts, uvs, _ = piece.faces[0]
+    n = len(pts)
+    c = [sum(q[i] for q in pts) / n for i in range(3)]
+    cu = sum(u for u, _ in uvs) / n
+    cv = sum(v for _, v in uvs) / n
+    du = [sum((uv[0] - cu) * (q[i] - c[i]) for q, uv in zip(pts, uvs)) / sum((uv[0] - cu) ** 2 for uv in uvs)
+          for i in range(3)]
+    dv = [sum((uv[1] - cv) * (q[i] - c[i]) for q, uv in zip(pts, uvs)) / sum((uv[1] - cv) ** 2 for uv in uvs)
+          for i in range(3)]
+    return c, du, dv, cu, cv, (min(u for u, _ in uvs), max(u for u, _ in uvs))
+
+
+def _unit(a):
+    m = math.sqrt(sum(x * x for x in a))
+    return tuple(x / m for x in a)
+
+
+def _dot(a, b):
+    return sum(a[i] * b[i] for i in range(3))
+
+
+def altimeter(pieces):
+    """The altimeter's drums made drums and its terms (EXTRA_TERMS); its pick areas left out."""
+    out = []
+    EXTRA_TERMS.clear()
+    for p in pieces:
+        if os.path.basename(p.source) != "altimeter.ac":
+            out.append(p)
+            continue
+        if p.name in ALTIMETER_DROP:
+            continue
+        if p.name not in ALTIMETER_DRUMS:
+            # the face's edge lies a hair past the texture's (u -0.0004), which the atlas would take for a wrap
+            p.faces = [(pts, [(min(max(u, 0.0), 1.0), min(max(v, 0.0), 1.0)) for u, v in uvs], two)
+                       for pts, uvs, two in p.faces]
+            out.append(p)
+            if p.name in ALTIMETER_FLAGS:
+                pts = p.faces[0][0]
+                normal = _unit(_cross(_sub(pts[1], pts[0]), _sub(pts[2], pts[0])))
+                if _dot(normal, _sub(D.EYE, pts[0])) < 0:
+                    normal = tuple(-x for x in normal)
+                EXTRA_TERMS[p.name] = [{"value": GAUGE_VALUES.index(ALTIMETER_FLAGS[p.name]), "slide": True,
+                                        "centre": (0.0, 0.0, 0.0), "axis": tuple(-x for x in normal),
+                                        "in": [0, 1], "out": [0.03, 0]}]
+            continue
+        c, du, dv, cu, cv, (u0, u1) = _altimeter_frame(p)
+        across, up = _unit(du), _unit(dv)
+        unit_u = math.sqrt(_dot(du, du))
+        pitch = math.sqrt(_dot(dv, dv)) * 0.1        # a digit is a tenth of the texture
+        n = _unit(_cross(across, up))
+        if _dot(n, _sub(D.EYE, c)) < 0:
+            n = tuple(-x for x in n)
+        orig = p.faces[0][0]
+        same = _dot(_cross(_sub(orig[1], orig[0]), _sub(orig[2], orig[0])), n) > 0
+        apothem = pitch / (2 * math.tan(math.pi / 10))
+        axis_point = tuple(c[i] - n[i] * apothem for i in range(3))
+        faces = []
+        for k in range(10):
+            t = math.radians(36 * k)
+            nk = tuple(math.cos(t) * n[i] - math.sin(t) * up[i] for i in range(3))
+            tk = tuple(math.cos(t) * up[i] + math.sin(t) * n[i] for i in range(3))
+            ck = tuple(axis_point[i] + nk[i] * apothem for i in range(3))
+            vk = cv + 0.1 - 0.1 * k        # FlightGear's shift of digit k: 0.1 k - 0.1
+            corners = [(u0, vk - 0.05), (u1, vk - 0.05), (u1, vk + 0.05), (u0, vk + 0.05)]
+            pts = [tuple(ck[i] + across[i] * (u - cu) * unit_u + tk[i] * (v - vk) / 0.1 * pitch for i in range(3))
+                   for u, v in corners]
+            uvs = [(u, min(max(v, 0.0), 1.0)) for u, v in corners]
+            if (_dot(_cross(_sub(pts[1], pts[0]), _sub(pts[2], pts[0])), nk) > 0) != same:
+                pts, uvs = pts[::-1], uvs[::-1]
+            faces.append((pts, uvs, False))
+        drum = F.Piece(p.chain, p.texture, p.colour, p.alpha, faces, p.source, p.model)
+        value = ALTIMETER_DRUMS[p.name]
+        axis = _cross(n, up)     # turning by a about it takes the face of digit a / 36 to the front
+        if isinstance(value, str):
+            EXTRA_TERMS[p.name] = [{"value": GAUGE_VALUES.index(value), "slide": False, "centre": axis_point,
+                                    "axis": axis, "in": [0, 10], "out": [0, 360]}]
+        else:
+            drum.faces = [([_turn_about(q, axis_point, axis, math.radians(36 * value)) for q in pts], uvs, two)
+                          for pts, uvs, two in faces]
+        out.append(drum)
+    return out
+
+
+def _turn_about(q, centre, axis, angle):
+    v = _sub(q, centre)
+    c, s = math.cos(angle), math.sin(angle)
+    a = _cross(axis, v)
+    d = _dot(axis, v)
+    return tuple(centre[i] + v[i] * c + a[i] * s + axis[i] * d * (1 - c) for i in range(3))
+
+
+EXTRA_TERMS = {}   # gauge object -> its terms, of what FlightGear moves otherwise than by rotate and translate
 
 
 def to_game(q):
@@ -463,7 +571,8 @@ def switch_prefab(number, sid):
 # Each moves as FlightGear moves it (its rotate and translate animations), driven by what the game reads, by
 # ISA_FC_Gauges. The order of the values is that of ISA_FC_EGauge
 GAUGE_VALUES = ("kias", "mach", "rpm", "ftit", "noz", "fuel_fr", "fuel_al", "fuel_10", "fuel_100", "fuel_1000",
-                "fuel_10000", "fuel_100000", "flow_100", "flow_1000", "flow_10000", "roll", "pitch", "heading")
+                "fuel_10000", "fuel_100000", "flow_100", "flow_1000", "flow_10000", "roll", "pitch", "heading",
+                "alt", "alt_100", "alt_1000", "alt_10000", "alt_neg", "alt_below1000", "alt_below10000")
 # FlightGear's property -> (value, its lowest and highest)
 GAUGE_PROPERTIES = {
     "instrumentation/airspeed-indicator/indicated-speed-kt": ("kias", 0, 800),
@@ -484,6 +593,7 @@ GAUGE_PROPERTIES = {
     "orientation/roll-deg": ("roll", -180, 180),
     "orientation/pitch-deg": ("pitch", -90, 90),
     "instrumentation/magnetic-compass/indicated-heading-deg": ("heading", 0, 360),
+    "instrumentation/altimeter/indicated-altitude-ft": ("alt", 0, 1000),    # the feet modulo 1000
 }
 # (model, objects) of each that moves; an object stands for the pieces in it
 GAUGES = [("asi.ac", ["ASI_face"]), ("asi.ac", ["ASI_mach-scale"]),
@@ -492,7 +602,10 @@ GAUGES = [("asi.ac", ["ASI_face"]), ("asi.ac", ["ASI_mach-scale"]),
           ("panels_mlu_right-aux-console.ac", ["FUEL_AL_needle_grp"])] + [
           ("panels_mlu_right-aux-console.ac", ["FUEL_drum%d" % i]) for i in range(1, 6)] + [
           ("fuelflow.ac", ["drum%d" % i]) for i in range(1, 4)] + [
-          ("adi.ac", ["ADI_sphere"]), ("adi.ac", ["ADI_bank-index"]), ("mag-compass.ac", ["ring"])]
+          ("adi.ac", ["ADI_sphere"]), ("adi.ac", ["ADI_bank-index"]), ("mag-compass.ac", ["ring"]),
+          ("altimeter.ac", ["needle"])] + [
+          ("altimeter.ac", [n]) for n in ("drum-1", "drum-2", "drum-3", "negativ-flag", "below-1000-flag",
+                                         "below-10000-flag")]
 # what FlightGear shows only with no power or with a navigation source, which the game has not: left out
 GAUGE_HIDDEN = [("adi.ac", n) for n in ("ADI_pitch-strg-bar", "ADI_yaw-steering-bar", "ADI_glide-slope-index",
                                         "ADI_gs-flag", "ADI_loc-flag", "ADI_off-flag", "ADI_aux-flag")] + [
@@ -516,6 +629,11 @@ def gauges():
         if not own:
             raise ValueError("no pieces for the instrument %s" % objects)
         box = _box_centre(own)
+        if objects[0] in EXTRA_TERMS:
+            out.append({"name": gauge_name(model, objects), "pieces": own, "pivot": box,
+                        "terms": [dict(t, centre=t["centre"] if not t["slide"] else box) for t in
+                                  EXTRA_TERMS[objects[0]]]})
+            continue
         terms = []
         for a in anims:
             if a.kind not in ("rotate", "translate") or a.model != own[0].model or not set(a.objects) & set(objects):
@@ -761,10 +879,9 @@ def screen_faces(eye):
             left, right = right, left
         top, bottom = y / 64.0, (y + h) / 64.0
         out.append(("cmds", pts, ((left, top), (right, top), (right, bottom), (left, bottom))))
-    # the altimeter FlightGear takes from elsewhere stands where the airspeed's does, the other side of the middle
+    # the airspeed indicator is FlightGear's own, moved by ISA_FC_Gauges, and so is the altimeter (FGData's)
     kias = next(o for o in out if o[0] == "kias")
     out.remove(kias)
-    out.append(("alt", [(-p[0], p[1], p[2]) for p in kias[1]][::-1], [(1 - s, t) for s, t in kias[2]][::-1]))
     for key in WHEEL_LAMPS:
         c, r, u, n, hw, hh = _frame(_object_points(pieces, [key]), eye)
         c = _over(c, r, u, n, hw, hh, True, hidden)

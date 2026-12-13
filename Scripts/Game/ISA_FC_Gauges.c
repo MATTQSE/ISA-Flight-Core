@@ -19,6 +19,13 @@ enum ISA_FC_EGauge
 	ROLL,         // [deg] right wing down
 	PITCH,
 	HEADING,      // [deg] the standby compass's card        // [deg] nose up
+	ALT,          // [ft] the altimeter's needle: the feet modulo 1000
+	ALT_100,      // its drums: the digit of hundreds, thousands and ten thousands, 0 .. 10, rolling as FlightGear's
+	ALT_1000,
+	ALT_10000,
+	ALT_NEG,      // its flags: 1 shown
+	ALT_BELOW_1000,
+	ALT_BELOW_10000,
 	COUNT
 }
 

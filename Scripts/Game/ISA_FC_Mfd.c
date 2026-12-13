@@ -338,11 +338,8 @@ class ISA_FC_Mfd
 
 		float altitude = (origin[1] - sea) * FEET;
 		float knots = state.m_fIndicated * KNOTS;
-		int shownFeet = Math.Round(altitude);
-		// the airspeed indicator, attitude ball and engine dials are FlightGear's own, turned by ISA_FC_Gauges
-		Cell(192, 512, 1);
-		int thousands = altitude / 1000;
-		Gauge(192, (altitude - thousands * 1000) / 1000, shownFeet.ToString(), "ALT FT", 10);
+		// the airspeed indicator, altimeter, attitude ball and engine dials are FlightGear's own, turned by
+		// ISA_FC_Gauges
 		Cell(576, 512, 1);
 		Situation(state);
 
@@ -361,7 +358,7 @@ class ISA_FC_Mfd
 		FuelFlow(state);
 		if (m_Avionics)
 			m_Avionics.m_fFlow = m_fFlow * 2.2046;
-		Gauges(state, knots, nozzle, heat);
+		Gauges(state, knots, nozzle, heat, altitude);
 		Cell(640, 704, 1);
 		Scope(state, 0, 0, 192);
 		Lamps(state, loadout, altitude, knots);
@@ -1407,7 +1404,7 @@ class ISA_FC_Mfd
 
 	//! The fuel quantity indicator: the AL and FR needles, hundreds of pounds, and the totalizer
 	//! What FlightGear's needles, dials and drums show, by ISA_FC_EGauge
-	protected void Gauges(ISA_FC_State state, float knots, float nozzle, float heat)
+	protected void Gauges(ISA_FC_State state, float knots, float nozzle, float heat, float feet)
 	{
 		if (m_aGauges.Count() != ISA_FC_EGauge.COUNT)
 			m_aGauges.Resize(ISA_FC_EGauge.COUNT);
@@ -1444,6 +1441,43 @@ class ISA_FC_Mfd
 		if (north < 0)
 			north += 360;
 		m_aGauges[ISA_FC_EGauge.HEADING] = north;
+
+		// the altimeter, as FlightGear's altimeter.xml moves it: still without power, its drums then a tenth on
+		bool power = m_Avionics && m_Avionics.m_bBattery;
+		m_aGauges[ISA_FC_EGauge.ALT] = 0;
+		for (int d = ISA_FC_EGauge.ALT_100; d <= ISA_FC_EGauge.ALT_10000; d++)
+			m_aGauges[d] = 1;
+		m_aGauges[ISA_FC_EGauge.ALT_NEG] = 0;
+		m_aGauges[ISA_FC_EGauge.ALT_BELOW_1000] = 0;
+		m_aGauges[ISA_FC_EGauge.ALT_BELOW_10000] = 0;
+		if (!power)
+			return;
+		m_aGauges[ISA_FC_EGauge.ALT] = feet - Math.Floor(feet / 1000) * 1000;
+		m_aGauges[ISA_FC_EGauge.ALT_100] = Digit(Rolled(feet, 100, 10) / 100);
+		m_aGauges[ISA_FC_EGauge.ALT_1000] = Digit(Rolled(feet, 1000, 25) / 1000);
+		m_aGauges[ISA_FC_EGauge.ALT_10000] = Digit(Rolled(feet, 10000, 25) / 10000);
+		if (feet < 0)
+			m_aGauges[ISA_FC_EGauge.ALT_NEG] = 1;
+		if (feet < 1000)
+			m_aGauges[ISA_FC_EGauge.ALT_BELOW_1000] = 1;
+		if (feet < 10000)
+			m_aGauges[ISA_FC_EGauge.ALT_BELOW_10000] = 1;
+	}
+
+	//! SimGear's step and scroll: still at each step, rolling on to the next in the last scroll before it
+	protected static float Rolled(float value, float step, float scroll)
+	{
+		float stepped = step * Math.Floor(value / step);
+		float remainder = value - stepped;
+		if (remainder > step - scroll)
+			stepped += (scroll - step + remainder) / scroll * step;
+		return stepped;
+	}
+
+	//! A drum's turn, 0 .. 10
+	protected static float Digit(float value)
+	{
+		return value - Math.Floor(value / 10) * 10;
 	}
 
 	protected void FuelDial()

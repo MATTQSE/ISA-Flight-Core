@@ -65,6 +65,8 @@ def fg_names():
     return out
 
 
+# FlightGear models brought in after the blend was made, taken as they are: FGData's altimeter
+NOT_IN_BLEND = ("altimeter.ac",)
 # {object in ISA_PreFG: the F-16.blend object it stands for}
 ALIAS = {"Canopy Frame": "Canopy_frame"}
 
@@ -112,6 +114,8 @@ def read(original, edited):
           and o.type == "MESH"}
     gone = set()
     for name, piece in names.items():
+        if name not in fg and os.path.basename(piece.source) in NOT_IN_BLEND:
+            continue
         if name not in fg:
             gone.add(id(piece))
             print("FG GONE", name)
