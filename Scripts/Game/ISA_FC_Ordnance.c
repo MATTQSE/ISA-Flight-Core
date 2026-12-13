@@ -66,12 +66,15 @@ class ISA_FC_Ordnance
 	}
 
 	//! Deceleration by drag of a missile or bomb [m/s2]
+	//! \param height world height [m]
 	static float DragOf(ISA_FC_WeaponData weapon, float speed, float height, float mass)
 	{
-		float density, sound;
-		ISA_FC_Math.Atmosphere(height, density, sound);
+		float density, sound, pressure, temperature;
+		ISA_FC_Math.Air(ISA_FC_Math.AboveSea(height), density, sound, pressure, temperature);
 		float area = 0.785 * weapon.m_fDiameter * weapon.m_fDiameter;
-		return 0.5 * density * speed * speed * area * weapon.m_fDragCoefficient * MachFactor(speed / sound) / Math.Max(1, mass);
+		// part of the body's drag is skin friction, more of it in thin air
+		float coefficient = weapon.m_fDragCoefficient * (0.6 + 0.4 * ISA_FC_Math.Friction(density, temperature));
+		return 0.5 * density * speed * speed * area * coefficient * MachFactor(speed / sound) / Math.Max(1, mass);
 	}
 
 	//! Thrust and mass of a missile at a time after launch
@@ -149,10 +152,11 @@ class ISA_FC_Ordnance
 				return left < 600;
 			float thrust, mass;
 			Motor(weapon, time, thrust, mass);
+			thrust *= ISA_FC_Math.Nozzle(ISA_FC_Math.AboveSea(up));
 			float density, sound;
-			ISA_FC_Math.Atmosphere(up, density, sound);
+			ISA_FC_Math.Atmosphere(ISA_FC_Math.AboveSea(up), density, sound);
 			float pressure = 0.5 * density * speed * speed;
-			float wanted = Math.Min(Math.Atan2(dy, dx) + Loft(weapon, dx, up), 50 * Math.DEG2RAD);
+			float wanted = Math.Min(Math.Atan2(dy, dx) + Loft(weapon, dx, ISA_FC_Math.AboveSea(up)), 50 * Math.DEG2RAD);
 			float most = Math.Min(weapon.m_fMaxG * ISA_FC_Math.GRAVITY, pressure * area * 14 / mass) / Math.Max(1, speed);
 			float turn = Math.Clamp(wanted - path, -most * step, most * step);
 			float asked = Math.AbsFloat(turn / step * speed + ISA_FC_Math.GRAVITY * Math.Cos(path));
@@ -209,6 +213,7 @@ class ISA_FC_Ordnance
 			}
 			float thrust, mass;
 			Motor(weapon, since + time, thrust, mass);
+			thrust *= ISA_FC_Math.Nozzle(ISA_FC_Math.AboveSea(height));
 			speed = Math.Max(100, speed + (thrust / mass - DragOf(weapon, speed, height, mass)) * 0.25);
 			range -= (speed + theirs) * 0.25;
 			time += 0.25;
@@ -253,7 +258,7 @@ class ISA_FC_Ordnance
 		else if (ammo)
 		{
 			float density, sound;
-			ISA_FC_Math.Atmosphere(position[1], density, sound);
+			ISA_FC_Math.Atmosphere(ISA_FC_Math.AboveSea(position[1]), density, sound);
 			slow = ammo.m_fDrag * speed * speed * density / ISA_FC_Math.SEA_DENSITY;
 		}
 		vector change = Vector(0, -ISA_FC_Math.GRAVITY, 0);
@@ -538,8 +543,9 @@ class ISA_FC_Ordnance
 
 		float thrust, mass;
 		Motor(weapon, shot.m_fTime, thrust, mass);
+		thrust *= ISA_FC_Math.Nozzle(ISA_FC_Math.AboveSea(shot.m_vPosition[1]));
 		float density, sound;
-		ISA_FC_Math.Atmosphere(shot.m_vPosition[1], density, sound);
+		ISA_FC_Math.Atmosphere(ISA_FC_Math.AboveSea(shot.m_vPosition[1]), density, sound);
 		float area = 0.785 * weapon.m_fDiameter * weapon.m_fDiameter;
 		float pressure = 0.5 * density * speed * speed;
 
@@ -558,7 +564,7 @@ class ISA_FC_Ordnance
 			steer = ISA_FC_Math.Cross(turning, sight) * (weapon.m_fNavGain * closing);
 			// a far target: climb first into the thinner air, the homing starts as it comes down
 			float flat = Math.Sqrt(way[0] * way[0] + way[2] * way[2]);
-			float loft = Loft(weapon, flat, shot.m_vPosition[1]);
+			float loft = Loft(weapon, flat, ISA_FC_Math.AboveSea(shot.m_vPosition[1]));
 			if (loft > 0)
 			{
 				float climb = Math.Min(Math.Atan2(way[1], flat) + loft, 50 * Math.DEG2RAD);

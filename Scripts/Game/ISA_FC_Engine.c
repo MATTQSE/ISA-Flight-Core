@@ -49,6 +49,7 @@ class ISA_FC_Engine
 
 class ISA_FC_JetEngine : ISA_FC_Engine
 {
+	protected static const float TROPOPAUSE_DENSITY = 0.3639; // [kg/m3] at 11 km
 	//------------------------------------------------------------------------------------------------
 	override float Step(ISA_FC_State state, ISA_FC_EngineData data, float throttle, float density, float mach, float dt)
 	{
@@ -103,7 +104,10 @@ class ISA_FC_JetEngine : ISA_FC_Engine
 		state.m_fAfterburner = ISA_FC_Math.Lag(state.m_fAfterburner, burner, data.m_fAfterburnerTime, dt);
 
 		float power = ISA_FC_Math.Share(state.m_fRpm, data.m_fIdleRpm, 1);
+		// thrust lapse with density; above the tropopause the air no longer cools and the lapse is linear
 		float thin = Math.Pow(density / ISA_FC_Math.SEA_DENSITY, data.m_fDensityPower);
+		if (density < TROPOPAUSE_DENSITY)
+			thin = Math.Pow(TROPOPAUSE_DENSITY / ISA_FC_Math.SEA_DENSITY, data.m_fDensityPower) * density / TROPOPAUSE_DENSITY;
 		float fade = 1 - ISA_FC_Math.Share(mach, data.m_fThrustMachLimit - 0.2, data.m_fThrustMachLimit);
 
 		float military = data.m_fThrustMilitary * Math.Lerp(data.m_fIdleThrust, 1, power)
@@ -116,6 +120,8 @@ class ISA_FC_JetEngine : ISA_FC_Engine
 
 		float flow = Math.Lerp(data.m_fFuelIdle, data.m_fFuelMilitary, power)
 			+ (data.m_fFuelAfterburner - data.m_fFuelMilitary) * state.m_fAfterburner;
+		// less air through the engine, less fuel burnt with it
+		flow = flow * Math.Max(thin, 0.05);
 		state.m_fFuel = Math.Max(0, state.m_fFuel - flow * data.m_iCount * data.m_fFuelScale * dt);
 
 		return thrust * thin * fade * data.m_iCount;

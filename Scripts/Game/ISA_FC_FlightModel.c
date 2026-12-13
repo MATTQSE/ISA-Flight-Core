@@ -10,6 +10,7 @@ class ISA_FC_FlightModel
 
 	// sums of one step
 	protected vector m_vForce;
+	protected float m_fFriction = 1; // skin friction against sea level (ISA_FC_Math.Friction)
 	protected float m_fMomentPitch;
 	protected float m_fMomentYaw;
 	protected float m_fMomentRoll;
@@ -48,8 +49,10 @@ class ISA_FC_FlightModel
 		float mass = Mass(state);
 		StepSystems(state, inputs, dt);
 
-		float density, soundSpeed;
-		ISA_FC_Math.Atmosphere(state.m_vPosition[1] - environment.m_fSeaLevel, density, soundSpeed);
+		ISA_FC_Math.s_fSeaLevel = environment.m_fSeaLevel;
+		float density, soundSpeed, staticPressure, temperature;
+		ISA_FC_Math.Air(state.m_vPosition[1] - environment.m_fSeaLevel, density, soundSpeed, staticPressure, temperature);
+		m_fFriction = ISA_FC_Math.Friction(density, temperature);
 
 		float speed = state.m_vVelocity.Length();
 		float alpha = 0;
@@ -228,7 +231,9 @@ class ISA_FC_FlightModel
 		float aslant = Math.Sin(beta);
 		wave = wave * Math.Lerp(1, aero.m_fSweptWaveDrag, state.m_fSweep);
 		float induced = aero.m_fInducedDrag * Math.Lerp(1, aero.m_fSweptInducedDrag, state.m_fSweep);
-		float drag = aero.m_fDragZero + aero.m_fDragStores + state.m_fStoresDrag + induced * lift * lift + wave
+		// about half the drag at zero lift is skin friction, which grows in thin air
+		float parasite = (aero.m_fDragZero + aero.m_fDragStores + state.m_fStoresDrag) * (0.5 + 0.5 * m_fFriction);
+		float drag = parasite + induced * lift * lift + wave
 			+ aero.m_fDragSeparated * (past * side * side + aslant * aslant)
 			+ aero.m_fDragGear * state.m_fGear + aero.m_fDragAirbrake * state.m_fAirbrake + aero.m_fFlapDrag * state.m_fFlaps;
 
