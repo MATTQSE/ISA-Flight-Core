@@ -312,6 +312,9 @@ if os.path.exists(EMPTIES_FILE):
             EXT_EMPTIES[_name] = tuple(_e["at"])
             if abs(_e["cant"]) > 0.05:
                 CANT[_name] = _e["cant"]
+# the chin stations of the intake: their pylons lean on the intake's side, but the pods (AAQ-33, ASQ-213) hang square
+for _name in ("5L", "5R"):
+    CANT.pop(_name, None)
 RAIL, PYLON = 54, 55
 EXT_DROPPED = ("BrakeUpper", "BrakeLower", "NoseFork", "Bays",
                "Hook")
