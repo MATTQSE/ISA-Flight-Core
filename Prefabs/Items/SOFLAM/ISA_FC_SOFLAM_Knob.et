@@ -1,0 +1,10 @@
+GenericEntity {
+ ID "6C2F1A7E9B4D6E0A"
+ components {
+  MeshObject "{6C2F1A7E9B4D6E0B}" {
+   Object "{6C2F1A7E9B4D6E00}Assets/Items/SOFLAM/SOFLAM_Knob.xob"
+  }
+  Hierarchy "{6C2F1A7E9B4D6E0C}" {
+  }
+ }
+}

@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6C2F1A7E9B4DD10C}Particles/Jet/ISA_FC_Spray.ptc"
+ Configurations {
+  PTCResourceClass PC {
+  }
+  PTCResourceClass XBOX_ONE : PC {
+  }
+  PTCResourceClass XBOX_SERIES : PC {
+  }
+  PTCResourceClass PS4 : PC {
+  }
+  PTCResourceClass PS5 : PC {
+  }
+  PTCResourceClass HEADLESS : PC {
+  }
+ }
+}

@@ -1,0 +1,4 @@
+MatPBRBasic {
+ BCRMap "{6C2F1A7E9B4D6610}Assets/Weapons/Ammo/GBU-12W/Data/GBU-12W_BCR.edds"
+ NMOMap "{6C2F1A7E9B4D6611}Assets/Weapons/Ammo/GBU-12W/Data/GBU-12W_NMO.edds"
+}

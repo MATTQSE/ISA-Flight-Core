@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6C2F1A7E9B4DD05E}Sounds/Jet/ISA_FC_v_mig21_t.wav"
+ Configurations {
+  WAVResourceClass PC {
+  }
+  WAVResourceClass XBOX_ONE : PC {
+  }
+  WAVResourceClass XBOX_SERIES : PC {
+  }
+  WAVResourceClass PS4 : PC {
+  }
+  WAVResourceClass PS5 : PC {
+  }
+  WAVResourceClass HEADLESS : PC {
+  }
+ }
+}

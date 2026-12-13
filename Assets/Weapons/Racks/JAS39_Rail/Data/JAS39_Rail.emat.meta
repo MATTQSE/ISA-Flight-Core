@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{5A39C0DE00005A22}Assets/Weapons/Racks/JAS39_Rail/Data/JAS39_Rail.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

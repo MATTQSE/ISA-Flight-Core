@@ -1,0 +1,10 @@
+GenericEntity {
+ ID "6C2F1A7E9B4D6640"
+ components {
+  MeshObject "{6C2F1A7E9B4D6641}" {
+   Object "{6C2F1A7E9B4D6630}Assets/Weapons/Ammo/GBU-12W/GBU-12W.xob"
+  }
+  Hierarchy "{6C2F1A7E9B4D6642}" {
+  }
+ }
+}

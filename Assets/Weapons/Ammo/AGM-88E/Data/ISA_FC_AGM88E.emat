@@ -1,0 +1,4 @@
+MatPBRBasic {
+ BCRMap "{6C2F1A7E9B4DAA10}Assets/Weapons/Ammo/AGM-88E/Data/AGM-88E_BCR.edds"
+ NMOMap "{6C2F1A7E9B4DAA11}Assets/Weapons/Ammo/AGM-88E/Data/AGM-88E_NMO.edds"
+}

@@ -1,0 +1,158 @@
+GenericEntity : "{E4E4CA52CCB2D22C}Prefabs/Items/Equipment/Binoculars/Binoculars_M22/Binoculars_M22_base.et" {
+ ID "508AB2013EEE1E00"
+ components {
+  InventoryItemComponent "{5222EB4D0C73006B}" {
+   Attributes SCR_ItemAttributeCollection "{5222EB4D0A2B466B}" {
+    ItemDisplayName UIInfo "{5222EB4D07D865FA}" {
+     Name "AN/PEQ-1 SOFLAM"
+     Description "Laser designator and range finder."
+    }
+    ItemPhysAttributes ItemPhysicalAttributes PhysicalAttributes {
+     Weight 5.2
+    }
+    ItemAnimationAttributes ItemAnimationAttributes "{5D0CB09DD1352E60}" {
+     AllowInspection 1
+    }
+   }
+  }
+  MeshObject "{5D0CB09DD1352E70}" {
+   Object "{6C2F1A7E9B4D6B30}Assets/Items/SOFLAM/SOFLAM.xob"
+  }
+  SCR_2DOpticsComponent "{5D0CB09DD1352E4A}" {
+   m_fObjectiveFov 12.5
+   m_fMagnification 4
+   m_ReticleColor 0 0 0 0
+   m_ReticleOutlineColor 0 0 0 0
+  }
+  ISA_FC_DesignatorComponent "{6C2F1A7E9B4D6B42}" {
+  }
+  ActionsManagerComponent "{508AB5952B584B2E}" {
+   ActionContexts {
+    UserActionContext "{6C2F1A7E9B4D6B70}" {
+     ContextName "mode"
+     Position PointInfo "{6C2F1A7E9B4D6B71}" {
+      Offset -0.1375 0.012 -0.122
+     }
+     Radius 0.1
+    }
+    UserActionContext "{6C2F1A7E9B4D6B74}" {
+     ContextName "code1"
+     Position PointInfo "{6C2F1A7E9B4D6B75}" {
+      Offset -0.118 0.008 -0.116
+     }
+     Radius 0.1
+    }
+    UserActionContext "{6C2F1A7E9B4D6B78}" {
+     ContextName "code2"
+     Position PointInfo "{6C2F1A7E9B4D6B79}" {
+      Offset -0.104 0.008 -0.116
+     }
+     Radius 0.1
+    }
+    UserActionContext "{6C2F1A7E9B4D6B7C}" {
+     ContextName "code3"
+     Position PointInfo "{6C2F1A7E9B4D6B7D}" {
+      Offset -0.09 0.008 -0.116
+     }
+     Radius 0.1
+    }
+    UserActionContext "{6C2F1A7E9B4D6B80}" {
+     ContextName "return"
+     Position PointInfo "{6C2F1A7E9B4D6B81}" {
+      Offset 0.074 -0.0305 -0.102
+     }
+     Radius 0.1
+    }
+    UserActionContext "{6C2F1A7E9B4D6B84}" {
+     ContextName "light"
+     Position PointInfo "{6C2F1A7E9B4D6B85}" {
+      Offset 0.1 -0.0315 -0.098
+     }
+     Radius 0.1
+    }
+   }
+   additionalActions {
+    ISA_FC_DesignatorAction "{6C2F1A7E9B4D6B72}" {
+     ParentContextList {
+      "mode"
+     }
+     UIInfo UIInfo "{6C2F1A7E9B4D6B73}" {
+     }
+     m_iControl 0
+    }
+    ISA_FC_DesignatorAction "{6C2F1A7E9B4D6B76}" {
+     ParentContextList {
+      "code1"
+     }
+     UIInfo UIInfo "{6C2F1A7E9B4D6B77}" {
+     }
+     m_iControl 1
+    }
+    ISA_FC_DesignatorAction "{6C2F1A7E9B4D6B7A}" {
+     ParentContextList {
+      "code2"
+     }
+     UIInfo UIInfo "{6C2F1A7E9B4D6B7B}" {
+     }
+     m_iControl 2
+    }
+    ISA_FC_DesignatorAction "{6C2F1A7E9B4D6B7E}" {
+     ParentContextList {
+      "code3"
+     }
+     UIInfo UIInfo "{6C2F1A7E9B4D6B7F}" {
+     }
+     m_iControl 3
+    }
+    ISA_FC_DesignatorAction "{6C2F1A7E9B4D6B82}" {
+     ParentContextList {
+      "return"
+     }
+     UIInfo UIInfo "{6C2F1A7E9B4D6B83}" {
+     }
+     m_iControl 4
+    }
+    ISA_FC_DesignatorAction "{6C2F1A7E9B4D6B86}" {
+     ParentContextList {
+      "light"
+     }
+     UIInfo UIInfo "{6C2F1A7E9B4D6B87}" {
+     }
+     m_iControl 5
+    }
+   }
+  }
+  SlotManagerComponent "{6C2F1A7E9B4D6EF0}" {
+   Slots {
+    EntitySlotInfo mode {
+     Offset -0.1375 0.012 -0.112
+     Prefab "{6C2F1A7E9B4D6E0D}Prefabs/Items/SOFLAM/ISA_FC_SOFLAM_Knob.et"
+    }
+    EntitySlotInfo code1 {
+     Offset -0.118 0.0082 -0.0987
+     Prefab "{6C2F1A7E9B4D6E1D}Prefabs/Items/SOFLAM/ISA_FC_SOFLAM_Wheel.et"
+    }
+    EntitySlotInfo code2 {
+     Offset -0.104 0.0082 -0.0987
+     Prefab "{6C2F1A7E9B4D6E1D}Prefabs/Items/SOFLAM/ISA_FC_SOFLAM_Wheel.et"
+    }
+    EntitySlotInfo code3 {
+     Offset -0.09 0.0082 -0.0987
+     Prefab "{6C2F1A7E9B4D6E1D}Prefabs/Items/SOFLAM/ISA_FC_SOFLAM_Wheel.et"
+    }
+    EntitySlotInfo return {
+     Offset 0.074 -0.0305 -0.092
+     Prefab "{6C2F1A7E9B4D6E2D}Prefabs/Items/SOFLAM/ISA_FC_SOFLAM_Return.et"
+    }
+    EntitySlotInfo light {
+     Offset 0.1 -0.0315 -0.092
+     Prefab "{6C2F1A7E9B4D6E3D}Prefabs/Items/SOFLAM/ISA_FC_SOFLAM_Light.et"
+    }
+    EntitySlotInfo fire {
+     Offset 0.106 0.047 -0.038
+     Prefab "{6C2F1A7E9B4D6E4D}Prefabs/Items/SOFLAM/ISA_FC_SOFLAM_Fire.et"
+    }
+   }
+  }
+ }
+}

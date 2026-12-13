@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6C2F1A7E9B4E1482}Prefabs/Vehicles/Planes/F16C/Switches/ISA_FC_F16C_SW_MFDR_18.et"
+ Configurations {
+  EntityTemplateResourceClass PC {
+  }
+  EntityTemplateResourceClass XBOX_ONE : PC {
+  }
+  EntityTemplateResourceClass XBOX_SERIES : PC {
+  }
+  EntityTemplateResourceClass PS4 : PC {
+  }
+  EntityTemplateResourceClass PS5 : PC {
+  }
+  EntityTemplateResourceClass HEADLESS : PC {
+  }
+ }
+}

@@ -1,0 +1,10 @@
+GenericEntity {
+ ID "6C2F1A7E9B4E1030"
+ components {
+  MeshObject "{6C2F1A7E9B4E1031}" {
+   Object "{6C2F1A7E9B4E1001}Assets/Vehicles/Planes/F16C/Switches/F16C_SW_MFDL_5.xob"
+  }
+  Hierarchy "{6C2F1A7E9B4E1032}" {
+  }
+ }
+}

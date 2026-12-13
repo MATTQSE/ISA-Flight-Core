@@ -1,0 +1,6 @@
+# Workbench output
+*.xob
+*.txo
+resourceDatabase.rdb
+*.pyc
+__pycache__/

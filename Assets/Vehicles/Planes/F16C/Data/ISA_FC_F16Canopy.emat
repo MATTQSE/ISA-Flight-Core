@@ -1,0 +1,16 @@
+MatPBRBasicGlass {
+ ZWrite 0
+ Sort translucent
+ CastShadow 0
+ ReceiveShadow 1
+ DisablePriorityProbes 1
+ SurfaceProperties "{3DC7C8A918E3F4A5}Common/Materials/Game/glass.gamemat"
+ AlphaTest 0.001
+ BlendMode AlphaBlend
+ RoughnessScale 0.08
+ MetalnessScale 1
+ DielectricReflectance 0.1
+ NMOMap "{6C2F1A7E9B4DE80A}Assets/Vehicles/Planes/F16C/Data/F16C_Canopy_NMO.edds"
+ BCRMap "{6C2F1A7E9B4DE808}Assets/Vehicles/Planes/F16C/Data/F16C_Canopy_BCR.edds"
+ OpacityMap "{6C2F1A7E9B4DE809}Assets/Vehicles/Planes/F16C/Data/F16C_Canopy_A.edds"
+}

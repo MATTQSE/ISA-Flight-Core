@@ -1,0 +1,2035 @@
+EffectDef {
+ Version 2
+ Emitters {
+  EmitterDef disc0_0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.09 0 -0.6
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.21
+   SizeRND 0.0084
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 7
+   }
+   AlphaMast {
+    0 0.55
+   }
+  }
+  EmitterDef disc0_1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.045 0.0779 -0.6
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.21
+   SizeRND 0.0084
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 7
+   }
+   AlphaMast {
+    0 0.55
+   }
+  }
+  EmitterDef disc0_2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.045 0.0779 -0.6
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.21
+   SizeRND 0.0084
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 7
+   }
+   AlphaMast {
+    0 0.55
+   }
+  }
+  EmitterDef disc0_3 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.09 0 -0.6
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.21
+   SizeRND 0.0084
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 7
+   }
+   AlphaMast {
+    0 0.55
+   }
+  }
+  EmitterDef disc0_4 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.045 -0.0779 -0.6
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.21
+   SizeRND 0.0084
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 7
+   }
+   AlphaMast {
+    0 0.55
+   }
+  }
+  EmitterDef disc0_5 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.045 -0.0779 -0.6
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.21
+   SizeRND 0.0084
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 7
+   }
+   AlphaMast {
+    0 0.55
+   }
+  }
+  EmitterDef heart0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -0.6
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.23
+   SizeRND 0.0092
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.92 0.76
+   }
+   Emissivity {
+    0 14
+   }
+   AlphaMast {
+    0 0.9
+   }
+  }
+  EmitterDef point0_0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -0.7
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.17
+   SizeRND 0.0068
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 8
+   }
+   AlphaMast {
+    0 0.7
+   }
+  }
+  EmitterDef point0_1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -0.79
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.11
+   SizeRND 0.0044
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 8
+   }
+   AlphaMast {
+    0 0.7
+   }
+  }
+  EmitterDef point0_2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -0.51
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.15
+   SizeRND 0.006
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 8
+   }
+   AlphaMast {
+    0 0.7
+   }
+  }
+  EmitterDef disc1_0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0837 0 -1.26
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1953
+   SizeRND 0.0078
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 6.125
+   }
+   AlphaMast {
+    0 0.4813
+   }
+  }
+  EmitterDef disc1_1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0419 0.0725 -1.26
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1953
+   SizeRND 0.0078
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 6.125
+   }
+   AlphaMast {
+    0 0.4813
+   }
+  }
+  EmitterDef disc1_2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0418 0.0725 -1.26
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1953
+   SizeRND 0.0078
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 6.125
+   }
+   AlphaMast {
+    0 0.4813
+   }
+  }
+  EmitterDef disc1_3 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0837 0 -1.26
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1953
+   SizeRND 0.0078
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 6.125
+   }
+   AlphaMast {
+    0 0.4813
+   }
+  }
+  EmitterDef disc1_4 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0419 -0.0725 -1.26
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1953
+   SizeRND 0.0078
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 6.125
+   }
+   AlphaMast {
+    0 0.4813
+   }
+  }
+  EmitterDef disc1_5 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0419 -0.0725 -1.26
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1953
+   SizeRND 0.0078
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 6.125
+   }
+   AlphaMast {
+    0 0.4813
+   }
+  }
+  EmitterDef heart1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -1.26
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.2139
+   SizeRND 0.0086
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.92 0.76
+   }
+   Emissivity {
+    0 12.25
+   }
+   AlphaMast {
+    0 0.7875
+   }
+  }
+  EmitterDef point1_0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -1.36
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1581
+   SizeRND 0.0063
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 7
+   }
+   AlphaMast {
+    0 0.6125
+   }
+  }
+  EmitterDef point1_1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -1.45
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1023
+   SizeRND 0.0041
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 7
+   }
+   AlphaMast {
+    0 0.6125
+   }
+  }
+  EmitterDef point1_2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -1.17
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1395
+   SizeRND 0.0056
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 7
+   }
+   AlphaMast {
+    0 0.6125
+   }
+  }
+  EmitterDef disc2_0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0774 0 -1.887
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1806
+   SizeRND 0.0072
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 5.25
+   }
+   AlphaMast {
+    0 0.4125
+   }
+  }
+  EmitterDef disc2_1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0387 0.067 -1.887
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1806
+   SizeRND 0.0072
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 5.25
+   }
+   AlphaMast {
+    0 0.4125
+   }
+  }
+  EmitterDef disc2_2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0387 0.067 -1.887
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1806
+   SizeRND 0.0072
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 5.25
+   }
+   AlphaMast {
+    0 0.4125
+   }
+  }
+  EmitterDef disc2_3 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0774 0 -1.887
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1806
+   SizeRND 0.0072
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 5.25
+   }
+   AlphaMast {
+    0 0.4125
+   }
+  }
+  EmitterDef disc2_4 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0387 -0.067 -1.887
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1806
+   SizeRND 0.0072
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 5.25
+   }
+   AlphaMast {
+    0 0.4125
+   }
+  }
+  EmitterDef disc2_5 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0387 -0.067 -1.887
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1806
+   SizeRND 0.0072
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 5.25
+   }
+   AlphaMast {
+    0 0.4125
+   }
+  }
+  EmitterDef heart2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -1.887
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1978
+   SizeRND 0.0079
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.92 0.76
+   }
+   Emissivity {
+    0 10.5
+   }
+   AlphaMast {
+    0 0.675
+   }
+  }
+  EmitterDef point2_0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -1.987
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1462
+   SizeRND 0.0058
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 6
+   }
+   AlphaMast {
+    0 0.525
+   }
+  }
+  EmitterDef point2_1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -2.077
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.0946
+   SizeRND 0.0038
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 6
+   }
+   AlphaMast {
+    0 0.525
+   }
+  }
+  EmitterDef point2_2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -1.797
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.129
+   SizeRND 0.0052
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 6
+   }
+   AlphaMast {
+    0 0.525
+   }
+  }
+  EmitterDef disc3_0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0711 0 -2.4827
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1659
+   SizeRND 0.0066
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 4.375
+   }
+   AlphaMast {
+    0 0.3438
+   }
+  }
+  EmitterDef disc3_1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0356 0.0616 -2.4827
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1659
+   SizeRND 0.0066
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 4.375
+   }
+   AlphaMast {
+    0 0.3438
+   }
+  }
+  EmitterDef disc3_2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0355 0.0616 -2.4827
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1659
+   SizeRND 0.0066
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 4.375
+   }
+   AlphaMast {
+    0 0.3438
+   }
+  }
+  EmitterDef disc3_3 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0711 0 -2.4827
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1659
+   SizeRND 0.0066
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 4.375
+   }
+   AlphaMast {
+    0 0.3438
+   }
+  }
+  EmitterDef disc3_4 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0356 -0.0616 -2.4827
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1659
+   SizeRND 0.0066
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 4.375
+   }
+   AlphaMast {
+    0 0.3438
+   }
+  }
+  EmitterDef disc3_5 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0356 -0.0616 -2.4827
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1659
+   SizeRND 0.0066
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 4.375
+   }
+   AlphaMast {
+    0 0.3438
+   }
+  }
+  EmitterDef heart3 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -2.4827
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1817
+   SizeRND 0.0073
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.92 0.76
+   }
+   Emissivity {
+    0 8.75
+   }
+   AlphaMast {
+    0 0.5625
+   }
+  }
+  EmitterDef point3_0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -2.5827
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1343
+   SizeRND 0.0054
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 5
+   }
+   AlphaMast {
+    0 0.4375
+   }
+  }
+  EmitterDef point3_1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -2.6726
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.0869
+   SizeRND 0.0035
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 5
+   }
+   AlphaMast {
+    0 0.4375
+   }
+  }
+  EmitterDef point3_2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -2.3927
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1185
+   SizeRND 0.0047
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 5
+   }
+   AlphaMast {
+    0 0.4375
+   }
+  }
+  EmitterDef disc4_0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0648 0 -3.0485
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1512
+   SizeRND 0.006
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 3.5
+   }
+   AlphaMast {
+    0 0.275
+   }
+  }
+  EmitterDef disc4_1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0324 0.0561 -3.0485
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1512
+   SizeRND 0.006
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 3.5
+   }
+   AlphaMast {
+    0 0.275
+   }
+  }
+  EmitterDef disc4_2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0324 0.0561 -3.0485
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1512
+   SizeRND 0.006
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 3.5
+   }
+   AlphaMast {
+    0 0.275
+   }
+  }
+  EmitterDef disc4_3 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0648 0 -3.0485
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1512
+   SizeRND 0.006
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 3.5
+   }
+   AlphaMast {
+    0 0.275
+   }
+  }
+  EmitterDef disc4_4 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0324 -0.0561 -3.0485
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1512
+   SizeRND 0.006
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 3.5
+   }
+   AlphaMast {
+    0 0.275
+   }
+  }
+  EmitterDef disc4_5 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0324 -0.0561 -3.0485
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1512
+   SizeRND 0.006
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 3.5
+   }
+   AlphaMast {
+    0 0.275
+   }
+  }
+  EmitterDef heart4 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -3.0485
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1656
+   SizeRND 0.0066
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.92 0.76
+   }
+   Emissivity {
+    0 7
+   }
+   AlphaMast {
+    0 0.45
+   }
+  }
+  EmitterDef point4_0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -3.1485
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1224
+   SizeRND 0.0049
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 4
+   }
+   AlphaMast {
+    0 0.35
+   }
+  }
+  EmitterDef point4_1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -3.2385
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.0792
+   SizeRND 0.0032
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 4
+   }
+   AlphaMast {
+    0 0.35
+   }
+  }
+  EmitterDef point4_2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -2.9585
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.108
+   SizeRND 0.0043
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 4
+   }
+   AlphaMast {
+    0 0.35
+   }
+  }
+  EmitterDef disc5_0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0585 0 -3.5861
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1365
+   SizeRND 0.0055
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 2.625
+   }
+   AlphaMast {
+    0 0.2063
+   }
+  }
+  EmitterDef disc5_1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0292 0.0507 -3.5861
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1365
+   SizeRND 0.0055
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 2.625
+   }
+   AlphaMast {
+    0 0.2063
+   }
+  }
+  EmitterDef disc5_2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0292 0.0507 -3.5861
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1365
+   SizeRND 0.0055
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 2.625
+   }
+   AlphaMast {
+    0 0.2063
+   }
+  }
+  EmitterDef disc5_3 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0585 0 -3.5861
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1365
+   SizeRND 0.0055
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 2.625
+   }
+   AlphaMast {
+    0 0.2063
+   }
+  }
+  EmitterDef disc5_4 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0293 -0.0507 -3.5861
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1365
+   SizeRND 0.0055
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 2.625
+   }
+   AlphaMast {
+    0 0.2063
+   }
+  }
+  EmitterDef disc5_5 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0292 -0.0507 -3.5861
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1365
+   SizeRND 0.0055
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 2.625
+   }
+   AlphaMast {
+    0 0.2063
+   }
+  }
+  EmitterDef heart5 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -3.5861
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1495
+   SizeRND 0.006
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.92 0.76
+   }
+   Emissivity {
+    0 5.25
+   }
+   AlphaMast {
+    0 0.3375
+   }
+  }
+  EmitterDef point5_0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -3.6861
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1105
+   SizeRND 0.0044
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 3
+   }
+   AlphaMast {
+    0 0.2625
+   }
+  }
+  EmitterDef point5_1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -3.7761
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.0715
+   SizeRND 0.0029
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 3
+   }
+   AlphaMast {
+    0 0.2625
+   }
+  }
+  EmitterDef point5_2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -3.4961
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.0975
+   SizeRND 0.0039
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 3
+   }
+   AlphaMast {
+    0 0.2625
+   }
+  }
+  EmitterDef disc6_0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0522 0 -4.0968
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1218
+   SizeRND 0.0049
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 1.75
+   }
+   AlphaMast {
+    0 0.1375
+   }
+  }
+  EmitterDef disc6_1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0261 0.0452 -4.0968
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1218
+   SizeRND 0.0049
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 1.75
+   }
+   AlphaMast {
+    0 0.1375
+   }
+  }
+  EmitterDef disc6_2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0261 0.0452 -4.0968
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1218
+   SizeRND 0.0049
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 1.75
+   }
+   AlphaMast {
+    0 0.1375
+   }
+  }
+  EmitterDef disc6_3 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0522 0 -4.0968
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1218
+   SizeRND 0.0049
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 1.75
+   }
+   AlphaMast {
+    0 0.1375
+   }
+  }
+  EmitterDef disc6_4 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0261 -0.0452 -4.0968
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1218
+   SizeRND 0.0049
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 1.75
+   }
+   AlphaMast {
+    0 0.1375
+   }
+  }
+  EmitterDef disc6_5 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0261 -0.0452 -4.0968
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1218
+   SizeRND 0.0049
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.62 0.38
+   }
+   Emissivity {
+    0 1.75
+   }
+   AlphaMast {
+    0 0.1375
+   }
+  }
+  EmitterDef heart6 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -4.0968
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.1334
+   SizeRND 0.0053
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.92 0.76
+   }
+   Emissivity {
+    0 3.5
+   }
+   AlphaMast {
+    0 0.225
+   }
+  }
+  EmitterDef point6_0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -4.1968
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.0986
+   SizeRND 0.0039
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 2
+   }
+   AlphaMast {
+    0 0.175
+   }
+  }
+  EmitterDef point6_1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -4.2868
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.0638
+   SizeRND 0.0026
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 2
+   }
+   AlphaMast {
+    0 0.175
+   }
+  }
+  EmitterDef point6_2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 -4.0068
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.087
+   SizeRND 0.0035
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.8 0.62
+   }
+   Emissivity {
+    0 2
+   }
+   AlphaMast {
+    0 0.175
+   }
+  }
+ }
+}

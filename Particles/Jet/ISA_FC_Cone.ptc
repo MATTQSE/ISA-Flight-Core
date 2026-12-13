@@ -1,0 +1,1687 @@
+EffectDef {
+ Version 2
+ Emitters {
+  EmitterDef ring0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 1.494 0.1144 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring1 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 1.2601 0.6916 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring2 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.8538 1.0483 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring3 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.3134 1.2469 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring4 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.3761 1.2343 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring5 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.9994 0.9508 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring6 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -1.3608 0.5364 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring7 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -1.4998 -0.0199 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring8 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -1.3111 -0.6193 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring9 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.7968 -1.0802 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring10 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.2868 -1.2515 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring11 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.5049 -1.2006 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring12 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 1.0667 -0.8964 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring13 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 1.3871 -0.4854 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring14 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 2.4994 0.045 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring15 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 2.3638 0.6917 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring16 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 1.9262 1.3546 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring17 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 1.3078 1.8111 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring18 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.5774 2.0675 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring19 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.0492 2.1246 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring20 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.8675 1.993 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring21 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -1.4736 1.7166 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring22 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -2.0639 1.1992 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring23 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -2.3982 0.6002 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring24 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -2.4998 -0.0248 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring25 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -2.372 -0.6712 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring26 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -1.8763 -1.4043 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring27 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -1.4107 -1.7543 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring28 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.6599 -2.0496 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring29 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.1259 -2.1223 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring30 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.8776 -1.9898 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring31 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 1.5795 -1.6472 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring32 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 2.0898 -1.1663 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring33 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 2.4108 -0.5626 -0.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 1.9
+   SizeRND 0.57
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring34 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 3.3999 0.0181 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring35 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 3.2364 0.8857 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring36 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 2.8512 1.5744 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring37 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 2.2636 2.1564 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring38 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 1.627 2.5376 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring39 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.7602 2.8168 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring40 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.2152 2.8842 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring41 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -1.0662 2.7442 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring42 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -1.7121 2.4968 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring43 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -2.4665 1.9891 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring44 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -2.9671 1.4112 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring45 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -3.3281 0.591 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring46 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -3.3983 -0.0913 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring47 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -3.2556 -0.8334 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring48 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -2.9143 -1.4886 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring49 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -2.3169 -2.1151 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring50 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -1.5313 -2.5803 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring51 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset -0.7162 -2.8252 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring52 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.0592 -2.8896 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring53 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0.9815 -2.767 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring54 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 1.842 -2.4291 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring55 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 2.4146 -2.0346 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring56 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 3.0575 -1.2641 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+  EmitterDef ring57 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 3.2857 -0.743 -1.9
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 2
+   SizeRND 0.6
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.93 0.95 0.97
+   }
+   Emissivity {
+    0 0
+   }
+   AlphaMast {
+    0 0.1
+   }
+  }
+ }
+}

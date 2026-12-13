@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6C2F1A7E9B4DAC23}Assets/Weapons/Ammo/AAQ-33/Data/ISA_FC_AAQ33Glass.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

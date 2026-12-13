@@ -1,0 +1,10 @@
+GenericEntity {
+ ID "5A39C0DE00005F10"
+ components {
+  MeshObject "{5A39C0DE0000503B}" {
+   Object "{5A39C0DE00005033}Assets/Weapons/Tanks/TK1100/JAS39A_Tank1100.xob"
+  }
+  Hierarchy "{5A39C0DE0000503C}" {
+  }
+ }
+}

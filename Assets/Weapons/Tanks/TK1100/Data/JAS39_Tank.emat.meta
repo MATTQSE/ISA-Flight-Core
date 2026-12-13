@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{5A39C0DE00005032}Assets/Weapons/Tanks/TK1100/Data/JAS39_Tank.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{5A39C0DE00005A42}Assets/Weapons/Ammo/RB15F/Data/ISA_FC_RB15F.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

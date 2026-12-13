@@ -1,0 +1,12 @@
+GenericEntity : "{DED4DB7D08E6E0BE}Prefabs/Structures/Military/Radar/ApproachRadar_RPL5_01/ApproachRadar_RPL5_01.et" {
+ ID "6C2F1A7E9B4DBA01"
+ components {
+  ISA_FC_EmitterComponent "{6C2F1A7E9B4DBA02}" {
+   m_eType 1
+   m_eModel 7
+  }
+  RplComponent "{5624A88DC2D9928D}" {
+   Enabled 1
+  }
+ }
+}
