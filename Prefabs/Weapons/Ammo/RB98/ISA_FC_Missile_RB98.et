@@ -1,0 +1,10 @@
+GenericEntity {
+ ID "5A39C0DE00006F00"
+ components {
+  MeshObject "{5A39C0DE0000600B}" {
+   Object "{5A39C0DE00006003}Assets/Weapons/Ammo/RB98/RB98.xob"
+  }
+  Hierarchy "{5A39C0DE0000600C}" {
+  }
+ }
+}

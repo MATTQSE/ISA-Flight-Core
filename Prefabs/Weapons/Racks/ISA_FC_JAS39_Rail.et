@@ -1,0 +1,10 @@
+GenericEntity {
+ ID "5A39C0DE00005F20"
+ components {
+  MeshObject "{5A39C0DE00005A09}" {
+   Object "{5A39C0DE00005A01}Assets/Weapons/Racks/JAS39_Rail/JAS39_Rail.xob"
+  }
+  Hierarchy "{5A39C0DE00005A0A}" {
+  }
+ }
+}

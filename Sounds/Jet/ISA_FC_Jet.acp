@@ -1,0 +1,6422 @@
+AudioClass {
+ signals {
+  SignalClass "1037" {
+   id 1037
+   name "Signal Jet"
+   tl 256 0
+   res "{6C2F1A7E9B4DD001}Sounds/Jet/ISA_FC_Jet.sig"
+   inputsport {
+    1 3 5 7 9 11 13 15 17 19 21 23 25 27 29 31 33 35 37 39 41 43 45 47 49 51 53 55 57 59 61 63 65 67 69 71 73 75 77 79 81 83 85 87 89 91 93 95 97 99 101 103 105 107 109 111 113 115 117 119 121 123 125 127 129 131 133 135 137 139 141 143 145 147 149 151 153 155 157 159 161 163 165 167 169 171 173 175 177 179 181 183 185 187 189 191 193 195 197 199 201 203 205 207 209 211 213 215 217 219 221 223 225 227 229 231 233 235 237 239 241 243 245 247 249 251 253 255
+   }
+   outputsport {
+    2 4 6 8 10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98 100 102 104 106 108 110 112 114 116 118 120 122 124 126 128 130 132 134 136 138 140 142 144 146 148 150 152 154 156 158 160 162 164 166 168 170 172 174 176 178 180 182 184 186 188 190 192 194 196 198 200 202 204 206 208 210 212 214 216 218 220 222 224 226 228 230 232 234 236 238 240 242 244 246 248 250 252 254 256
+   }
+   inputvalues {
+    0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
+   }
+   inputvaluesmin {
+    0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   }
+   inputvaluesmax {
+    10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+   }
+   path "{6C2F1A7E9B4DD001}Sounds/Jet/ISA_FC_Jet.sig"
+  }
+ }
+ sounds {
+  SoundClass "1033" {
+   id 1033
+   name "SOUND_ISA_FC_WHINE_LP"
+   version 5
+   tl 1280 0
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "1042:65" {
+       id 1042
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "2057" {
+   id 2057
+   name "SOUND_ISA_FC_ROAR_LP"
+   version 5
+   tl 1280 90
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "2066:65" {
+       id 2066
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "3081" {
+   id 3081
+   name "SOUND_ISA_FC_BURNER_LP"
+   version 5
+   tl 1280 180
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "3090:65" {
+       id 3090
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "4105" {
+   id 4105
+   name "SOUND_ISA_FC_FAR_LP"
+   version 5
+   tl 1280 270
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "4114:65" {
+       id 4114
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "5129" {
+   id 5129
+   name "SOUND_ISA_FC_JFS_LP"
+   version 5
+   tl 1280 360
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "5138:65" {
+       id 5138
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "6153" {
+   id 6153
+   name "SOUND_ISA_FC_CABIN_LP"
+   version 5
+   tl 1280 450
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "6148:65" {
+       id 6148
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "7177" {
+   id 7177
+   name "SOUND_ISA_FC_AIR_LP"
+   version 5
+   tl 1280 540
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "7172:65" {
+       id 7172
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "8201" {
+   id 8201
+   name "SOUND_ISA_FC_BUFFET_LP"
+   version 5
+   tl 1280 630
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "8196:65" {
+       id 8196
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "9225" {
+   id 9225
+   name "SOUND_ISA_FC_GUN_LP"
+   version 5
+   tl 1280 720
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "9234:65" {
+       id 9234
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "10249" {
+   id 10249
+   name "SOUND_ISA_FC_GROWL_LP"
+   version 5
+   tl 1280 810
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "10244:65" {
+       id 10244
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "11273" {
+   id 11273
+   name "SOUND_ISA_FC_LOCK_LP"
+   version 5
+   tl 1280 900
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "11268:65" {
+       id 11268
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "12297" {
+   id 12297
+   name "SOUND_ISA_FC_HORN_LP"
+   version 5
+   tl 1280 990
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "12292:65" {
+       id 12292
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "13321" {
+   id 13321
+   name "SOUND_ISA_FC_RWR_TRACK_LP"
+   version 5
+   tl 1280 1080
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "13316:65" {
+       id 13316
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "14345" {
+   id 14345
+   name "SOUND_ISA_FC_RWR_GROUND_LP"
+   version 5
+   tl 1280 1170
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "14340:65" {
+       id 14340
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "15369" {
+   id 15369
+   name "SOUND_ISA_FC_ROLL_LP"
+   version 5
+   tl 1280 1260
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "15364:65" {
+       id 15364
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "16393" {
+   id 16393
+   name "SOUND_ISA_FC_LOWSPEED_LP"
+   version 5
+   tl 1280 1350
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "16388:65" {
+       id 16388
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "17417" {
+   id 17417
+   name "SOUND_ISA_FC_SEEK_LP"
+   version 5
+   tl 1280 1440
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "17412:65" {
+       id 17412
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "18441" {
+   id 18441
+   name "SOUND_ISA_FC_RWR_LOCK_LP"
+   version 5
+   tl 1280 1530
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "18436:65" {
+       id 18436
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "19465" {
+   id 19465
+   name "SOUND_ISA_FC_V_SAM_S_LP"
+   version 5
+   tl 1280 1620
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "19460:65" {
+       id 19460
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "20489" {
+   id 20489
+   name "SOUND_ISA_FC_V_SAM_T_LP"
+   version 5
+   tl 1280 1710
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "20484:65" {
+       id 20484
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "21513" {
+   id 21513
+   name "SOUND_ISA_FC_V_FIGHTER_S_LP"
+   version 5
+   tl 1280 1800
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "21508:65" {
+       id 21508
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "22537" {
+   id 22537
+   name "SOUND_ISA_FC_V_FIGHTER_T_LP"
+   version 5
+   tl 1280 1890
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "22532:65" {
+       id 22532
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "23561" {
+   id 23561
+   name "SOUND_ISA_FC_V_SA2_S_LP"
+   version 5
+   tl 1280 1980
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "23556:65" {
+       id 23556
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "24585" {
+   id 24585
+   name "SOUND_ISA_FC_V_SA2_T_LP"
+   version 5
+   tl 1280 2070
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "24580:65" {
+       id 24580
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "25609" {
+   id 25609
+   name "SOUND_ISA_FC_V_SA5_S_LP"
+   version 5
+   tl 1280 2160
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "25604:65" {
+       id 25604
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "26633" {
+   id 26633
+   name "SOUND_ISA_FC_V_SA5_T_LP"
+   version 5
+   tl 1280 2250
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "26628:65" {
+       id 26628
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "27657" {
+   id 27657
+   name "SOUND_ISA_FC_V_SA8_S_LP"
+   version 5
+   tl 1280 2340
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "27652:65" {
+       id 27652
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "28681" {
+   id 28681
+   name "SOUND_ISA_FC_V_SA8_T_LP"
+   version 5
+   tl 1280 2430
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "28676:65" {
+       id 28676
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "29705" {
+   id 29705
+   name "SOUND_ISA_FC_V_SA10_S_LP"
+   version 5
+   tl 1280 2520
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "29700:65" {
+       id 29700
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "30729" {
+   id 30729
+   name "SOUND_ISA_FC_V_SA10_T_LP"
+   version 5
+   tl 1280 2610
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "30724:65" {
+       id 30724
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "31753" {
+   id 31753
+   name "SOUND_ISA_FC_V_PATRIOT_S_LP"
+   version 5
+   tl 1280 2700
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "31748:65" {
+       id 31748
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "32777" {
+   id 32777
+   name "SOUND_ISA_FC_V_PATRIOT_T_LP"
+   version 5
+   tl 1280 2790
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "32772:65" {
+       id 32772
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "33801" {
+   id 33801
+   name "SOUND_ISA_FC_V_SA3_S_LP"
+   version 5
+   tl 1280 2880
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "33796:65" {
+       id 33796
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "34825" {
+   id 34825
+   name "SOUND_ISA_FC_V_SA3_T_LP"
+   version 5
+   tl 1280 2970
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "34820:65" {
+       id 34820
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "35849" {
+   id 35849
+   name "SOUND_ISA_FC_V_SA6_S_LP"
+   version 5
+   tl 1280 3060
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "35844:65" {
+       id 35844
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "36873" {
+   id 36873
+   name "SOUND_ISA_FC_V_SA6_T_LP"
+   version 5
+   tl 1280 3150
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "36868:65" {
+       id 36868
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "37897" {
+   id 37897
+   name "SOUND_ISA_FC_V_SA11_S_LP"
+   version 5
+   tl 1280 3240
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "37892:65" {
+       id 37892
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "38921" {
+   id 38921
+   name "SOUND_ISA_FC_V_SA11_T_LP"
+   version 5
+   tl 1280 3330
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "38916:65" {
+       id 38916
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "39945" {
+   id 39945
+   name "SOUND_ISA_FC_V_SA15_S_LP"
+   version 5
+   tl 1280 3420
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "39940:65" {
+       id 39940
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "40969" {
+   id 40969
+   name "SOUND_ISA_FC_V_SA15_T_LP"
+   version 5
+   tl 1280 3510
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "40964:65" {
+       id 40964
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "41993" {
+   id 41993
+   name "SOUND_ISA_FC_V_HAWK_S_LP"
+   version 5
+   tl 1280 3600
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "41988:65" {
+       id 41988
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "43017" {
+   id 43017
+   name "SOUND_ISA_FC_V_HAWK_T_LP"
+   version 5
+   tl 1280 3690
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "43012:65" {
+       id 43012
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "44041" {
+   id 44041
+   name "SOUND_ISA_FC_V_MIG21_S_LP"
+   version 5
+   tl 1280 3780
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "44036:65" {
+       id 44036
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "45065" {
+   id 45065
+   name "SOUND_ISA_FC_V_MIG21_T_LP"
+   version 5
+   tl 1280 3870
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "45060:65" {
+       id 45060
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "46089" {
+   id 46089
+   name "SOUND_ISA_FC_V_MIG23_S_LP"
+   version 5
+   tl 1280 3960
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "46084:65" {
+       id 46084
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "47113" {
+   id 47113
+   name "SOUND_ISA_FC_V_MIG23_T_LP"
+   version 5
+   tl 1280 4050
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "47108:65" {
+       id 47108
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "48137" {
+   id 48137
+   name "SOUND_ISA_FC_V_MIG25_S_LP"
+   version 5
+   tl 1280 4140
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "48132:65" {
+       id 48132
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "49161" {
+   id 49161
+   name "SOUND_ISA_FC_V_MIG25_T_LP"
+   version 5
+   tl 1280 4230
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "49156:65" {
+       id 49156
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "50185" {
+   id 50185
+   name "SOUND_ISA_FC_V_MIG29_S_LP"
+   version 5
+   tl 1280 4320
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "50180:65" {
+       id 50180
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "51209" {
+   id 51209
+   name "SOUND_ISA_FC_V_MIG29_T_LP"
+   version 5
+   tl 1280 4410
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "51204:65" {
+       id 51204
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "52233" {
+   id 52233
+   name "SOUND_ISA_FC_V_MIG31_S_LP"
+   version 5
+   tl 1280 4500
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "52228:65" {
+       id 52228
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "53257" {
+   id 53257
+   name "SOUND_ISA_FC_V_MIG31_T_LP"
+   version 5
+   tl 1280 4590
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "53252:65" {
+       id 53252
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "54281" {
+   id 54281
+   name "SOUND_ISA_FC_V_F4_S_LP"
+   version 5
+   tl 1280 4680
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "54276:65" {
+       id 54276
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "55305" {
+   id 55305
+   name "SOUND_ISA_FC_V_F4_T_LP"
+   version 5
+   tl 1280 4770
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "55300:65" {
+       id 55300
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "56329" {
+   id 56329
+   name "SOUND_ISA_FC_V_F5_S_LP"
+   version 5
+   tl 1280 4860
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "56324:65" {
+       id 56324
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "57353" {
+   id 57353
+   name "SOUND_ISA_FC_V_F5_T_LP"
+   version 5
+   tl 1280 4950
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "57348:65" {
+       id 57348
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "58377" {
+   id 58377
+   name "SOUND_ISA_FC_V_F14_S_LP"
+   version 5
+   tl 1280 5040
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "58372:65" {
+       id 58372
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "59401" {
+   id 59401
+   name "SOUND_ISA_FC_V_F14_T_LP"
+   version 5
+   tl 1280 5130
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "59396:65" {
+       id 59396
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "60425" {
+   id 60425
+   name "SOUND_ISA_FC_V_F15_S_LP"
+   version 5
+   tl 1280 5220
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "60420:65" {
+       id 60420
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "61449" {
+   id 61449
+   name "SOUND_ISA_FC_V_F15_T_LP"
+   version 5
+   tl 1280 5310
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "61444:65" {
+       id 61444
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "62473" {
+   id 62473
+   name "SOUND_ISA_FC_V_F18_S_LP"
+   version 5
+   tl 1280 5400
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "62468:65" {
+       id 62468
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "63497" {
+   id 63497
+   name "SOUND_ISA_FC_V_F18_T_LP"
+   version 5
+   tl 1280 5490
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "63492:65" {
+       id 63492
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "64521" {
+   id 64521
+   name "SOUND_ISA_FC_V_MIRAGE_S_LP"
+   version 5
+   tl 1280 5580
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "64516:65" {
+       id 64516
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "65545" {
+   id 65545
+   name "SOUND_ISA_FC_V_MIRAGE_T_LP"
+   version 5
+   tl 1280 5670
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "65540:65" {
+       id 65540
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "66569" {
+   id 66569
+   name "SOUND_ISA_FC_LIGHTOFF"
+   version 5
+   tl 1280 5760
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "66578:65" {
+       id 66578
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "67593" {
+   id 67593
+   name "SOUND_ISA_FC_ABSTART"
+   version 5
+   tl 1280 5850
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "67602:65" {
+       id 67602
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "68617" {
+   id 68617
+   name "SOUND_ISA_FC_BOOM"
+   version 5
+   tl 1280 5940
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "68626:65" {
+       id 68626
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "69641" {
+   id 69641
+   name "SOUND_ISA_FC_SHUTDOWN"
+   version 5
+   tl 1280 6030
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "69650:65" {
+       id 69650
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "70665" {
+   id 70665
+   name "SOUND_ISA_FC_TOUCHDOWN"
+   version 5
+   tl 1280 6120
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "70674:65" {
+       id 70674
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "71689" {
+   id 71689
+   name "SOUND_ISA_FC_GEAR"
+   version 5
+   tl 1280 6210
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "71698:65" {
+       id 71698
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "72713" {
+   id 72713
+   name "SOUND_ISA_FC_MISSILE"
+   version 5
+   tl 1280 6300
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "72722:65" {
+       id 72722
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "73737" {
+   id 73737
+   name "SOUND_ISA_FC_FLARE"
+   version 5
+   tl 1280 6390
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "73746:65" {
+       id 73746
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "74761" {
+   id 74761
+   name "SOUND_ISA_FC_GUNSTOP"
+   version 5
+   tl 1280 6480
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "74770:65" {
+       id 74770
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "75785" {
+   id 75785
+   name "SOUND_ISA_FC_RWR_NEW"
+   version 5
+   tl 1280 6570
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "75780:65" {
+       id 75780
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "76809" {
+   id 76809
+   name "SOUND_ISA_FC_RWR_NEWG"
+   version 5
+   tl 1280 6660
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "76804:65" {
+       id 76804
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "77833" {
+   id 77833
+   name "SOUND_ISA_FC_RWR_LAUNCH"
+   version 5
+   tl 1280 6750
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "77828:65" {
+       id 77828
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "78857" {
+   id 78857
+   name "SOUND_ISA_FC_RWR_RELAUNCH"
+   version 5
+   tl 1280 6840
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "78852:65" {
+       id 78852
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "79881" {
+   id 79881
+   name "SOUND_ISA_FC_CLICK"
+   version 5
+   tl 1280 6930
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "79876:65" {
+       id 79876
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "80905" {
+   id 80905
+   name "SOUND_ISA_FC_KEY"
+   version 5
+   tl 1280 7020
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "80900:65" {
+       id 80900
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "81929" {
+   id 81929
+   name "SOUND_ISA_FC_PULLUP"
+   version 5
+   tl 1280 7110
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "81924:65" {
+       id 81924
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "82953" {
+   id 82953
+   name "SOUND_ISA_FC_ALTITUDE"
+   version 5
+   tl 1280 7200
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "82948:65" {
+       id 82948
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "83977" {
+   id 83977
+   name "SOUND_ISA_FC_WARNING"
+   version 5
+   tl 1280 7290
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "83972:65" {
+       id 83972
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "85001" {
+   id 85001
+   name "SOUND_ISA_FC_CAUTION_VOICE"
+   version 5
+   tl 1280 7380
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "84996:65" {
+       id 84996
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "86025" {
+   id 86025
+   name "SOUND_ISA_FC_BINGO"
+   version 5
+   tl 1280 7470
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "86020:65" {
+       id 86020
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "87049" {
+   id 87049
+   name "SOUND_ISA_FC_COUNTER"
+   version 5
+   tl 1280 7560
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "87044:65" {
+       id 87044
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "88073" {
+   id 88073
+   name "SOUND_ISA_FC_CHAFFFLARE"
+   version 5
+   tl 1280 7650
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "88068:65" {
+       id 88068
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "89097" {
+   id 89097
+   name "SOUND_ISA_FC_LOW"
+   version 5
+   tl 1280 7740
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "89092:65" {
+       id 89092
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "90121" {
+   id 90121
+   name "SOUND_ISA_FC_OUT"
+   version 5
+   tl 1280 7830
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "90116:65" {
+       id 90116
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "91145" {
+   id 91145
+   name "SOUND_ISA_FC_KNOB"
+   version 5
+   tl 1280 7920
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "91140:65" {
+       id 91140
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "92169" {
+   id 92169
+   name "SOUND_ISA_FC_RWR_TEST"
+   version 5
+   tl 1280 8010
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "92164:65" {
+       id 92164
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "93193" {
+   id 93193
+   name "SOUND_ISA_FC_RWR_NEWU"
+   version 5
+   tl 1280 8100
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "93188:65" {
+       id 93188
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "94217" {
+   id 94217
+   name "SOUND_ISA_FC_RWR_STATUS"
+   version 5
+   tl 1280 8190
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "94212:65" {
+       id 94212
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+  SoundClass "95241" {
+   id 95241
+   name "SOUND_ISA_FC_RWR_TESTLAUNCH"
+   version 5
+   tl 1280 8280
+   ins {
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "95236:65" {
+       id 95236
+       port 65
+      }
+     }
+    }
+   }
+   priority 100
+   outState 1035
+   outStatePort 79879
+  }
+ }
+ mixers {
+  MixerClass "1035" {
+   id 1035
+   name "OutputState"
+   version 4
+   tl 1536 0
+   res "{B764D803219C775E}Sounds/FinalMix.afm"
+   ins {
+    ConnectionsClass "con:79879" {
+     id 79879
+     links {
+      ConnectionClass "1033:65" {
+       id 1033
+       port 65
+      }
+      ConnectionClass "2057:65" {
+       id 2057
+       port 65
+      }
+      ConnectionClass "3081:65" {
+       id 3081
+       port 65
+      }
+      ConnectionClass "4105:65" {
+       id 4105
+       port 65
+      }
+      ConnectionClass "5129:65" {
+       id 5129
+       port 65
+      }
+      ConnectionClass "6153:65" {
+       id 6153
+       port 65
+      }
+      ConnectionClass "7177:65" {
+       id 7177
+       port 65
+      }
+      ConnectionClass "8201:65" {
+       id 8201
+       port 65
+      }
+      ConnectionClass "9225:65" {
+       id 9225
+       port 65
+      }
+      ConnectionClass "10249:65" {
+       id 10249
+       port 65
+      }
+      ConnectionClass "11273:65" {
+       id 11273
+       port 65
+      }
+      ConnectionClass "12297:65" {
+       id 12297
+       port 65
+      }
+      ConnectionClass "13321:65" {
+       id 13321
+       port 65
+      }
+      ConnectionClass "14345:65" {
+       id 14345
+       port 65
+      }
+      ConnectionClass "15369:65" {
+       id 15369
+       port 65
+      }
+      ConnectionClass "16393:65" {
+       id 16393
+       port 65
+      }
+      ConnectionClass "17417:65" {
+       id 17417
+       port 65
+      }
+      ConnectionClass "18441:65" {
+       id 18441
+       port 65
+      }
+      ConnectionClass "19465:65" {
+       id 19465
+       port 65
+      }
+      ConnectionClass "20489:65" {
+       id 20489
+       port 65
+      }
+      ConnectionClass "21513:65" {
+       id 21513
+       port 65
+      }
+      ConnectionClass "22537:65" {
+       id 22537
+       port 65
+      }
+      ConnectionClass "23561:65" {
+       id 23561
+       port 65
+      }
+      ConnectionClass "24585:65" {
+       id 24585
+       port 65
+      }
+      ConnectionClass "25609:65" {
+       id 25609
+       port 65
+      }
+      ConnectionClass "26633:65" {
+       id 26633
+       port 65
+      }
+      ConnectionClass "27657:65" {
+       id 27657
+       port 65
+      }
+      ConnectionClass "28681:65" {
+       id 28681
+       port 65
+      }
+      ConnectionClass "29705:65" {
+       id 29705
+       port 65
+      }
+      ConnectionClass "30729:65" {
+       id 30729
+       port 65
+      }
+      ConnectionClass "31753:65" {
+       id 31753
+       port 65
+      }
+      ConnectionClass "32777:65" {
+       id 32777
+       port 65
+      }
+      ConnectionClass "33801:65" {
+       id 33801
+       port 65
+      }
+      ConnectionClass "34825:65" {
+       id 34825
+       port 65
+      }
+      ConnectionClass "35849:65" {
+       id 35849
+       port 65
+      }
+      ConnectionClass "36873:65" {
+       id 36873
+       port 65
+      }
+      ConnectionClass "37897:65" {
+       id 37897
+       port 65
+      }
+      ConnectionClass "38921:65" {
+       id 38921
+       port 65
+      }
+      ConnectionClass "39945:65" {
+       id 39945
+       port 65
+      }
+      ConnectionClass "40969:65" {
+       id 40969
+       port 65
+      }
+      ConnectionClass "41993:65" {
+       id 41993
+       port 65
+      }
+      ConnectionClass "43017:65" {
+       id 43017
+       port 65
+      }
+      ConnectionClass "44041:65" {
+       id 44041
+       port 65
+      }
+      ConnectionClass "45065:65" {
+       id 45065
+       port 65
+      }
+      ConnectionClass "46089:65" {
+       id 46089
+       port 65
+      }
+      ConnectionClass "47113:65" {
+       id 47113
+       port 65
+      }
+      ConnectionClass "48137:65" {
+       id 48137
+       port 65
+      }
+      ConnectionClass "49161:65" {
+       id 49161
+       port 65
+      }
+      ConnectionClass "50185:65" {
+       id 50185
+       port 65
+      }
+      ConnectionClass "51209:65" {
+       id 51209
+       port 65
+      }
+      ConnectionClass "52233:65" {
+       id 52233
+       port 65
+      }
+      ConnectionClass "53257:65" {
+       id 53257
+       port 65
+      }
+      ConnectionClass "54281:65" {
+       id 54281
+       port 65
+      }
+      ConnectionClass "55305:65" {
+       id 55305
+       port 65
+      }
+      ConnectionClass "56329:65" {
+       id 56329
+       port 65
+      }
+      ConnectionClass "57353:65" {
+       id 57353
+       port 65
+      }
+      ConnectionClass "58377:65" {
+       id 58377
+       port 65
+      }
+      ConnectionClass "59401:65" {
+       id 59401
+       port 65
+      }
+      ConnectionClass "60425:65" {
+       id 60425
+       port 65
+      }
+      ConnectionClass "61449:65" {
+       id 61449
+       port 65
+      }
+      ConnectionClass "62473:65" {
+       id 62473
+       port 65
+      }
+      ConnectionClass "63497:65" {
+       id 63497
+       port 65
+      }
+      ConnectionClass "64521:65" {
+       id 64521
+       port 65
+      }
+      ConnectionClass "65545:65" {
+       id 65545
+       port 65
+      }
+      ConnectionClass "66569:65" {
+       id 66569
+       port 65
+      }
+      ConnectionClass "67593:65" {
+       id 67593
+       port 65
+      }
+      ConnectionClass "68617:65" {
+       id 68617
+       port 65
+      }
+      ConnectionClass "69641:65" {
+       id 69641
+       port 65
+      }
+      ConnectionClass "70665:65" {
+       id 70665
+       port 65
+      }
+      ConnectionClass "71689:65" {
+       id 71689
+       port 65
+      }
+      ConnectionClass "72713:65" {
+       id 72713
+       port 65
+      }
+      ConnectionClass "73737:65" {
+       id 73737
+       port 65
+      }
+      ConnectionClass "74761:65" {
+       id 74761
+       port 65
+      }
+      ConnectionClass "75785:65" {
+       id 75785
+       port 65
+      }
+      ConnectionClass "76809:65" {
+       id 76809
+       port 65
+      }
+      ConnectionClass "77833:65" {
+       id 77833
+       port 65
+      }
+      ConnectionClass "78857:65" {
+       id 78857
+       port 65
+      }
+      ConnectionClass "79881:65" {
+       id 79881
+       port 65
+      }
+      ConnectionClass "80905:65" {
+       id 80905
+       port 65
+      }
+      ConnectionClass "81929:65" {
+       id 81929
+       port 65
+      }
+      ConnectionClass "82953:65" {
+       id 82953
+       port 65
+      }
+      ConnectionClass "83977:65" {
+       id 83977
+       port 65
+      }
+      ConnectionClass "85001:65" {
+       id 85001
+       port 65
+      }
+      ConnectionClass "86025:65" {
+       id 86025
+       port 65
+      }
+      ConnectionClass "87049:65" {
+       id 87049
+       port 65
+      }
+      ConnectionClass "88073:65" {
+       id 88073
+       port 65
+      }
+      ConnectionClass "89097:65" {
+       id 89097
+       port 65
+      }
+      ConnectionClass "90121:65" {
+       id 90121
+       port 65
+      }
+      ConnectionClass "91145:65" {
+       id 91145
+       port 65
+      }
+      ConnectionClass "92169:65" {
+       id 92169
+       port 65
+      }
+      ConnectionClass "93193:65" {
+       id 93193
+       port 65
+      }
+      ConnectionClass "94217:65" {
+       id 94217
+       port 65
+      }
+      ConnectionClass "95241:65" {
+       id 95241
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    8192 0
+   }
+   path "{B764D803219C775E}Sounds/FinalMix.afm"
+   inputs {
+    "WPN_Handling" "WPN_Shots" "WPN_Explosions" "WNP_BulletHits" "CHAR" "ENV_AMB_2D" "VEH_Animations" "Impacts" "Dialog" "ENV_Doors" "VEH_Engine" "VEH_Tires" "VON" "SFX" "SFX_Reverb_OBSOLETE" "VON_Reverb_Small" "Dialog_Reverb" "Impacts_EXT" "ENV_AMB_3D" "WPN_SonicCracks" "CHAR_Gear" "PA" "SFX_Reverb_Exterior" "ENV_AMB_3D_Reverb_Exterior" "SFX_Direct" "SFX_Reverb_Small" "SFX_Reverb_Medium" "SFX_Reverb_Large" "WPN_Shots_Player" "Dialog_Reverb_Small" "Dialog_Reverb_Medium" "Dialog_Reverb_Large" "WPN_TravelingProjectile" "Dialog_Delay_Exterior" "SFX_Reverb_InCabin" "VON_Reverb_Medium" "VON_Reverb_Large"
+   }
+   visiblePorts {
+    79879
+   }
+  }
+ }
+ shaders {
+  ShaderClass "1042" {
+   id 1042
+   name "Shader whine"
+   version 5
+   tl 1024 0
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1043:65" {
+       id 1043
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "1028:65" {
+       id 1028
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+  ShaderClass "2066" {
+   id 2066
+   name "Shader roar"
+   version 5
+   tl 1024 90
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "2067:65" {
+       id 2067
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "2052:65" {
+       id 2052
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+  ShaderClass "3090" {
+   id 3090
+   name "Shader burner"
+   version 5
+   tl 1024 180
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "3091:65" {
+       id 3091
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "3076:65" {
+       id 3076
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+  ShaderClass "4114" {
+   id 4114
+   name "Shader far"
+   version 5
+   tl 1024 270
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "4115:65" {
+       id 4115
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "4100:65" {
+       id 4100
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+  ShaderClass "5138" {
+   id 5138
+   name "Shader jfs"
+   version 5
+   tl 1024 360
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "5139:65" {
+       id 5139
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "5124:65" {
+       id 5124
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+  ShaderClass "9234" {
+   id 9234
+   name "Shader gun"
+   version 5
+   tl 1024 720
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "6163:65" {
+       id 6163
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "9220:65" {
+       id 9220
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+  ShaderClass "66578" {
+   id 66578
+   name "Shader lightoff"
+   version 5
+   tl 1024 5760
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "7187:65" {
+       id 7187
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "66564:65" {
+       id 66564
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+  ShaderClass "67602" {
+   id 67602
+   name "Shader abstart"
+   version 5
+   tl 1024 5850
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "8211:65" {
+       id 8211
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "67588:65" {
+       id 67588
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+  ShaderClass "68626" {
+   id 68626
+   name "Shader boom"
+   version 5
+   tl 1024 5940
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "9235:65" {
+       id 9235
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "68612:65" {
+       id 68612
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+  ShaderClass "69650" {
+   id 69650
+   name "Shader shutdown"
+   version 5
+   tl 1024 6030
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "10259:65" {
+       id 10259
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "69636:65" {
+       id 69636
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+  ShaderClass "70674" {
+   id 70674
+   name "Shader touchdown"
+   version 5
+   tl 1024 6120
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "11283:65" {
+       id 11283
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "70660:65" {
+       id 70660
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+  ShaderClass "71698" {
+   id 71698
+   name "Shader gear"
+   version 5
+   tl 1024 6210
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "12307:65" {
+       id 12307
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "71684:65" {
+       id 71684
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+  ShaderClass "72722" {
+   id 72722
+   name "Shader missile"
+   version 5
+   tl 1024 6300
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "6163:65" {
+       id 6163
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "72708:65" {
+       id 72708
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+  ShaderClass "73746" {
+   id 73746
+   name "Shader flare"
+   version 5
+   tl 1024 6390
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "13331:65" {
+       id 13331
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "73732:65" {
+       id 73732
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+  ShaderClass "74770" {
+   id 74770
+   name "Shader gunstop"
+   version 5
+   tl 1024 6480
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1052:65" {
+       id 1052
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "13331:65" {
+       id 13331
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "74756:65" {
+       id 74756
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+  }
+ }
+ amplitudes {
+  AmplitudeClass "1043" {
+   id 1043
+   name "Range 5000"
+   version 5
+   tl 1024 90
+   curve "1/r"
+   innerRange 40
+   outerRange 5000
+  }
+  AmplitudeClass "2067" {
+   id 2067
+   name "Range 9000"
+   version 5
+   tl 1024 180
+   curve "1/r"
+   innerRange 80
+   outerRange 9000
+  }
+  AmplitudeClass "3091" {
+   id 3091
+   name "Range 14000"
+   version 5
+   tl 1024 270
+   curve "1/r"
+   innerRange 120
+   outerRange 14000
+  }
+  AmplitudeClass "4115" {
+   id 4115
+   name "Range 20000"
+   version 5
+   tl 1024 360
+   curve "1/r"
+   innerRange 600
+   outerRange 20000
+  }
+  AmplitudeClass "5139" {
+   id 5139
+   name "Range 700"
+   version 5
+   tl 1024 450
+   curve "1/r"
+   innerRange 8
+   outerRange 700
+  }
+  AmplitudeClass "6163" {
+   id 6163
+   name "Range 2500"
+   version 5
+   tl 1024 540
+   curve "1/r"
+   innerRange 20
+   outerRange 2500
+  }
+  AmplitudeClass "7187" {
+   id 7187
+   name "Range 900"
+   version 5
+   tl 1024 630
+   curve "1/r"
+   innerRange 12
+   outerRange 900
+  }
+  AmplitudeClass "8211" {
+   id 8211
+   name "Range 3000"
+   version 5
+   tl 1024 720
+   curve "1/r"
+   innerRange 40
+   outerRange 3000
+  }
+  AmplitudeClass "9235" {
+   id 9235
+   name "Range 9000"
+   version 5
+   tl 1024 810
+   curve "1/r"
+   innerRange 600
+   outerRange 9000
+  }
+  AmplitudeClass "10259" {
+   id 10259
+   name "Range 300"
+   version 5
+   tl 1024 900
+   curve "1/r"
+   innerRange 6
+   outerRange 300
+  }
+  AmplitudeClass "11283" {
+   id 11283
+   name "Range 500"
+   version 5
+   tl 1024 990
+   curve "1/r"
+   innerRange 10
+   outerRange 500
+  }
+  AmplitudeClass "12307" {
+   id 12307
+   name "Range 150"
+   version 5
+   tl 1024 1080
+   curve "1/r"
+   innerRange 4
+   outerRange 150
+  }
+  AmplitudeClass "13331" {
+   id 13331
+   name "Range 500"
+   version 5
+   tl 1024 1170
+   curve "1/r"
+   innerRange 8
+   outerRange 500
+  }
+ }
+ banks_local {
+  BankLocalClass "1028" {
+   id 1028
+   name "whine"
+   version 7
+   tl 768 0
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:2" {
+       id 1037
+       port 2
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:4" {
+       id 1037
+       port 4
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "whine.wav" {
+     Filename "{6C2F1A7E9B4DD010}Sounds/Jet/ISA_FC_whine.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "2052" {
+   id 2052
+   name "roar"
+   version 7
+   tl 768 90
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:6" {
+       id 1037
+       port 6
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:8" {
+       id 1037
+       port 8
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "roar.wav" {
+     Filename "{6C2F1A7E9B4DD011}Sounds/Jet/ISA_FC_roar.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "3076" {
+   id 3076
+   name "burner"
+   version 7
+   tl 768 180
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:10" {
+       id 1037
+       port 10
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:12" {
+       id 1037
+       port 12
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "burner.wav" {
+     Filename "{6C2F1A7E9B4DD012}Sounds/Jet/ISA_FC_burner.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "4100" {
+   id 4100
+   name "far"
+   version 7
+   tl 768 270
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:14" {
+       id 1037
+       port 14
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:16" {
+       id 1037
+       port 16
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "far.wav" {
+     Filename "{6C2F1A7E9B4DD013}Sounds/Jet/ISA_FC_far.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "5124" {
+   id 5124
+   name "jfs"
+   version 7
+   tl 768 360
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:18" {
+       id 1037
+       port 18
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:20" {
+       id 1037
+       port 20
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "jfs.wav" {
+     Filename "{6C2F1A7E9B4DD014}Sounds/Jet/ISA_FC_jfs.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "6148" {
+   id 6148
+   name "cabin"
+   version 7
+   tl 768 450
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:22" {
+       id 1037
+       port 22
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:24" {
+       id 1037
+       port 24
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "cabin.wav" {
+     Filename "{6C2F1A7E9B4DD015}Sounds/Jet/ISA_FC_cabin.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "7172" {
+   id 7172
+   name "air"
+   version 7
+   tl 768 540
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:26" {
+       id 1037
+       port 26
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:28" {
+       id 1037
+       port 28
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "air.wav" {
+     Filename "{6C2F1A7E9B4DD016}Sounds/Jet/ISA_FC_air.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "8196" {
+   id 8196
+   name "buffet"
+   version 7
+   tl 768 630
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:30" {
+       id 1037
+       port 30
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:32" {
+       id 1037
+       port 32
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "buffet.wav" {
+     Filename "{6C2F1A7E9B4DD017}Sounds/Jet/ISA_FC_buffet.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "9220" {
+   id 9220
+   name "gun"
+   version 7
+   tl 768 720
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:34" {
+       id 1037
+       port 34
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:36" {
+       id 1037
+       port 36
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "gun.wav" {
+     Filename "{6C2F1A7E9B4DD018}Sounds/Jet/ISA_FC_gun.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "10244" {
+   id 10244
+   name "growl"
+   version 7
+   tl 768 810
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:38" {
+       id 1037
+       port 38
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:40" {
+       id 1037
+       port 40
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "growl.wav" {
+     Filename "{6C2F1A7E9B4DD019}Sounds/Jet/ISA_FC_growl.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "11268" {
+   id 11268
+   name "lock"
+   version 7
+   tl 768 900
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:42" {
+       id 1037
+       port 42
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:44" {
+       id 1037
+       port 44
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "lock.wav" {
+     Filename "{6C2F1A7E9B4DD01A}Sounds/Jet/ISA_FC_lock.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "12292" {
+   id 12292
+   name "horn"
+   version 7
+   tl 768 990
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:46" {
+       id 1037
+       port 46
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:48" {
+       id 1037
+       port 48
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "horn.wav" {
+     Filename "{6C2F1A7E9B4DD01B}Sounds/Jet/ISA_FC_horn.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "13316" {
+   id 13316
+   name "rwr_track"
+   version 7
+   tl 768 1080
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:50" {
+       id 1037
+       port 50
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:52" {
+       id 1037
+       port 52
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "rwr_track.wav" {
+     Filename "{6C2F1A7E9B4DD01C}Sounds/Jet/ISA_FC_rwr_track.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "14340" {
+   id 14340
+   name "rwr_ground"
+   version 7
+   tl 768 1170
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:54" {
+       id 1037
+       port 54
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:56" {
+       id 1037
+       port 56
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "rwr_ground.wav" {
+     Filename "{6C2F1A7E9B4DD01D}Sounds/Jet/ISA_FC_rwr_ground.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "15364" {
+   id 15364
+   name "roll"
+   version 7
+   tl 768 1260
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:58" {
+       id 1037
+       port 58
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:60" {
+       id 1037
+       port 60
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "roll.wav" {
+     Filename "{6C2F1A7E9B4DD01E}Sounds/Jet/ISA_FC_roll.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "16388" {
+   id 16388
+   name "lowspeed"
+   version 7
+   tl 768 1350
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:62" {
+       id 1037
+       port 62
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:64" {
+       id 1037
+       port 64
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "lowspeed.wav" {
+     Filename "{6C2F1A7E9B4DD01F}Sounds/Jet/ISA_FC_lowspeed.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "17412" {
+   id 17412
+   name "seek"
+   version 7
+   tl 768 1440
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:66" {
+       id 1037
+       port 66
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:68" {
+       id 1037
+       port 68
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "seek.wav" {
+     Filename "{6C2F1A7E9B4DD03A}Sounds/Jet/ISA_FC_seek.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "18436" {
+   id 18436
+   name "rwr_lock"
+   version 7
+   tl 768 1530
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:70" {
+       id 1037
+       port 70
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:72" {
+       id 1037
+       port 72
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "rwr_lock.wav" {
+     Filename "{6C2F1A7E9B4DD03D}Sounds/Jet/ISA_FC_rwr_lock.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "19460" {
+   id 19460
+   name "v_sam_s"
+   version 7
+   tl 768 1620
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:74" {
+       id 1037
+       port 74
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:76" {
+       id 1037
+       port 76
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sam_s.wav" {
+     Filename "{6C2F1A7E9B4DD041}Sounds/Jet/ISA_FC_v_sam_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "20484" {
+   id 20484
+   name "v_sam_t"
+   version 7
+   tl 768 1710
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:78" {
+       id 1037
+       port 78
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:80" {
+       id 1037
+       port 80
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sam_t.wav" {
+     Filename "{6C2F1A7E9B4DD042}Sounds/Jet/ISA_FC_v_sam_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "21508" {
+   id 21508
+   name "v_fighter_s"
+   version 7
+   tl 768 1800
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:82" {
+       id 1037
+       port 82
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:84" {
+       id 1037
+       port 84
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_fighter_s.wav" {
+     Filename "{6C2F1A7E9B4DD047}Sounds/Jet/ISA_FC_v_fighter_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "22532" {
+   id 22532
+   name "v_fighter_t"
+   version 7
+   tl 768 1890
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:86" {
+       id 1037
+       port 86
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:88" {
+       id 1037
+       port 88
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_fighter_t.wav" {
+     Filename "{6C2F1A7E9B4DD048}Sounds/Jet/ISA_FC_v_fighter_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "23556" {
+   id 23556
+   name "v_sa2_s"
+   version 7
+   tl 768 1980
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:90" {
+       id 1037
+       port 90
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:92" {
+       id 1037
+       port 92
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa2_s.wav" {
+     Filename "{6C2F1A7E9B4DD049}Sounds/Jet/ISA_FC_v_sa2_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "24580" {
+   id 24580
+   name "v_sa2_t"
+   version 7
+   tl 768 2070
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:94" {
+       id 1037
+       port 94
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:96" {
+       id 1037
+       port 96
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa2_t.wav" {
+     Filename "{6C2F1A7E9B4DD04A}Sounds/Jet/ISA_FC_v_sa2_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "25604" {
+   id 25604
+   name "v_sa5_s"
+   version 7
+   tl 768 2160
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:98" {
+       id 1037
+       port 98
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:100" {
+       id 1037
+       port 100
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa5_s.wav" {
+     Filename "{6C2F1A7E9B4DD04B}Sounds/Jet/ISA_FC_v_sa5_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "26628" {
+   id 26628
+   name "v_sa5_t"
+   version 7
+   tl 768 2250
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:102" {
+       id 1037
+       port 102
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:104" {
+       id 1037
+       port 104
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa5_t.wav" {
+     Filename "{6C2F1A7E9B4DD04C}Sounds/Jet/ISA_FC_v_sa5_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "27652" {
+   id 27652
+   name "v_sa8_s"
+   version 7
+   tl 768 2340
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:106" {
+       id 1037
+       port 106
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:108" {
+       id 1037
+       port 108
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa8_s.wav" {
+     Filename "{6C2F1A7E9B4DD04D}Sounds/Jet/ISA_FC_v_sa8_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "28676" {
+   id 28676
+   name "v_sa8_t"
+   version 7
+   tl 768 2430
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:110" {
+       id 1037
+       port 110
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:112" {
+       id 1037
+       port 112
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa8_t.wav" {
+     Filename "{6C2F1A7E9B4DD04E}Sounds/Jet/ISA_FC_v_sa8_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "29700" {
+   id 29700
+   name "v_sa10_s"
+   version 7
+   tl 768 2520
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:114" {
+       id 1037
+       port 114
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:116" {
+       id 1037
+       port 116
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa10_s.wav" {
+     Filename "{6C2F1A7E9B4DD04F}Sounds/Jet/ISA_FC_v_sa10_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "30724" {
+   id 30724
+   name "v_sa10_t"
+   version 7
+   tl 768 2610
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:118" {
+       id 1037
+       port 118
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:120" {
+       id 1037
+       port 120
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa10_t.wav" {
+     Filename "{6C2F1A7E9B4DD050}Sounds/Jet/ISA_FC_v_sa10_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "31748" {
+   id 31748
+   name "v_patriot_s"
+   version 7
+   tl 768 2700
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:122" {
+       id 1037
+       port 122
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:124" {
+       id 1037
+       port 124
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_patriot_s.wav" {
+     Filename "{6C2F1A7E9B4DD051}Sounds/Jet/ISA_FC_v_patriot_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "32772" {
+   id 32772
+   name "v_patriot_t"
+   version 7
+   tl 768 2790
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:126" {
+       id 1037
+       port 126
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:128" {
+       id 1037
+       port 128
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_patriot_t.wav" {
+     Filename "{6C2F1A7E9B4DD052}Sounds/Jet/ISA_FC_v_patriot_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "33796" {
+   id 33796
+   name "v_sa3_s"
+   version 7
+   tl 768 2880
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:130" {
+       id 1037
+       port 130
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:132" {
+       id 1037
+       port 132
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa3_s.wav" {
+     Filename "{6C2F1A7E9B4DD053}Sounds/Jet/ISA_FC_v_sa3_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "34820" {
+   id 34820
+   name "v_sa3_t"
+   version 7
+   tl 768 2970
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:134" {
+       id 1037
+       port 134
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:136" {
+       id 1037
+       port 136
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa3_t.wav" {
+     Filename "{6C2F1A7E9B4DD054}Sounds/Jet/ISA_FC_v_sa3_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "35844" {
+   id 35844
+   name "v_sa6_s"
+   version 7
+   tl 768 3060
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:138" {
+       id 1037
+       port 138
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:140" {
+       id 1037
+       port 140
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa6_s.wav" {
+     Filename "{6C2F1A7E9B4DD055}Sounds/Jet/ISA_FC_v_sa6_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "36868" {
+   id 36868
+   name "v_sa6_t"
+   version 7
+   tl 768 3150
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:142" {
+       id 1037
+       port 142
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:144" {
+       id 1037
+       port 144
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa6_t.wav" {
+     Filename "{6C2F1A7E9B4DD056}Sounds/Jet/ISA_FC_v_sa6_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "37892" {
+   id 37892
+   name "v_sa11_s"
+   version 7
+   tl 768 3240
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:146" {
+       id 1037
+       port 146
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:148" {
+       id 1037
+       port 148
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa11_s.wav" {
+     Filename "{6C2F1A7E9B4DD057}Sounds/Jet/ISA_FC_v_sa11_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "38916" {
+   id 38916
+   name "v_sa11_t"
+   version 7
+   tl 768 3330
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:150" {
+       id 1037
+       port 150
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:152" {
+       id 1037
+       port 152
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa11_t.wav" {
+     Filename "{6C2F1A7E9B4DD058}Sounds/Jet/ISA_FC_v_sa11_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "39940" {
+   id 39940
+   name "v_sa15_s"
+   version 7
+   tl 768 3420
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:154" {
+       id 1037
+       port 154
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:156" {
+       id 1037
+       port 156
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa15_s.wav" {
+     Filename "{6C2F1A7E9B4DD059}Sounds/Jet/ISA_FC_v_sa15_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "40964" {
+   id 40964
+   name "v_sa15_t"
+   version 7
+   tl 768 3510
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:158" {
+       id 1037
+       port 158
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:160" {
+       id 1037
+       port 160
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_sa15_t.wav" {
+     Filename "{6C2F1A7E9B4DD05A}Sounds/Jet/ISA_FC_v_sa15_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "41988" {
+   id 41988
+   name "v_hawk_s"
+   version 7
+   tl 768 3600
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:162" {
+       id 1037
+       port 162
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:164" {
+       id 1037
+       port 164
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_hawk_s.wav" {
+     Filename "{6C2F1A7E9B4DD05B}Sounds/Jet/ISA_FC_v_hawk_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "43012" {
+   id 43012
+   name "v_hawk_t"
+   version 7
+   tl 768 3690
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:166" {
+       id 1037
+       port 166
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:168" {
+       id 1037
+       port 168
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_hawk_t.wav" {
+     Filename "{6C2F1A7E9B4DD05C}Sounds/Jet/ISA_FC_v_hawk_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "44036" {
+   id 44036
+   name "v_mig21_s"
+   version 7
+   tl 768 3780
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:170" {
+       id 1037
+       port 170
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:172" {
+       id 1037
+       port 172
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_mig21_s.wav" {
+     Filename "{6C2F1A7E9B4DD05D}Sounds/Jet/ISA_FC_v_mig21_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "45060" {
+   id 45060
+   name "v_mig21_t"
+   version 7
+   tl 768 3870
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:174" {
+       id 1037
+       port 174
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:176" {
+       id 1037
+       port 176
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_mig21_t.wav" {
+     Filename "{6C2F1A7E9B4DD05E}Sounds/Jet/ISA_FC_v_mig21_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "46084" {
+   id 46084
+   name "v_mig23_s"
+   version 7
+   tl 768 3960
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:178" {
+       id 1037
+       port 178
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:180" {
+       id 1037
+       port 180
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_mig23_s.wav" {
+     Filename "{6C2F1A7E9B4DD05F}Sounds/Jet/ISA_FC_v_mig23_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "47108" {
+   id 47108
+   name "v_mig23_t"
+   version 7
+   tl 768 4050
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:182" {
+       id 1037
+       port 182
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:184" {
+       id 1037
+       port 184
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_mig23_t.wav" {
+     Filename "{6C2F1A7E9B4DD060}Sounds/Jet/ISA_FC_v_mig23_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "48132" {
+   id 48132
+   name "v_mig25_s"
+   version 7
+   tl 768 4140
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:186" {
+       id 1037
+       port 186
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:188" {
+       id 1037
+       port 188
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_mig25_s.wav" {
+     Filename "{6C2F1A7E9B4DD061}Sounds/Jet/ISA_FC_v_mig25_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "49156" {
+   id 49156
+   name "v_mig25_t"
+   version 7
+   tl 768 4230
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:190" {
+       id 1037
+       port 190
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:192" {
+       id 1037
+       port 192
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_mig25_t.wav" {
+     Filename "{6C2F1A7E9B4DD062}Sounds/Jet/ISA_FC_v_mig25_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "50180" {
+   id 50180
+   name "v_mig29_s"
+   version 7
+   tl 768 4320
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:194" {
+       id 1037
+       port 194
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:196" {
+       id 1037
+       port 196
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_mig29_s.wav" {
+     Filename "{6C2F1A7E9B4DD063}Sounds/Jet/ISA_FC_v_mig29_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "51204" {
+   id 51204
+   name "v_mig29_t"
+   version 7
+   tl 768 4410
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:198" {
+       id 1037
+       port 198
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:200" {
+       id 1037
+       port 200
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_mig29_t.wav" {
+     Filename "{6C2F1A7E9B4DD064}Sounds/Jet/ISA_FC_v_mig29_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "52228" {
+   id 52228
+   name "v_mig31_s"
+   version 7
+   tl 768 4500
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:202" {
+       id 1037
+       port 202
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:204" {
+       id 1037
+       port 204
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_mig31_s.wav" {
+     Filename "{6C2F1A7E9B4DD065}Sounds/Jet/ISA_FC_v_mig31_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "53252" {
+   id 53252
+   name "v_mig31_t"
+   version 7
+   tl 768 4590
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:206" {
+       id 1037
+       port 206
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:208" {
+       id 1037
+       port 208
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_mig31_t.wav" {
+     Filename "{6C2F1A7E9B4DD066}Sounds/Jet/ISA_FC_v_mig31_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "54276" {
+   id 54276
+   name "v_f4_s"
+   version 7
+   tl 768 4680
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:210" {
+       id 1037
+       port 210
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:212" {
+       id 1037
+       port 212
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_f4_s.wav" {
+     Filename "{6C2F1A7E9B4DD067}Sounds/Jet/ISA_FC_v_f4_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "55300" {
+   id 55300
+   name "v_f4_t"
+   version 7
+   tl 768 4770
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:214" {
+       id 1037
+       port 214
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:216" {
+       id 1037
+       port 216
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_f4_t.wav" {
+     Filename "{6C2F1A7E9B4DD068}Sounds/Jet/ISA_FC_v_f4_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "56324" {
+   id 56324
+   name "v_f5_s"
+   version 7
+   tl 768 4860
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:218" {
+       id 1037
+       port 218
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:220" {
+       id 1037
+       port 220
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_f5_s.wav" {
+     Filename "{6C2F1A7E9B4DD069}Sounds/Jet/ISA_FC_v_f5_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "57348" {
+   id 57348
+   name "v_f5_t"
+   version 7
+   tl 768 4950
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:222" {
+       id 1037
+       port 222
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:224" {
+       id 1037
+       port 224
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_f5_t.wav" {
+     Filename "{6C2F1A7E9B4DD06A}Sounds/Jet/ISA_FC_v_f5_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "58372" {
+   id 58372
+   name "v_f14_s"
+   version 7
+   tl 768 5040
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:226" {
+       id 1037
+       port 226
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:228" {
+       id 1037
+       port 228
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_f14_s.wav" {
+     Filename "{6C2F1A7E9B4DD06B}Sounds/Jet/ISA_FC_v_f14_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "59396" {
+   id 59396
+   name "v_f14_t"
+   version 7
+   tl 768 5130
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:230" {
+       id 1037
+       port 230
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:232" {
+       id 1037
+       port 232
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_f14_t.wav" {
+     Filename "{6C2F1A7E9B4DD06C}Sounds/Jet/ISA_FC_v_f14_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "60420" {
+   id 60420
+   name "v_f15_s"
+   version 7
+   tl 768 5220
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:234" {
+       id 1037
+       port 234
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:236" {
+       id 1037
+       port 236
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_f15_s.wav" {
+     Filename "{6C2F1A7E9B4DD06D}Sounds/Jet/ISA_FC_v_f15_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "61444" {
+   id 61444
+   name "v_f15_t"
+   version 7
+   tl 768 5310
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:238" {
+       id 1037
+       port 238
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:240" {
+       id 1037
+       port 240
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_f15_t.wav" {
+     Filename "{6C2F1A7E9B4DD06E}Sounds/Jet/ISA_FC_v_f15_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "62468" {
+   id 62468
+   name "v_f18_s"
+   version 7
+   tl 768 5400
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:242" {
+       id 1037
+       port 242
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:244" {
+       id 1037
+       port 244
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_f18_s.wav" {
+     Filename "{6C2F1A7E9B4DD06F}Sounds/Jet/ISA_FC_v_f18_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "63492" {
+   id 63492
+   name "v_f18_t"
+   version 7
+   tl 768 5490
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:246" {
+       id 1037
+       port 246
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:248" {
+       id 1037
+       port 248
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_f18_t.wav" {
+     Filename "{6C2F1A7E9B4DD070}Sounds/Jet/ISA_FC_v_f18_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "64516" {
+   id 64516
+   name "v_mirage_s"
+   version 7
+   tl 768 5580
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:250" {
+       id 1037
+       port 250
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:252" {
+       id 1037
+       port 252
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_mirage_s.wav" {
+     Filename "{6C2F1A7E9B4DD071}Sounds/Jet/ISA_FC_v_mirage_s.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "65540" {
+   id 65540
+   name "v_mirage_t"
+   version 7
+   tl 768 5670
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "1037:254" {
+       id 1037
+       port 254
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "1037:256" {
+       id 1037
+       port 256
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   "Loop count" 255
+   "Infinite loop" 1
+   "Termination Fade Out" 150
+   "Fade in time" 80
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "v_mirage_t.wav" {
+     Filename "{6C2F1A7E9B4DD072}Sounds/Jet/ISA_FC_v_mirage_t.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "66564" {
+   id 66564
+   name "lightoff"
+   version 7
+   tl 768 5760
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "lightoff.wav" {
+     Filename "{6C2F1A7E9B4DD020}Sounds/Jet/ISA_FC_lightoff.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "67588" {
+   id 67588
+   name "abstart"
+   version 7
+   tl 768 5850
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "abstart.wav" {
+     Filename "{6C2F1A7E9B4DD021}Sounds/Jet/ISA_FC_abstart.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "68612" {
+   id 68612
+   name "boom"
+   version 7
+   tl 768 5940
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "boom.wav" {
+     Filename "{6C2F1A7E9B4DD022}Sounds/Jet/ISA_FC_boom.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "69636" {
+   id 69636
+   name "shutdown"
+   version 7
+   tl 768 6030
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "shutdown.wav" {
+     Filename "{6C2F1A7E9B4DD023}Sounds/Jet/ISA_FC_shutdown.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "70660" {
+   id 70660
+   name "touchdown"
+   version 7
+   tl 768 6120
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "touchdown.wav" {
+     Filename "{6C2F1A7E9B4DD024}Sounds/Jet/ISA_FC_touchdown.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "71684" {
+   id 71684
+   name "gear"
+   version 7
+   tl 768 6210
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "gear.wav" {
+     Filename "{6C2F1A7E9B4DD025}Sounds/Jet/ISA_FC_gear.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "72708" {
+   id 72708
+   name "missile"
+   version 7
+   tl 768 6300
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "missile.wav" {
+     Filename "{6C2F1A7E9B4DD026}Sounds/Jet/ISA_FC_missile.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "73732" {
+   id 73732
+   name "flare"
+   version 7
+   tl 768 6390
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "flare.wav" {
+     Filename "{6C2F1A7E9B4DD027}Sounds/Jet/ISA_FC_flare.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "74756" {
+   id 74756
+   name "gunstop"
+   version 7
+   tl 768 6480
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "gunstop.wav" {
+     Filename "{6C2F1A7E9B4DD028}Sounds/Jet/ISA_FC_gunstop.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "75780" {
+   id 75780
+   name "rwr_new"
+   version 7
+   tl 768 6570
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "rwr_new.wav" {
+     Filename "{6C2F1A7E9B4DD029}Sounds/Jet/ISA_FC_rwr_new.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "76804" {
+   id 76804
+   name "rwr_newg"
+   version 7
+   tl 768 6660
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "rwr_newg.wav" {
+     Filename "{6C2F1A7E9B4DD02A}Sounds/Jet/ISA_FC_rwr_newg.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "77828" {
+   id 77828
+   name "rwr_launch"
+   version 7
+   tl 768 6750
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "rwr_launch.wav" {
+     Filename "{6C2F1A7E9B4DD02B}Sounds/Jet/ISA_FC_rwr_launch.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "78852" {
+   id 78852
+   name "rwr_relaunch"
+   version 7
+   tl 768 6840
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "rwr_relaunch.wav" {
+     Filename "{6C2F1A7E9B4DD02C}Sounds/Jet/ISA_FC_rwr_relaunch.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "79876" {
+   id 79876
+   name "click"
+   version 7
+   tl 768 6930
+   Volume -26
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "Vehicles_UH1H_Sight_CollimatorToggle.wav" {
+     Filename "{8632AE606D810764}Sounds/Vehicles/Helicopters/UH1H/Samples/Sight/Vehicles_UH1H_Sight_CollimatorToggle.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+    AudioBankSampleClass "Vehicles_BTR70_IgnitionSwitch1_On.wav" {
+     Filename "{AFAB3CCA0B6BF731}Sounds/Vehicles/Wheeled/BTR70/Samples/Vehicles_BTR70_IgnitionSwitch1_On.wav"
+     Probability 100
+     Index 1
+     SampleMetadata ""
+    }
+    AudioBankSampleClass "Vehicles_BTR70_IgnitionSwitch2_On.wav" {
+     Filename "{A50E6C87BD7B04B6}Sounds/Vehicles/Wheeled/BTR70/Samples/Vehicles_BTR70_IgnitionSwitch2_On.wav"
+     Probability 100
+     Index 2
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "80900" {
+   id 80900
+   name "key"
+   version 7
+   tl 768 7020
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "key.wav" {
+     Filename "{6C2F1A7E9B4DD02E}Sounds/Jet/ISA_FC_key.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "81924" {
+   id 81924
+   name "pullup"
+   version 7
+   tl 768 7110
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "pullup.wav" {
+     Filename "{6C2F1A7E9B4DD02F}Sounds/Jet/ISA_FC_pullup.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "82948" {
+   id 82948
+   name "altitude"
+   version 7
+   tl 768 7200
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "altitude.wav" {
+     Filename "{6C2F1A7E9B4DD030}Sounds/Jet/ISA_FC_altitude.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "83972" {
+   id 83972
+   name "warning"
+   version 7
+   tl 768 7290
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "warning.wav" {
+     Filename "{6C2F1A7E9B4DD031}Sounds/Jet/ISA_FC_warning.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "84996" {
+   id 84996
+   name "caution_voice"
+   version 7
+   tl 768 7380
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "caution_voice.wav" {
+     Filename "{6C2F1A7E9B4DD032}Sounds/Jet/ISA_FC_caution_voice.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "86020" {
+   id 86020
+   name "bingo"
+   version 7
+   tl 768 7470
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "bingo.wav" {
+     Filename "{6C2F1A7E9B4DD033}Sounds/Jet/ISA_FC_bingo.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "87044" {
+   id 87044
+   name "counter"
+   version 7
+   tl 768 7560
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "counter.wav" {
+     Filename "{6C2F1A7E9B4DD034}Sounds/Jet/ISA_FC_counter.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "88068" {
+   id 88068
+   name "chaffflare"
+   version 7
+   tl 768 7650
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "chaffflare.wav" {
+     Filename "{6C2F1A7E9B4DD035}Sounds/Jet/ISA_FC_chaffflare.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "89092" {
+   id 89092
+   name "low"
+   version 7
+   tl 768 7740
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "low.wav" {
+     Filename "{6C2F1A7E9B4DD036}Sounds/Jet/ISA_FC_low.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "90116" {
+   id 90116
+   name "out"
+   version 7
+   tl 768 7830
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "out.wav" {
+     Filename "{6C2F1A7E9B4DD037}Sounds/Jet/ISA_FC_out.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "91140" {
+   id 91140
+   name "knob"
+   version 7
+   tl 768 7920
+   Volume -24
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "Items_Radio_Switch_1.wav" {
+     Filename "{18F9AC8B74F3892E}Sounds/Items/Equipment/Radios/Samples/Items_Radio_Switch_1.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+    AudioBankSampleClass "Items_Radio_Switch_2.wav" {
+     Filename "{81E715126914B8BE}Sounds/Items/Equipment/Radios/Samples/Items_Radio_Switch_2.wav"
+     Probability 100
+     Index 1
+     SampleMetadata ""
+    }
+    AudioBankSampleClass "Items_Radio_Switch_3.wav" {
+     Filename "{F6ED7D9A9DB657CE}Sounds/Items/Equipment/Radios/Samples/Items_Radio_Switch_3.wav"
+     Probability 100
+     Index 2
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "92164" {
+   id 92164
+   name "rwr_test"
+   version 7
+   tl 768 8010
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "rwr_test.wav" {
+     Filename "{6C2F1A7E9B4DD039}Sounds/Jet/ISA_FC_rwr_test.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "93188" {
+   id 93188
+   name "rwr_newu"
+   version 7
+   tl 768 8100
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "rwr_newu.wav" {
+     Filename "{6C2F1A7E9B4DD03B}Sounds/Jet/ISA_FC_rwr_newu.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "94212" {
+   id 94212
+   name "rwr_status"
+   version 7
+   tl 768 8190
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "rwr_status.wav" {
+     Filename "{6C2F1A7E9B4DD03C}Sounds/Jet/ISA_FC_rwr_status.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+  BankLocalClass "95236" {
+   id 95236
+   name "rwr_testlaunch"
+   version 7
+   tl 768 8280
+   Volume -12
+   "Disable streaming" 1
+   Samples {
+    AudioBankSampleClass "rwr_testlaunch.wav" {
+     Filename "{6C2F1A7E9B4DD03E}Sounds/Jet/ISA_FC_rwr_testlaunch.wav"
+     Probability 100
+     Index 0
+     SampleMetadata ""
+    }
+   }
+  }
+ }
+ spatialities {
+  SpatialityClass "1052" {
+   id 1052
+   name "Spatiality"
+   version 5
+   tl 1024 -155
+   spatialFactor 1
+  }
+ }
+ version 1
+ sourcesLimit 32
+}

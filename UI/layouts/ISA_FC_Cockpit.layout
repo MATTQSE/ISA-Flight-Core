@@ -1,0 +1,36 @@
+FrameWidgetClass {
+ Name "Root"
+ Slot FrameWidgetSlot "{6C2F1A7E9B4DC021}" {
+  SizeX 2048
+  OffsetRight -2048
+  SizeY 2048
+  OffsetBottom -2048
+ }
+ {
+  RTTextureWidgetClass "{6C2F1A7E9B4DC022}" {
+   Name "RTTexture0"
+   Slot FrameWidgetSlot "{6C2F1A7E9B4DC023}" {
+    OffsetLeft 0
+    PositionY 0
+    OffsetTop 0
+    SizeX 2048
+    OffsetRight -2048
+    SizeY 2048
+    OffsetBottom -2048
+   }
+   format "HDR Low"
+   {
+    FrameWidgetClass "{6C2F1A7E9B4DC024}" {
+     Name "Content"
+     Slot FrameWidgetSlot "{6C2F1A7E9B4DC025}" {
+      Anchor 0 0 1 1
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+   }
+  }
+ }
+}

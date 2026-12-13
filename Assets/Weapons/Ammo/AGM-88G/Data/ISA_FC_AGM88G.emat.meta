@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6C2F1A7E9B4DAB20}Assets/Weapons/Ammo/AGM-88G/Data/ISA_FC_AGM88G.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

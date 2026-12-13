@@ -1,0 +1,7 @@
+MetaFileClass {
+ Name "{6C2F1A7E9B4D1200}UI/layouts/ISA_FC_Screen.layout"
+ Configurations {
+  LayoutResourceClass PC {
+  }
+ }
+}

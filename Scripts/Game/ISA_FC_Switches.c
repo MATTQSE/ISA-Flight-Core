@@ -1,0 +1,442 @@
+//! The switches, knobs and buttons of a cockpit, clickable without the game's own interaction: the one under the
+//! pointer is ringed and named, a click works it. What it then does is the pilot controller's affair.
+class ISA_FC_Switches
+{
+	protected static const ResourceName FONT = "{D3E75BCBECEB273E}UI/Fonts/NotoSans/NotoSans-Enhanced-Regular-JP-KOR-SC-LAT.fnt";
+	protected static const float LEAST = 11;     // [px] the smallest a switch can be aimed at
+
+	protected ISA_FC_AircraftComponent m_Plane;
+	protected ref ISA_FC_CockpitData m_Data;
+	protected ref array<IEntity> m_aModels = {};    // by switch, null for a button
+	protected WorkspaceWidget m_Workspace;
+	protected Widget m_wCanvas;
+	protected TextWidget m_wName;
+	protected ref array<ref CanvasWidgetCommand> m_aCommands = {};
+	protected bool m_bFromEye;                      // projected from the eye's place in the aircraft
+	protected vector m_vEye;
+	protected vector m_vRight;
+	protected vector m_vUp;
+	protected vector m_vAhead;
+	protected float m_fFocal;                       // [px] on the screen for a tangent of one
+	protected float m_fPressed;                     // [s] until which the ring shows the press
+	protected ref set<int> m_Back = new set<int>(); // switches the button is stepping back down
+	protected int m_iPushed = -1;                   // the button shown pushed in, until m_fPressed
+
+	//------------------------------------------------------------------------------------------------
+	void ISA_FC_Switches(ISA_FC_AircraftComponent plane, ISA_FC_CockpitData data, Widget parent)
+	{
+		m_Plane = plane;
+		m_Data = data;
+		m_Workspace = GetGame().GetWorkspace();
+		int flags = WidgetFlags.VISIBLE | WidgetFlags.IGNORE_CURSOR | WidgetFlags.NOFOCUS;
+		m_wCanvas = m_Workspace.CreateWidget(WidgetType.CanvasWidgetTypeID, flags, Color.FromInt(0xFFFFFFFF), 2, parent);
+		FrameSlot.SetAnchorMin(m_wCanvas, 0, 0);
+		FrameSlot.SetAnchorMax(m_wCanvas, 1, 1);
+		FrameSlot.SetOffsets(m_wCanvas, 0, 0, 0, 0);
+		m_wName = TextWidget.Cast(m_Workspace.CreateWidget(WidgetType.TextWidgetTypeID, flags, Color.FromInt(0xFFFFFFFF), 3, parent));
+		FrameSlot.SetAnchorMin(m_wName, 0, 0);
+		FrameSlot.SetAnchorMax(m_wName, 0, 0);
+		FrameSlot.SetSizeToContent(m_wName, true);
+		m_wName.SetFont(FONT);
+		m_wName.SetExactFontSize(15);
+		m_wName.SetVisible(false);
+
+		// where they were left; the first time, where they belong
+		array<int> states = m_Plane.SwitchStates();
+		if (states.Count() != data.m_aSwitches.Count())
+		{
+			states.Clear();
+			foreach (ISA_FC_SwitchData first : data.m_aSwitches)
+			{
+				states.Insert(first.m_iStart);
+			}
+		}
+
+		IEntity owner = m_Plane.GetOwner();
+		for (int i = 0; i < data.m_aSwitches.Count(); i++)
+		{
+			ResourceName prefab = data.m_aSwitches[i].m_sModel;
+			if (prefab.IsEmpty())
+				prefab = Prefab(data.m_aSwitches[i].m_iKind);
+			IEntity model;
+			if (!prefab.IsEmpty())
+				model = ISA_FC_Ordnance.Model(owner.GetWorld(), prefab, owner.GetOrigin());
+			m_aModels.Insert(model);
+			if (!model)
+				continue;
+			ISA_FC_Ordnance.Attach(owner, model);
+			Turn(i);
+		}
+	}
+
+	protected ResourceName Prefab(int kind)
+	{
+		switch (kind)
+		{
+			case ISA_FC_ESwitch.TOGGLE: return m_Data.m_sToggle;
+			case ISA_FC_ESwitch.KNOB: return m_Data.m_sKnob;
+			case ISA_FC_ESwitch.HANDLE: return m_Data.m_sHandle;
+			case ISA_FC_ESwitch.GUARD: return m_Data.m_sGuard;
+		}
+		return ResourceName.Empty;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Puts the model of a switch where its state says. The turns are those of tools/gen_f16_model.py
+	protected void Turn(int index)
+	{
+		IEntity model = m_aModels[index];
+		if (!model)
+			return;
+		ISA_FC_SwitchData data = m_Data.m_aSwitches[index];
+		int state = m_Plane.SwitchStates()[index];
+		if (!data.m_sModel.IsEmpty())
+		{
+			if (data.m_iKind == ISA_FC_ESwitch.BUTTON)
+			{
+				state = 0;
+				if (index == m_iPushed)
+					state = 1;
+			}
+			Pose(model, data, state);
+			return;
+		}
+		float turn;
+		if (data.m_iKind == ISA_FC_ESwitch.KNOB)
+			turn = (state - (data.m_iPositions - 1) * 0.5) * 50;
+		else if (data.m_iKind == ISA_FC_ESwitch.HANDLE)
+		{
+			turn = -5;
+			if (state == 0)
+				turn = 45;
+		}
+		else
+		{
+			float most = Math.Max(1, data.m_iPositions - 1);
+			turn = (state / most - 0.5) * 52;
+		}
+		float c = Math.Cos(turn * Math.DEG2RAD);
+		float s = Math.Sin(turn * Math.DEG2RAD);
+		vector up = data.m_vUp.Normalized();
+		vector on = data.m_vOn.Normalized();
+		vector right = Cross(up, on);
+		vector mat[4];
+		if (data.m_iKind == ISA_FC_ESwitch.KNOB)
+		{
+			mat[0] = right * c - on * s;
+			mat[1] = up;
+			mat[2] = on * c + right * s;
+		}
+		else
+		{
+			mat[0] = right;
+			mat[1] = up * c + on * s;
+			mat[2] = on * c - up * s;
+		}
+		mat[3] = data.m_vPosition;
+		model.SetLocalTransform(mat);
+		model.Update();
+	}
+
+	//! Its own model, as FlightGear moves it: turned about the axis through the pivot and slid along it
+	protected void Pose(IEntity model, ISA_FC_SwitchData data, int state)
+	{
+		float turn, slide;
+		if (data.m_aTurns && data.m_aTurns.Count() > 0)
+			turn = data.m_aTurns[Math.ClampInt(state, 0, data.m_aTurns.Count() - 1)];
+		if (data.m_aSlides && data.m_aSlides.Count() > 0)
+			slide = data.m_aSlides[Math.ClampInt(state, 0, data.m_aSlides.Count() - 1)];
+		vector a = data.m_vAxis.Normalized();
+		float c = Math.Cos(turn * Math.DEG2RAD);
+		float s = Math.Sin(turn * Math.DEG2RAD);
+		float t = 1 - c;
+		// the rows are where the model's own x, y and z go (Rodrigues)
+		vector mat[4];
+		mat[0] = Vector(t * a[0] * a[0] + c, t * a[0] * a[1] + s * a[2], t * a[0] * a[2] - s * a[1]);
+		mat[1] = Vector(t * a[0] * a[1] - s * a[2], t * a[1] * a[1] + c, t * a[1] * a[2] + s * a[0]);
+		mat[2] = Vector(t * a[0] * a[2] + s * a[1], t * a[1] * a[2] - s * a[0], t * a[2] * a[2] + c);
+		mat[3] = data.m_vPivot + a * slide;
+		model.SetLocalTransform(mat);
+		model.Update();
+	}
+
+	protected vector Cross(vector a, vector b)
+	{
+		return Vector(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]);
+	}
+
+	//! \param own project from this eye, given in the aircraft with its across, up and ahead, and not through the world
+	void SetEye(bool own, vector eye, vector right, vector up, vector ahead)
+	{
+		m_bFromEye = own;
+		m_vEye = eye;
+		m_vRight = right;
+		m_vUp = up;
+		m_vAhead = ahead;
+	}
+
+	//! Where a switch is on the screen and how large [px]. False when behind the eye
+	protected bool OnScreen(ISA_FC_SwitchData data, out float x, out float y, out float size)
+	{
+		// no radius: worked by keys only, not with the pointer (the throttle's cutoff stop)
+		if (data.m_fRadius <= 0)
+			return false;
+		CameraBase camera = GetGame().GetCameraManager().CurrentCamera();
+		vector view[4];
+		camera.GetWorldTransform(view);
+		IEntity owner = m_Plane.GetOwner();
+		BaseWorld world = owner.GetWorld();
+		if (!m_bFromEye)
+		{
+			vector at = owner.CoordToParent(Where(data));
+			vector seen = m_Workspace.ProjWorldToScreenNative(at, world);
+			vector edge = m_Workspace.ProjWorldToScreenNative(at + view[0] * data.m_fRadius, world);
+			x = seen[0];
+			y = seen[1];
+			size = Math.Max(LEAST, Math.Sqrt((edge[0] - x) * (edge[0] - x) + (edge[1] - y) * (edge[1] - y)));
+			return seen[2] > 0;
+		}
+		vector way = Where(data) - m_vEye;
+		float depth = vector.Dot(way, m_vAhead);
+		if (depth < 0.05)
+			return false;
+		x = m_Workspace.GetWidth() * 0.5 + m_fFocal * vector.Dot(way, m_vRight) / depth;
+		y = m_Workspace.GetHeight() * 0.5 - m_fFocal * vector.Dot(way, m_vUp) / depth;
+		size = Math.Max(LEAST, m_fFocal * data.m_fRadius / depth);
+		return true;
+	}
+
+	//! How wide the view is, asked of the game with points so far off that a camera a few metres behind does not matter
+	protected void Focal(CameraBase camera)
+	{
+		vector view[4];
+		camera.GetWorldTransform(view);
+		BaseWorld world = m_Plane.GetOwner().GetWorld();
+		vector middle = m_Workspace.ProjWorldToScreenNative(view[3] + view[2] * 10000, world);
+		vector aside = m_Workspace.ProjWorldToScreenNative(view[3] + (view[2] + view[0] * 0.1) * 10000, world);
+		m_fFocal = Math.Sqrt((aside[0] - middle[0]) * (aside[0] - middle[0]) + (aside[1] - middle[1]) * (aside[1] - middle[1])) * 10;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return the switch nearest the pointer [px] among those it is on, -1 none
+	int Pick(CameraBase camera, float x, float y)
+	{
+		Focal(camera);
+		int best = -1;
+		float nearest = 1;
+		for (int i = 0; i < m_Data.m_aSwitches.Count(); i++)
+		{
+			float sx, sy, size;
+			if (!OnScreen(m_Data.m_aSwitches[i], sx, sy, size))
+				continue;
+			float part = Math.Sqrt((sx - x) * (sx - x) + (sy - y) * (sy - y)) / size;
+			if (part >= nearest)
+				continue;
+			nearest = part;
+			best = i;
+		}
+		return best;
+	}
+
+	//! For the log: the switch whose middle is nearest the point, and how far off [px]
+	string Nearest(float x, float y)
+	{
+		string found = "none";
+		float least = 100000;
+		for (int i = 0; i < m_Data.m_aSwitches.Count(); i++)
+		{
+			float sx, sy, size;
+			if (!OnScreen(m_Data.m_aSwitches[i], sx, sy, size))
+				continue;
+			float apart = Math.Sqrt((sx - x) * (sx - x) + (sy - y) * (sy - y));
+			if (apart >= least)
+				continue;
+			least = apart;
+			found = m_Data.m_aSwitches[i].m_sId;
+		}
+		return found + " " + Math.Round(least).ToString();
+	}
+
+	//! Where a switch is now: those on the throttle go with it
+	protected vector Where(ISA_FC_SwitchData data)
+	{
+		ISA_FC_HandsData hands = m_Plane.GetData().m_Hands;
+		if (!hands || data.m_sId != "SPD_BRK" && data.m_sId.IndexOf("THR_") != 0)
+			return data.m_vPosition;
+		float lever = ISA_FC_Engine.Lever(m_Plane.GetState(), m_Plane.GetInputs().m_fThrottle);
+		float angle = (lever - 0.5) * hands.m_fThrottleSwing * Math.DEG2RAD;
+		vector arm = data.m_vPosition - hands.m_vThrottleAxle;
+		return hands.m_vThrottleAxle + Vector(arm[0], arm[1] * Math.Cos(angle) - arm[2] * Math.Sin(angle),
+			arm[2] * Math.Cos(angle) + arm[1] * Math.Sin(angle));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Works the switch: way +1 up or clockwise, -1 the other way, 0 the button: on, and back from the end.
+	//! \return its new state
+	int Work(int index, int way)
+	{
+		ISA_FC_SwitchData data = m_Data.m_aSwitches[index];
+		array<int> states = m_Plane.SwitchStates();
+		m_fPressed = ISA_FC_Sensor.Now() + 0.15;
+		if (data.m_iKind == ISA_FC_ESwitch.BUTTON)
+		{
+			int was = m_iPushed;
+			m_iPushed = index;
+			if (was >= 0 && was != index)
+				Turn(was);
+			Turn(index);
+			return states[index];
+		}
+		int count = Math.MaxInt(2, data.m_iPositions);
+		if (way == 0 && count == 2)
+		{
+			states[index] = 1 - states[index];
+		}
+		// only the heading and course knobs go round; the others stop at their ends
+		else if (data.m_iKind == ISA_FC_ESwitch.KNOB && Id(index).IndexOf("EHSI_") == 0)
+		{
+			states[index] = (states[index] + way + count) % count;
+		}
+		else
+		{
+			if (way == 0)
+			{
+				if (states[index] >= count - 1)
+					m_Back.Insert(index);
+				else if (states[index] <= 0)
+					m_Back.RemoveItem(index);
+				way = 1;
+				if (m_Back.Contains(index))
+					way = -1;
+			}
+			states[index] = Math.ClampInt(states[index] + way, 0, count - 1);
+		}
+		Turn(index);
+		return states[index];
+	}
+
+	//! Brings a switch to what the aircraft says, as after a key was pressed
+	void Follow(string id, int state)
+	{
+		int index = Find(id);
+		if (index < 0)
+			return;
+		array<int> states = m_Plane.SwitchStates();
+		if (states[index] == state)
+			return;
+		states[index] = state;
+		Turn(index);
+	}
+
+	int Find(string id)
+	{
+		for (int i = 0; i < m_Data.m_aSwitches.Count(); i++)
+		{
+			if (m_Data.m_aSwitches[i].m_sId == id)
+				return i;
+		}
+		return -1;
+	}
+
+	//! \return the state of a switch, or the given one if there is none
+	int State(string id, int otherwise)
+	{
+		int index = Find(id);
+		if (index < 0)
+			return otherwise;
+		return m_Plane.SwitchStates()[index];
+	}
+
+	//! \return whether it is a knob: turned with the wheel and not pressed
+	bool Knob(int index)
+	{
+		// the thumb wheels of the control panel are listed as keys, having no places
+		string id = Id(index);
+		return m_Data.m_aSwitches[index].m_iKind == ISA_FC_ESwitch.KNOB || id.IndexOf("WHEEL_") == 0
+			|| id.IndexOf("MFD") == 0 && id.IndexOf("_BRT") > 0
+			|| id == "THR_DGFT" || id == "THR_ANT";
+	}
+
+	//! \return whether the wheel moves it: a knob, or a switch with more than two places
+	bool Turns(int index)
+	{
+		ISA_FC_SwitchData data = m_Data.m_aSwitches[index];
+		return Knob(index) || data.m_iKind != ISA_FC_ESwitch.BUTTON;
+	}
+
+	string Id(int index)
+	{
+		return m_Data.m_aSwitches[index].m_sId;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Rings and names the switch under the pointer. \param dot a mark where the eye aims, without a cursor
+	void Draw(int index, bool dot, float x, float y)
+	{
+		m_aCommands.Clear();
+		// the button pushed comes back out
+		if (m_iPushed >= 0 && ISA_FC_Sensor.Now() >= m_fPressed)
+		{
+			int pushed = m_iPushed;
+			m_iPushed = -1;
+			Turn(pushed);
+		}
+		bool named = false;
+		if (index >= 0)
+		{
+			ISA_FC_SwitchData data = m_Data.m_aSwitches[index];
+			float sx, sy, radius;
+			OnScreen(data, sx, sy, radius);
+			int colour = 0xFFE8F0E8;
+			if (ISA_FC_Sensor.Now() < m_fPressed)
+				colour = 0xFF40FF60;
+			Ring(sx, sy, radius, colour);
+			// with where it stands now
+			string words = data.m_sName;
+			array<string> places = {};
+			data.m_sPlaces.Split("|", places, false);
+			int state = m_Plane.SwitchStates()[index];
+			if (state >= 0 && state < places.Count())
+				words = string.Format("%1 : %2", words, places[state]);
+			m_wName.SetText(words);
+			FrameSlot.SetPos(m_wName, m_Workspace.DPIUnscale(sx + radius + 6), m_Workspace.DPIUnscale(sy - radius - 6));
+			named = true;
+			if (dot)
+				Ring(x, y, 2, colour);
+		}
+		m_wName.SetVisible(named);
+		CanvasWidget.Cast(m_wCanvas).SetDrawCommands(m_aCommands);
+	}
+
+	protected void Ring(float x, float y, float radius, int colour)
+	{
+		LineDrawCommand line = new LineDrawCommand();
+		line.m_iColor = colour;
+		line.m_fWidth = 2;
+		line.m_Vertices = {};
+		for (int i = 0; i <= 20; i++)
+		{
+			float a = i * 18 * Math.DEG2RAD;
+			line.m_Vertices.Insert(x + Math.Cos(a) * radius);
+			line.m_Vertices.Insert(y + Math.Sin(a) * radius);
+		}
+		m_aCommands.Insert(line);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void Delete()
+	{
+		foreach (IEntity model : m_aModels)
+		{
+			if (model)
+				SCR_EntityHelper.DeleteEntityAndChildren(model);
+		}
+		m_aModels.Clear();
+		if (m_wCanvas)
+			m_wCanvas.RemoveFromHierarchy();
+		if (m_wName)
+			m_wName.RemoveFromHierarchy();
+		m_wCanvas = null;
+		m_wName = null;
+	}
+}

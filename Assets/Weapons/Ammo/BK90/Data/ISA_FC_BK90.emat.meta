@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{5A39C0DE00005002}Assets/Weapons/Ammo/BK90/Data/ISA_FC_BK90.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

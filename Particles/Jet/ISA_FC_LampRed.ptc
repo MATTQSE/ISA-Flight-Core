@@ -1,0 +1,34 @@
+EffectDef {
+ Version 2
+ Emitters {
+  EmitterDef bulb0 {
+   ShapeType Point
+   ShapeSize 0.01 0.01 0.01
+   MaxNum 1
+   BirthRate 200
+   Offset 0 0 0
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.3
+   SizeRND 0.009
+   RandomAngle 1
+   Velocity 0
+   RandomFrame 1
+   Lifetime 0.04
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.06 0.04
+   }
+   Emissivity {
+    0 14
+   }
+   AlphaMast {
+    0 1
+   }
+  }
+ }
+}

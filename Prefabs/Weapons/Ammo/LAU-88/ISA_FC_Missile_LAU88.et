@@ -1,0 +1,10 @@
+GenericEntity {
+ ID "6C2F1A7E9B4D6D40"
+ components {
+  MeshObject "{6C2F1A7E9B4D6D41}" {
+   Object "{6C2F1A7E9B4D6D30}Assets/Weapons/Ammo/LAU-88/LAU-88.xob"
+  }
+  Hierarchy "{6C2F1A7E9B4D6D42}" {
+  }
+ }
+}

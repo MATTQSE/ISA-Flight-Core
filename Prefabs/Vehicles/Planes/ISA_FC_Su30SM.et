@@ -1,0 +1,119 @@
+Vehicle {
+ ID "6C2F1A7E9B4D5500"
+ components {
+  SignalsManagerComponent "{6C2F1A7E9B4D5501}" {
+  }
+  ISA_FC_JetSoundComponent "{6C2F1A7E9B4D5513}" {
+   Filenames {
+    "{6C2F1A7E9B4DD000}Sounds/Jet/ISA_FC_Jet.acp"
+   }
+   IncludeInactive 1
+  }
+  ControllersManagerComponent "{6C2F1A7E9B4D5502}" {
+  }
+  ISA_FC_AircraftComponent "{6C2F1A7E9B4D5503}" {
+   m_sData "{6C2F1A7E9B4D1005}Configs/Aircraft/ISA_FC_Su30SM.conf"
+  }
+  Hierarchy "{6C2F1A7E9B4D5504}" {
+  }
+  SCR_VehicleCameraDataComponent "{6C2F1A7E9B4D5505}" {
+   m_fHeight 3
+   m_fBobScale 0
+   m_fShakeScale 0
+   m_fSpeedMax 600
+   m_fDist_Max 35
+   m_fDist_Min 26
+   m_fDist_Desired 31
+   m_fFOV_SpeedAdjustMax 0
+   m_3rdPersonRollFactor 0.2
+   m_3rdPersonPitchFactor 0.9
+   m_fRollFactor 0
+   m_fPitchFactor 0
+   m_pCameraAlignData SCR_VehicleCameraAlignment "{6C2F1A7E9B4D5506}" {
+    m_bEnableGamepad 0
+   }
+   m_pPivot PointInfo "{6C2F1A7E9B4D5507}" {
+    Offset 0 4.1 0
+   }
+  }
+  SCR_BaseCompartmentManagerComponent "{6C2F1A7E9B4D5508}" {
+   DoorInfoList {
+    CompartmentDoorInfo "{6C2F1A7E9B4D5509}" {
+     ContextName "cockpit"
+     EntryPositionInfo PointInfo "{6C2F1A7E9B4D550A}" {
+      Offset -2.2 0 4.38
+     }
+     ExitPositionInfo PointInfo "{6C2F1A7E9B4D550B}" {
+      Offset -2.2 0 4.38
+     }
+     ExitTeleportPositionInfo PointInfo "{6C2F1A7E9B4D550C}" {
+      Offset -2.2 0.2 4.38
+     }
+    }
+   }
+   CompartmentSlots {
+    CargoCompartmentSlot Pilot : "{9BD4548866DA1807}Prefabs/Vehicles/Core/Configs/CargoCompartment_Base.conf" {
+     CompartmentAction SCR_GetInUserAction "{5086CC2FCCAA457D}" {
+      ParentContextList {
+       "cockpit"
+      }
+      VisibilityRange 5
+     }
+     GetOutAction SCR_GetOutAction "{509D56665A8C6923}" {
+      ParentContextList {
+       "cockpit"
+      }
+     }
+     PassengerPositionInfo EntitySlotInfo "{699366C6D607AD06}" {
+      Offset 0 2.8 4.38
+     }
+     SeatType 1
+     DoorInfoList {
+      0
+     }
+    }
+   }
+  }
+  ActionsManagerComponent "{6C2F1A7E9B4D550D}" {
+   ActionContexts {
+    UserActionContext "{6C2F1A7E9B4D550E}" {
+     ContextName "cockpit"
+     Position PointInfo "{6C2F1A7E9B4D550F}" {
+      Offset -0.9 1.4 4.38
+     }
+     Radius 1.2
+    }
+   }
+  }
+  VehicleAnimationComponent "{6C2F1A7E9B4D5510}" {
+   AnimGraph "{FA439A24DBFB7E5C}Assets/Vehicles/Wheeled/UAZ469/workspaces/UAZ.agr"
+   AnimInstance "{8ABBE281172915CA}Assets/Vehicles/Wheeled/UAZ469/workspaces/UAZ_vehicle.asi"
+   StartNode "VehicleMasterControl"
+   AnimInjection AnimationAttachmentInfo "{6C2F1A7E9B4D5511}" {
+    AnimGraph "{FA439A24DBFB7E5C}Assets/Vehicles/Wheeled/UAZ469/workspaces/UAZ.agr"
+    AnimInstance "{33E7ECD51715F4CE}Assets/Vehicles/Wheeled/UAZ469/workspaces/UAZ_player.asi"
+    BindingName "Vehicle"
+   }
+   AutoVariablesBind 1
+  }
+  SCR_DamageManagerComponent "{6C2F1A7E9B4DF605}" {
+   "Additional hit zones" {
+    SCR_HitZone Airframe {
+     HZDefault 1
+     MaxHealth 100000
+     "Collision multiplier" 0
+     "Melee multiplier" 0
+     "Kinetic multiplier" 0.05
+     "Fragmentation multiplier" 0.02
+     "Explosive multiplier" 0.3
+     "Incendiary multiplier" 0.1
+    }
+   }
+  }
+  RplComponent "{6C2F1A7E9B4D5512}" {
+   "Rpl State Override" Runtime
+   "Parent Node From Parent Entity" 0
+  }
+ }
+ coords 0 0 0
+}

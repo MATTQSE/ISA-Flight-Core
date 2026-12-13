@@ -1,0 +1,10 @@
+GenericEntity {
+ ID "5A39C0DE00006F20"
+ components {
+  MeshObject "{5A39C0DE00006028}" {
+   Object "{5A39C0DE0000601F}Assets/Weapons/Ammo/LITENING/LITENING.xob"
+  }
+  Hierarchy "{5A39C0DE00006029}" {
+  }
+ }
+}

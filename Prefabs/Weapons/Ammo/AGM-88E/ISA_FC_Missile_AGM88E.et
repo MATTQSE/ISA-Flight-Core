@@ -1,0 +1,10 @@
+GenericEntity {
+ ID "6C2F1A7E9B4DAA40"
+ components {
+  MeshObject "{6C2F1A7E9B4DAA41}" {
+   Object "{6C2F1A7E9B4DAA30}Assets/Weapons/Ammo/AGM-88E/AGM-88E.xob"
+  }
+  Hierarchy "{6C2F1A7E9B4DAA42}" {
+  }
+ }
+}

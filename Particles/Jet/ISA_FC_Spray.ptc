@@ -1,0 +1,85 @@
+EffectDef {
+ Version 2
+ Emitters {
+  EmitterDef mist {
+   ShapeType Sphere
+   ShapeSize 3 3 3
+   ConeAngle 360 360 0
+   MaxNum 2500
+   BirthRate 120
+   BirthRateVel 0.6
+   Offset 0 0 0
+   LocalTransform 0
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 7
+   SizeRND 1.75
+   RandomRotDir 1
+   RandomAngle 1
+   RotMultiplier 10
+   Velocity 7
+   AirResistance 0.4
+   WindInfluence 0.3
+   ParentVelRelToAir 0
+   GravityMultiply 0
+   RandomFrame 1
+   Lifetime 3.5
+   LifetimeRND 0.7
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.9 0.93 0.96
+   }
+   Alpha {
+    0 0 0.08 0.45 0.5 0.27 1 0
+   }
+   Size {
+    0 0.3333 1 1
+   }
+   Emissivity {
+    0 0
+   }
+  }
+  EmitterDef sheet {
+   ShapeType Sphere
+   ShapeSize 1.5 1.5 1.5
+   ConeAngle 360 360 0
+   MaxNum 1200
+   BirthRate 60
+   BirthRateVel 0.3
+   Offset 0 0 0
+   LocalTransform 0
+   LodMin 0
+   LodMax 2
+   Material "{6717581547F2F2B2}Particles/_Materials/Gas/Smoke_Cloud_Anim_2.emat"
+   SizeMultiplier 3
+   SizeRND 0.75
+   RandomRotDir 1
+   RandomAngle 1
+   RotMultiplier 10
+   Velocity 10
+   AirResistance 0.4
+   WindInfluence 0.3
+   ParentVelRelToAir 0
+   GravityMultiply 0
+   RandomFrame 1
+   Lifetime 1.6
+   LifetimeRND 0.32
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 0.95 0.97 1
+   }
+   Alpha {
+    0 0 0.08 0.55 0.5 0.33 1 0
+   }
+   Size {
+    0 0.5 1 1
+   }
+   Emissivity {
+    0 0
+   }
+  }
+ }
+}

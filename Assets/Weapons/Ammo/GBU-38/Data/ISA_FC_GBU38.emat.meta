@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6C2F1A7E9B4D6220}Assets/Weapons/Ammo/GBU-38/Data/ISA_FC_GBU38.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

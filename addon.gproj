@@ -1,0 +1,16 @@
+GameProject {
+ ID "ISA_FlightCore"
+ GUID "6C2F1A7E9B4D3C50"
+ TITLE "ISA Flight Core"
+ Dependencies {
+  "58D0FB3206B6F859"
+ }
+ Configurations {
+  GameProjectConfig PC {
+   PlatformHardware PC
+  }
+  GameProjectConfig HEADLESS {
+   PlatformHardware PC
+  }
+ }
+}

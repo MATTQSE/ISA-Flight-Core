@@ -1,0 +1,11 @@
+ThermalImagingEffect {
+ TempConversionTex "{6C2F1A7E9B4DC011}Assets/Displays/Data/ISA_FC_Palette_WHOT.edds"
+ TempConversionTexRowIndex 0
+ TemperatureConversionMethod AutomaticHistogramEq
+ DownsizeMethod Blur
+ GhostingAmount 0.7
+ SimOverrideValues 1
+ SimForceRecomputeTableOnChange 1
+ SimTemperatureSkyMax -68
+ SimTemperatureWaterMin -29.7
+}

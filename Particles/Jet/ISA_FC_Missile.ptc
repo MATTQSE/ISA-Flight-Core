@@ -1,0 +1,210 @@
+EffectDef {
+ Version 2
+ Emitters {
+  EmitterDef halo {
+   ShapeType Point
+   ShapeSize 0.02 0.02 0.02
+   MaxNum 1
+   BirthRate 1000
+   Offset 0 0 -0.35
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{4392655F611C4B81}Particles/_Materials/Fire/Explosion_Base_03_Rocket.emat"
+   SizeMultiplier 0.9
+   SizeRND 0.27
+   RandomAngle 1
+   RandomRotDir 0
+   Velocity 0
+   AnimOnce 0
+   RandomFrame 1
+   Lifetime 0.03
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 1 1 1
+   }
+   Emissivity {
+    0 12
+   }
+   AlphaMast {
+    0 1
+   }
+  }
+  EmitterDef flare {
+   ShapeType Point
+   ShapeSize 0.02 0.02 0.02
+   MaxNum 1
+   BirthRate 1000
+   Offset 0 0 -0.8
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{4392655F611C4B81}Particles/_Materials/Fire/Explosion_Base_03_Rocket.emat"
+   SizeMultiplier 1.5
+   SizeRND 0.45
+   RandomAngle 1
+   RandomRotDir 0
+   Velocity 0
+   AnimOnce 0
+   RandomFrame 1
+   Lifetime 0.03
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Color {
+    0 1 0.95 0.85 1
+   }
+   Emissivity {
+    0 10
+   }
+   AlphaMast {
+    0 1
+   }
+  }
+  EmitterDef jet {
+   ShapeType Point
+   ShapeSize 0.02 0.02 0.02
+   MaxNum 1
+   BirthRate 5000
+   Offset 0 0 -1.1
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{E6D017C82E09CA29}Particles/_Materials/Fire/Muzzle_Front.emat"
+   SizeMultiplier 2.6
+   SizeRND 0.78
+   RandomAngle 1
+   RandomRotDir 0
+   Velocity 0
+   AnimOnce 0
+   RandomFrame 1
+   Lifetime 0.03
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Angles 90 0 0
+   ScaleX 0.35
+   BillboardingType LockedAxis
+   Color {
+    0 1 0.75 0.2 1
+   }
+   Emissivity {
+    0 14
+   }
+   AlphaMast {
+    0 1
+   }
+  }
+  EmitterDef tail {
+   ShapeType Point
+   ShapeSize 0.02 0.02 0.02
+   MaxNum 1
+   BirthRate 5000
+   Offset 0 0 -2.2
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{E6D017C82E09CA29}Particles/_Materials/Fire/Muzzle_Front.emat"
+   SizeMultiplier 2.2
+   SizeRND 0.66
+   RandomAngle 1
+   RandomRotDir 0
+   Velocity 0
+   AnimOnce 0
+   RandomFrame 1
+   Lifetime 0.03
+   LifetimeRND 0
+   EmittingTime 1
+   Repeat 1
+   Angles 90 0 0
+   ScaleX 0.3
+   BillboardingType LockedAxis
+   Color {
+    0 1 0.6 0.15 1
+   }
+   Emissivity {
+    0 10
+   }
+   AlphaMast {
+    0 1
+   }
+  }
+  EmitterDef light {
+   MaxNum 1
+   BirthRate 20
+   Offset 0 0 -0.8
+   LocalTransform 1
+   LodMin 0
+   LodMax 2
+   Material "{6C2F1A7E9B4DD140}Particles/Jet/ISA_FC_Soft.emat"
+   SizeMultiplier 0.05
+   Velocity 0
+   Lifetime 0.06
+   EmittingTime 1
+   Repeat 1
+   EnableLight 1
+   MaxLV 7
+   RelativeLV 1
+   LightColorMast {
+    0 1 0.62 0.25
+   }
+   LightIntensityMast {
+    0 1 1 1
+   }
+  }
+  EmitterDef Smoke_Trail {
+   ShapeType Point
+   ConeAngle 360 10 40
+   MaxNum 4000
+   BirthRate 30
+   BirthRateRND 0
+   BirthRateVel 0.5
+   Offset 0 0 -2.5
+   Angles 90 0 0
+   LocalTransform 0
+   LodMin 0
+   LodMax 2
+   Material "{B6B47613FF3B9485}Particles/_Materials/Gas/Smoke_heavy_white_sheet.emat"
+   SizeMultiplier 3.2
+   SizeRND 1.4
+   RotMultiplier 30
+   RotRND 60
+   RandomRotDir 1
+   RandomAngle 1
+   FlipU Random
+   Velocity 3
+   VelocityRND 2
+   VelAffect 0.02
+   AirResistance 0.05
+   AirResistanceRND 5
+   WindInfluence 0.5
+   ParentVelRelToAir 0
+   GravityMultiply 0.01
+   AnimOnce 1
+   AnimFPS 5
+   LifetimeByAnim 0
+   RandomFrame 1
+   Lifetime 14
+   LifetimeRND 2
+   EmittingTime 120
+   Repeat 0
+   Color {
+    0 1 1 1
+   }
+   Alpha {
+    0 0 0.02 1 0.6 0.8 1 0
+   }
+   RotationSpeed {
+    0 1 1 0.2
+   }
+   Size {
+    0 0.22 0.12 0.5 0.45 0.78 1 1
+   }
+   AlphaMast {
+    0 0.7 0.3 0.3 1 0
+   }
+  }
+ }
+}
