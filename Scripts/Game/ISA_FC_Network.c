@@ -86,17 +86,17 @@ modded class SCR_PlayerController
 	}
 
 	//! Pilot to server: whether the radar radiates, and whom it holds
-	void ISA_FC_AskRadar(RplId aircraft, bool on, RplId held)
+	void ISA_FC_AskRadar(RplId aircraft, bool on, RplId held, int jamming)
 	{
-		Rpc(ISA_FC_RpcAsk_Radar, aircraft, on, held);
+		Rpc(ISA_FC_RpcAsk_Radar, aircraft, on, held, jamming);
 	}
 
 	[RplRpc(RplChannel.Unreliable, RplRcver.Server)]
-	protected void ISA_FC_RpcAsk_Radar(RplId aircraft, bool on, RplId held)
+	protected void ISA_FC_RpcAsk_Radar(RplId aircraft, bool on, RplId held, int jamming)
 	{
 		ISA_FC_AircraftComponent plane = ISA_FC_Flown(aircraft);
 		if (plane)
-			plane.ServerRadar(on, held);
+			plane.ServerRadar(on, held, jamming);
 	}
 
 	//! Server to the pilot: one thing the warning receiver hears

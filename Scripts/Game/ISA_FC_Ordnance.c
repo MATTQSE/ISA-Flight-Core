@@ -662,6 +662,16 @@ class ISA_FC_Ordnance
 		}
 		if (!sees)
 			return;
+		// a jammed radar is told the target is elsewhere, and now and then loses it; closer in it burns through
+		if (shot.m_bAuthority && shot.m_Weapon.m_eKind == ISA_FC_EWeapon.RADAR_MISSILE && ISA_FC_Ecm.Jams(target, shot.m_vPosition)
+			&& range > ISA_FC_Ecm.MISSILE_BURN)
+		{
+			if (Math.RandomFloat01() < ISA_FC_Ecm.MISSILE_LOSS)
+				return;
+			float error = range * ISA_FC_Ecm.MISSILE_ERROR;
+			centre = centre + Vector(Math.RandomFloat(-1, 1), Math.RandomFloat(-1, 1), Math.RandomFloat(-1, 1)) * error;
+			velocity = velocity + Vector(Math.RandomFloat(-1, 1), Math.RandomFloat(-0.5, 0.5), Math.RandomFloat(-1, 1)) * 40;
+		}
 		shot.m_vAim = centre;
 		shot.m_vAimVelocity = velocity;
 		shot.m_bHasAim = true;
@@ -1066,5 +1076,33 @@ class ISA_FC_Ordnance
 			SCR_EntityHelper.DeleteEntityAndChildren(shot.m_Body);
 		shot.m_Body = null;
 		BurnOut(shot);
+	}
+}
+
+//! The jammer: a radar finds the aircraft only nearer (its burn-through range), a ground radar takes longer to hold
+//! it, and a radar guided missile's look is pulled off it and now and then lost until it is close
+class ISA_FC_Ecm
+{
+	static const float BURN_THROUGH = 0.5;     // of a radar's range at which it sees and holds the aircraft
+	static const float SLOWER_TRACK = 3;       // times longer before a ground radar holds the aircraft
+	static const float MISSILE_BURN = 5000;    // [m] nearer than this the missile's seeker sees through
+	static const float MISSILE_LOSS = 0.5;     // of its looks the jammed missile learns nothing
+	static const float MISSILE_ERROR = 0.02;   // of the range, how far off it is told the target is
+
+	//! Server: the aircraft's jammer reaches a radar at from: with XMIT 1 only through its aft antenna
+	static bool Jams(IEntity aircraft, vector from)
+	{
+		if (!aircraft)
+			return false;
+		ISA_FC_AircraftComponent plane = ISA_FC_AircraftComponent.Cast(aircraft.FindComponent(ISA_FC_AircraftComponent));
+		if (!plane)
+			return false;
+		int mode = plane.Jamming();
+		if (mode == 0)
+			return false;
+		if (mode > 1)
+			return true;
+		ISA_FC_State state = plane.GetState();
+		return vector.Dot(from - state.m_vPosition, state.m_vForward) < 0;
 	}
 }

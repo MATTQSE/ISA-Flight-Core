@@ -197,6 +197,8 @@ SCREEN_CELLS = {
     # the faces of the buttons beside the threat warning scope, each 64 x 48
     "key_handoff": (0, 832, 64, 48), "key_launch": (64, 832, 64, 48), "key_priority": (128, 832, 64, 48),
     "key_unknown": (192, 832, 64, 48), "key_systest": (256, 832, 64, 48), "key_tgtsep": (320, 832, 64, 48),
+    # the ECM ENABLE light on the miscellaneous panel
+    "lamp_ecm": (832, 768, 64, 48),
 }
 EHSI_KEY = (-0.030, 2.111)                 # its mode button
 EHSI = (0.0, 2.173, 0.054, 0.053)         # centre x, centre y, half width, half height

@@ -12,7 +12,8 @@ class ISA_FC_Target
 	static const int EMITTER = 16;     // a radar on the ground
 	static const int RADIATING = 32;
 	static const int TYPE = 64;        // 64 and 128: kind of radar
-	static const int SECTION = 256;    // from here on: radar cross section in tenths of m2
+	static const int JAMMING = 256;    // its jammer transmits
+	static const int SECTION = 512;    // from here on: radar cross section in tenths of m2
 
 	RplId m_Id;
 	vector m_vPosition;
@@ -24,6 +25,11 @@ class ISA_FC_Target
 	bool IsAir()
 	{
 		return (m_iFlags & AIR) != 0;
+	}
+
+	bool IsJamming()
+	{
+		return (m_iFlags & JAMMING) != 0;
 	}
 
 	float Section()
@@ -261,6 +267,8 @@ class ISA_FC_Sensor
 				section = other.GetData().m_Structure.m_fRadarSection;
 				if (other.GetState().m_fAfterburner > 0.05)
 					target.m_iFlags |= ISA_FC_Target.HOT;
+				if (ISA_FC_Ecm.Jams(entity, eye))
+					target.m_iFlags |= ISA_FC_Target.JAMMING;
 			}
 			ISA_FC_EmitterComponent radar = ISA_FC_EmitterComponent.Of(entity);
 			if (radar)

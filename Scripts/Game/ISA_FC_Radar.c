@@ -237,6 +237,9 @@ class ISA_FC_Radar
 		if (!target.IsAir())
 			return false;
 		float limit = m_Data.m_fDetectRange * MILE * Math.Pow(Math.Max(0.1, target.Section()) / 5, 0.25);
+		// a jammer hides it until its echo is stronger than the noise: the burn-through range
+		if (target.IsJamming())
+			limit *= ISA_FC_Ecm.BURN_THROUGH;
 		vector sight = way.Normalized();
 		float coming = -vector.Dot(target.m_vVelocity, sight);
 		if (m_eMode == ISA_FC_ERadar.VS && !m_bSingle)

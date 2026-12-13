@@ -173,7 +173,8 @@ class ISA_FC_Rwr
 		}
 		foreach (ISA_FC_AircraftComponent plane : ISA_FC_AircraftComponent.All())
 		{
-			if (!plane || plane.GetOwner() == own || !plane.RadarOn())
+			// a jammer is heard too, even with its radar off
+			if (!plane || plane.GetOwner() == own || !plane.RadarOn() && plane.Jamming() == 0)
 				continue;
 			ISA_FC_State theirs = plane.GetState();
 			vector way = here - theirs.m_vPosition;
@@ -207,7 +208,11 @@ class ISA_FC_Rwr
 	//! Whether a ground radar only searches or has gone over to tracking us. It does not track its own side
 	protected int Held(ISA_FC_EmitterComponent emitter, IEntity own, ISA_FC_State state, vector at)
 	{
-		bool inReach = !state.m_bOnGround && vector.Distance(at, state.m_vPosition) <= emitter.TrackRange()
+		bool jams = ISA_FC_Ecm.Jams(own, at);
+		float reach = emitter.TrackRange();
+		if (jams)
+			reach *= ISA_FC_Ecm.BURN_THROUGH;
+		bool inReach = !state.m_bOnGround && vector.Distance(at, state.m_vPosition) <= reach
 			&& state.m_vPosition[1] - ISA_FC_Sensor.Surface(own.GetWorld(), state.m_vPosition) > LOWEST;
 		Faction theirs = ISA_FC_Sensor.FactionOf(emitter.Radar());
 		Faction mine = ISA_FC_Sensor.FactionOf(own);
@@ -224,7 +229,10 @@ class ISA_FC_Rwr
 			since = ISA_FC_Sensor.Now();
 			m_mSeenSince.Set(emitter, since);
 		}
-		if (ISA_FC_Sensor.Now() - since < ACQUIRE)
+		float acquire = ACQUIRE;
+		if (jams)
+			acquire *= ISA_FC_Ecm.SLOWER_TRACK;
+		if (ISA_FC_Sensor.Now() - since < acquire)
 			return ISA_FC_Threat.SEARCH;
 		return ISA_FC_Threat.TRACK;
 	}

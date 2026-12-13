@@ -390,6 +390,10 @@ def switches():
             entry["axis"] = o["axis"]
             pick = lambda seq: [seq[min(i, len(seq) - 1)] for i in range(count)]
             entry["turns"], entry["slides"] = pick(o["turns"]), pick(o["slides"])
+            if count == 3 and len(o["turns"]) == 2:
+                # a three place switch like a two place one: the middle half way
+                entry["turns"] = [o["turns"][0], (o["turns"][0] + o["turns"][1]) / 2, o["turns"][1]]
+                entry["slides"] = [o["slides"][0], (o["slides"][0] + o["slides"][1]) / 2, o["slides"][1]]
             entry["from"] = "like " + k
             continue
         up, on = c["up"], c["on"]
@@ -580,6 +584,7 @@ SCREENS = {
     "key_tgtsep": (("lens", [("US_threat_warning_prime.ac", "sep")]), []),
     "lamp_caution": (("lens", [("eyebrow_left.ac", "master_caution")]), []),
     "lamp_tffail": (("lens", [("eyebrow_left.ac", "tf_fail")]), []),
+    "lamp_ecm": (("lens", [("misc.ac", "ecm-enbl")]), []),
     "lamp_stripes": (("lens", [("eyebrow_left.ac", "none")]), []),
     # two lamps in one cell, the upper (higher in the texture) drawn in its top half
     "lamp_fire": (("lens", [("eyebrow_right.ac", "eng_fire"), ("eyebrow_right.ac", "engine")]), []),

@@ -66,7 +66,8 @@ class ISA_FC_Hud
 	protected ISA_FC_Avionics m_Avionics;
 	protected int m_iColour = COLOUR;
 	protected bool m_bCombiner;      // seen through the cockpit's glass
-	static bool s_bHelmet = true;                    // the helmet's sight on: Insert turns it off with the panels
+	static bool s_bHelmet = true;                    // the helmet's sight on: the HMCS knob, and Insert with the panels
+	static float s_fHelmetBright = 1;                // the HMCS knob's brightness, 1/3 to 1
 	protected static const float HMCS_BLANK = 12;   // [deg] off the nose the helmet's symbols show: over the HUD they blank
 	protected float m_fFit = 1;      // the fixed layout in the cockpit: made smaller
 	protected float m_fRaise;        // [HUD deg] and moved up, to stay on the glass
@@ -521,7 +522,7 @@ class ISA_FC_Hud
 		float u = high * 0.01;
 		float pen = Math.Clamp(u * 0.18, 1.2, 2.5);
 		int letters = Math.Round(Math.Clamp(u * 2.1, 11, 30));
-		m_iColour = ARGB(220, 0x40, 0xFF, 0x60);
+		m_iColour = ARGB(Math.Round(220 * Math.Clamp(s_fHelmetBright, 0.35, 1)), 0x40, 0xFF, 0x60);
 
 		// the aiming cross
 		RingAt(cx, cy, 2.2 * u, pen);

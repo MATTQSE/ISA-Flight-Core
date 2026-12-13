@@ -29,6 +29,8 @@ class ISA_FC_PilotController
 	protected static const float CUTOFF_PRESS = -0.5;
 	protected vector m_vEyeError;     // [m] where the camera was found, less the eye told, while standing still
 	protected float m_fEyeLogAt;
+	protected bool m_bCmsAft;
+	protected bool m_bCmsRight;
 	protected bool m_bCutoffKey;      // the IDLE / CUTOFF key held
 	// HOTAS axes: the throttle lever takes over once it moves; axes giving -1..1 are found by going below zero
 	protected float m_fLeverWas;
@@ -243,6 +245,7 @@ class ISA_FC_PilotController
 		m_fRadarTell -= dt;
 		if (!m_Weapons || m_fRadarTell > 0)
 			return;
+		// the jammer is heard of with the radar, even with the radar off
 		m_fRadarTell = 0.5;
 		bool on = !m_Weapons.m_bRadarOff && m_Plane.GetState().m_eEngine == ISA_FC_EEngineState.RUNNING
 			&& !m_Plane.GetState().m_bOnGround;
@@ -250,7 +253,7 @@ class ISA_FC_PilotController
 		RplId held = RplId.Invalid();
 		if (on && m_Weapons.m_Radar.IsAirMode() && m_Weapons.m_Radar.m_eMode != ISA_FC_ERadar.TWS)
 			held = m_Weapons.m_Radar.m_Bug;
-		m_Plane.RequestRadar(on, held);
+		m_Plane.RequestRadar(on, held, m_Avionics.m_iEcm);
 	}
 
 	protected bool Busy()
@@ -304,6 +307,9 @@ class ISA_FC_PilotController
 		Helmet(dt);
 		Body(dt);
 		m_Avionics.Update(m_Plane, m_Switches, m_Weapons, dt);
+		// the helmet's sight: on with the HMCS knob, and with the panels on the screen
+		ISA_FC_Hud.s_bHelmet = m_bPanels && m_Avionics.m_iHmcs > 0;
+		ISA_FC_Hud.s_fHelmetBright = m_Avionics.m_iHmcs / 3.0;
 		Lighting();
 		bool busy = Busy();
 		if (m_wRoot)
@@ -395,6 +401,15 @@ class ISA_FC_PilotController
 					m_Avionics.m_iCmds, m_Avionics.m_bShowChaff, m_Avionics.m_bShowFlare, held.m_iChaff, held.m_iFlares);
 		}
 		m_bDecoyDown = decoys;
+		// CMS aft and right
+		bool aft = input.GetActionValue("ISA_FC_CmsAft") > 0.5;
+		if (aft && !m_bCmsAft)
+			m_Avionics.CmsAft(m_Switches);
+		m_bCmsAft = aft;
+		bool right = input.GetActionValue("ISA_FC_CmsRight") > 0.5;
+		if (right && !m_bCmsRight)
+			m_Avionics.CmsRight();
+		m_bCmsRight = right;
 	}
 
 	//------------------------------------------------------------------------------------------------

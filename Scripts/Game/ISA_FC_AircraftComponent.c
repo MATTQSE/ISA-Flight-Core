@@ -81,6 +81,7 @@ class ISA_FC_AircraftComponent : ScriptComponent
 	protected bool m_bRadarOn;                // server: as its pilot last said
 	protected RplId m_RadarLock = RplId.Invalid();
 	protected float m_fRadarHeard = -10;
+	protected int m_iJamming;                 // server: how its jammer transmits (0 not, 1 aft only, 2 or 3 all round), as its pilot last said
 	protected float m_fHealth;
 	protected bool m_bShotDown;
 	protected int m_iDamage;              // 0 sound, 1 smoking, 2 on fire
@@ -458,25 +459,34 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		return m_bRadarOn && ISA_FC_Sensor.Now() - m_fRadarHeard < 3 && !m_State.m_bCrashed;
 	}
 
+	//! Server: how its jammer transmits, 0 not
+	int Jamming()
+	{
+		if (ISA_FC_Sensor.Now() - m_fRadarHeard >= 3 || m_State.m_bCrashed)
+			return 0;
+		return m_iJamming;
+	}
+
 	RplId RadarLock()
 	{
 		return m_RadarLock;
 	}
 
-	void ServerRadar(bool on, RplId held)
+	void ServerRadar(bool on, RplId held, int jamming)
 	{
 		m_bRadarOn = on;
+		m_iJamming = jamming;
 		m_RadarLock = held;
 		m_fRadarHeard = ISA_FC_Sensor.Now();
 	}
 
-	void RequestRadar(bool on, RplId held)
+	void RequestRadar(bool on, RplId held, int jamming)
 	{
 		SCR_PlayerController controller = AskThrough();
 		if (controller)
-			controller.ISA_FC_AskRadar(m_Rpl.Id(), on, held);
+			controller.ISA_FC_AskRadar(m_Rpl.Id(), on, held, jamming);
 		else if (IsServer())
-			ServerRadar(on, held);
+			ServerRadar(on, held, jamming);
 	}
 
 	//! Server: what the warning receiver hears, told to the pilot

@@ -49,6 +49,16 @@ class ISA_FC_Avionics
 	bool m_bMain = true;             // the generator feeds the avionics
 	bool m_bHudPower = true;
 	bool m_bMfdPower = true;
+	// the ECM pod: powered with the aircraft, warmed up, given consent (CMS aft) it transmits by the XMIT switch:
+	// 1 avionics priority, aft antenna only; 2 ECM priority, both antennas; both answer a radar that tracks us.
+	// 3 jams on and on. CMS right, the RF switch out of NORM or the power lost takes the consent back
+	int m_iEcm;               // what the jammer does now: 0 nothing, else the XMIT setting it transmits with
+	bool m_bEcmEnable;        // the ECM ENABLE light: consent given, the pod ready
+	float m_fEcmWarm;         // [s] the pod has had power
+	protected bool m_bEcmConsent;
+	protected bool m_bAutoConsent;    // CMS aft lets the CMDS dispense by itself in AUTO
+	static const float ECM_WARM = 180;
+	int m_iHmcs = 3;          // the helmet's symbols: 0 off (the SYMBOLOGY INT knob at OFF, or no power), 1 to 3 brighter
 	bool m_bDedPower = true;
 
 	// head up display
@@ -347,6 +357,10 @@ class ISA_FC_Avionics
 		m_bMain = !switches || main == 2 && state.m_fRpm > 0.55;
 		m_bHudPower = m_bMain && Read(switches, "MMC", 1) > 0;
 		m_bMfdPower = m_bMain && Read(switches, "MFD", 1) > 0;
+		m_iHmcs = Read(switches, "SYMBOLOGY", 3);
+		if (!m_bMain)
+			m_iHmcs = 0;
+		Ecm(switches, dt);
 		m_bDedPower = m_bMain && Read(switches, "UFC", 1) > 0;
 		// the knob has no CAL (as engraved): OFF STOR HDG NORM NAV INFLT ALIGN ATT, read here as 0 1 2 3 5 6
 		int ins = Read(switches, "INS", 3);
@@ -799,6 +813,45 @@ class ISA_FC_Avionics
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected void Ecm(ISA_FC_Switches switches, float dt)
+	{
+		if (m_bMain)
+			m_fEcmWarm += dt;
+		else
+			m_fEcmWarm = 0;
+		if (!m_bMain || Read(switches, "RF", 2) != 2)
+			m_bEcmConsent = false;
+		m_bEcmEnable = m_bEcmConsent && m_fEcmWarm >= ECM_WARM;
+		int xmit = Read(switches, "XMIT", 1) + 1;
+		m_iEcm = 0;
+		if (m_bEcmEnable && (xmit == 3 || m_bThreatened))
+			m_iEcm = xmit;
+	}
+
+	//! CMS aft: consent for the jammer to transmit, and for the CMDS to dispense in SEMI and AUTO
+	void CmsAft(ISA_FC_Switches switches)
+	{
+		if (!m_bBattery)
+			return;
+		if (m_bMain && Read(switches, "RF", 2) == 2)
+			m_bEcmConsent = true;
+		if (m_iCmds == CMDS_AUTO)
+			m_bAutoConsent = true;
+		if (m_iCmds == CMDS_SEMI && m_bDispenseReady)
+		{
+			Run(m_aPrograms[0]);
+			m_bDispenseReady = false;
+		}
+	}
+
+	//! CMS right: the jammer to standby, and no more dispensing by itself
+	void CmsRight()
+	{
+		m_bEcmConsent = false;
+		m_bAutoConsent = false;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! CMS forward, the key: the manual programme of the PRGM knob, one pair in bypass, or consent in semi
 	void Dispense(ISA_FC_Switches switches)
 	{
@@ -807,12 +860,6 @@ class ISA_FC_Avionics
 		if (m_iCmds == CMDS_BYP)
 		{
 			Run(new ISA_FC_Program(1, 1, 1, 1));
-			return;
-		}
-		if (m_iCmds == CMDS_SEMI && m_bDispenseReady)
-		{
-			Run(m_aPrograms[0]);
-			m_bDispenseReady = false;
 			return;
 		}
 		Run(m_aPrograms[Math.ClampInt(m_iProgram - 1, 0, 3)]);
@@ -878,7 +925,9 @@ class ISA_FC_Avionics
 			m_bSays = true;
 		m_bThreatened = threatened;
 		m_bDispenseReady = threatened && m_iCmds == CMDS_SEMI && !chaffLow;
-		if (threatened && m_iCmds == CMDS_AUTO && !chaffLow)
+		if (m_iCmds != CMDS_AUTO)
+			m_bAutoConsent = false;
+		if (threatened && m_iCmds == CMDS_AUTO && m_bAutoConsent && !chaffLow)
 			Run(m_aPrograms[0]);
 
 		if (!m_Running)

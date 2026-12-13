@@ -1725,6 +1725,9 @@ class ISA_FC_Mfd
 		LampHalf(0, 0, 64, 64, "TF FAIL", test, 0xFFFF5020, 13);
 		Cell(448, 832, 1);
 		LampHalf(0, 0, 64, 64, "", test, AMBER, 13);
+		// the ECM ENABLE light on the miscellaneous panel: consent given and the pod ready
+		Cell(832, 768, 1);
+		LampHalf(0, 0, 64, 48, "ECM", test || battery && m_Avionics && m_Avionics.m_bEcmEnable, GREEN, 13);
 	}
 
 	//! 64 x 48, a word in each half

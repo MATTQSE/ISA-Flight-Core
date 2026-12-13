@@ -22,7 +22,7 @@ SETTINGS = {
     "RF": (3, 2), "LASER": (2, 0), "MASTER_ARM": (3, 1), "ROLL_AP": (3, 1), "PITCH_AP": (3, 1),
     "PARKING": (3, 2), "LIGHTS": (3, 1), "RWR": (2, 0), "JMR": (2, 0), "MWS": (2, 0), "O1": (2, 0), "O2": (2, 0),
     "CH": (2, 0), "FL": (2, 0), "JETT": (2, 0), "PRGM": (5, 1), "MODE": (6, 0),
-    "STORES_CFG": (2, 1),
+    "STORES_CFG": (2, 1), "XMIT": (3, 1),
     "INS": (6, 0), "MASTER3": (5, 0), "ANTI_COLL": (4, 0), "FORM": (4, 0), "DED": (4, 3),
     "FUEL_SEL": (6, 1), "EXT_TRANS": (2, 0), "ROLL": (11, 5), "PITCH": (11, 5), "YAW": (11, 5),
     "FCR": (2, 0), "R_HDPT": (2, 0), "L_HDPT": (2, 0), "RDR_ALT": (3, 0),
@@ -57,7 +57,8 @@ PLACES = {
     "AOA": _LEVELS, "SOURCE": ("OFF", "NORM", "DUMP", "RAM"), "RDR_ALT": ("OFF", "STBY", "ON"),
     "VV_VAH": ("OFF", "VAH", "VV/VAH"), "ATT_FPM": ("OFF", "FPM", "ATT/FPM"), "DED_DATA": ("OFF", "PFL", "DED"),
     "DEPR_RET": ("OFF", "PRI", "STBY"), "SPEED": ("GND SPD", "TAS", "CAS"), "ALT": ("AUTO", "BARO", "RADAR"),
-    "BRT": ("NIGHT", "AUTO", "DAY"), "INS": ("OFF", "STOR HDG", "NORM", "NAV", "INFLT ALIGN", "ATT"),
+    "BRT": ("NIGHT", "AUTO", "DAY"), "SYMBOLOGY": ("OFF", "DIM", "MID", "BRT"),
+    "XMIT": ("1", "2", "3"), "INS": ("OFF", "STOR HDG", "NORM", "NAV", "INFLT ALIGN", "ATT"),
 }
 
 
