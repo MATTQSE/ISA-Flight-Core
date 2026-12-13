@@ -21,6 +21,8 @@ import gen_f16_exterior as X  # noqa: E402
 import fg_cockpit_blend as FB  # noqa: E402
 
 PRE = "ISA_PreFG"
+# where the front glass begins: the canopy that opens is ahead of it
+REAR_Y = 4.90
 MADE = ("Engine", "Fan", "Turbine", "Pylon")        # made again by gen_f16_exterior
 
 
@@ -94,6 +96,15 @@ def read(original, edited):
             print("FROM ORIGINAL", name, len(out[name][1]))
         else:
             print("GONE", name)
+    # the frame behind the front glass (blend y < REAR_Y), round the rear glass, stays on the airframe
+    if "Canopy_frame" in out:
+        ahead = (game(V((0, 1, 0))) - game(V((0, 0, 0)))).normalized()
+        cut = game(V((0, REAR_Y, 0))).dot(ahead)
+        what, faces = out["Canopy_frame"]
+        rear = [f for f in faces if sum((V(p) for p in f[0]), V()).dot(ahead) / len(f[0]) < cut]
+        out["Canopy_frame"] = (what, [f for f in faces if f not in rear])
+        out["Canopy_frame_rear"] = ("Body", rear)
+        print("CANOPY REAR FRAME", len(rear))
     for name in sorted(set(pre) - set(model) - set(MADE)):
         print("NOT TAKEN", name)
     # the FlightGear pieces: the blend's shapes, the faces drawn from both sides as FlightGear has them
