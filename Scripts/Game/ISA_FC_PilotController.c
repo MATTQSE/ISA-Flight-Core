@@ -31,6 +31,11 @@ class ISA_FC_PilotController
 	protected float m_fEyeLogAt;
 	protected float m_fCutoffHeld = -1; // [s] both throttle keys held at idle, to take the lever round the stop to CUTOFF
 	protected static const float CUTOFF_HOLD = 5;
+	// HOTAS axes: the throttle lever takes over once it moves; axes giving -1..1 are found by going below zero
+	protected float m_fLeverWas;
+	protected bool m_bLever;
+	protected bool m_bLeverSigned;
+	protected bool m_bBrakeSigned;
 
 	// told by the first person camera: which aircraft it sits in and where its eye is there
 	static IEntity s_EyeIn;
@@ -328,7 +333,7 @@ class ISA_FC_PilotController
 
 		inputs.m_fPitch = Math.Clamp(m_fPitchKey + StickCurve(input.GetActionValue("ISA_FC_PitchAxis"), control), -1, 1);
 		inputs.m_fRoll = Math.Clamp(m_fRollKey + StickCurve(input.GetActionValue("ISA_FC_RollAxis"), control), -1, 1);
-		inputs.m_fYaw = m_fYawKey;
+		inputs.m_fYaw = Math.Clamp(m_fYawKey + StickCurve(input.GetActionValue("ISA_FC_YawAxis"), control), -1, 1);
 		// the flight control test and the autopilot fly through the same inputs as the hand
 		m_Avionics.Springs(m_Switches, m_Plane.GetState(), inputs, dt);
 		m_Avionics.Autopilot(m_Switches, m_Plane.GetState(), inputs, m_Plane.GetData());
@@ -338,7 +343,7 @@ class ISA_FC_PilotController
 		Throttle(input, inputs, control, dt);
 		if (m_Avionics.m_F16)
 			m_Avionics.m_F16.AfterInputs(m_Plane);
-		inputs.m_fBrake = input.GetActionValue("ISA_FC_Brake");
+		inputs.m_fBrake = Math.Max(input.GetActionValue("ISA_FC_Brake"), Lever(input.GetActionValue("ISA_FC_BrakeAxis"), m_bBrakeSigned));
 		TakeOffLog(input, inputs, dt);
 		Clicks(input);
 		bool padRight = Pad(input, inputs);
@@ -347,6 +352,8 @@ class ISA_FC_PilotController
 			return;
 		float across = input.GetActionValue("ISA_FC_CursorRight") - input.GetActionValue("ISA_FC_CursorLeft");
 		float away = input.GetActionValue("ISA_FC_CursorUp") - input.GetActionValue("ISA_FC_CursorDown");
+		across = Math.Clamp(across + input.GetActionValue("ISA_FC_CursorAxisX"), -1, 1);
+		away = Math.Clamp(away + input.GetActionValue("ISA_FC_CursorAxisY"), -1, 1);
 		float knob = input.GetActionValue("ISA_FC_AntennaUp") - input.GetActionValue("ISA_FC_AntennaDown");
 		if (m_bPadMod)
 		{
@@ -434,6 +441,17 @@ class ISA_FC_PilotController
 			next = detent;
 		if (m_fUpFrom == CUTOFF_PRESS)
 			next = 0;
+		// the HOTAS lever: followed once it moves, until a throttle key is used
+		float lever = input.GetActionValue("ISA_FC_ThrottleAxis");
+		if (Math.AbsFloat(lever - m_fLeverWas) > 0.01)
+		{
+			m_fLeverWas = lever;
+			m_bLever = true;
+		}
+		if (up > 0.5 || down > 0.5)
+			m_bLever = false;
+		else if (m_bLever)
+			next = Lever(lever, m_bLeverSigned);
 		inputs.m_fThrottle = next;
 
 		if (!stop)
@@ -463,6 +481,16 @@ class ISA_FC_PilotController
 			}
 		}
 		Cutoff(inputs);
+	}
+
+	//! An axis as 0..1: one giving -1..1 is known once it reads below zero
+	protected float Lever(float value, inout bool signed)
+	{
+		if (value < -0.05)
+			signed = true;
+		if (signed)
+			return Math.Clamp((value + 1) * 0.5, 0, 1);
+		return Math.Clamp(value, 0, 1);
 	}
 
 	protected void Cutoff(ISA_FC_Inputs inputs)

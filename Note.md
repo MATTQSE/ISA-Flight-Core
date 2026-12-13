@@ -1320,3 +1320,12 @@ SEA の波クラッター、リアーム画面の塗装と機番(モデルがな
 - ユーザー提供のスクリーンショットを4:3（800x600、Vanillaのプレビューは400x300）に切り出し UI/Textures/EditorPreviews/ISA_FC_F16C.png として追加
 - gen_configs.py に "image" を追加し、F-16 プレハブの SCR_EditableVehicleUIInfo に m_Image を設定
 - edds変換（reimport）はWorkbench起動中のため未実施
+
+## 2026-12-13 操作設定の追加とHOTAS対応
+- 操作設定に未掲載だった操作を追加: キャノピー、視点移動/リセット、視点 上下左右、コックピットのクリック/長押し/ホイール、補給画面の選択、SOFLAM レーザー/ズーム、ゲームパッド A/B、スティック軸
+- 全ボタン操作に joystick ソース（joystick:pressed / joystick:click、placeholder）を追加し、設定画面のジョイスティック欄から割り当て可能に
+- 新しい軸操作: ISA_FC_YawAxis（ラダー）、ISA_FC_ThrottleAxis、ISA_FC_BrakeAxis（トーブレーキ）、ISA_FC_CursorAxisX/Y。ピッチ/ロール軸にも joystick:axis を追加
+- スロットル軸は動かした時点で追従し、スロットルキーを使うと解除。-1..1 の軸は負の値を読んだ時点で判別して 0..1 に変換（ブレーキ軸も同様）
+- CUTOFF/IDLE の切り替えは従来どおりスロットルキー（ジョイスティックのボタンにも割り当て可能）
+- 既存のマウス/ゲームパッドのソースのうちプリセット未設定だったものに FilterPreset を設定（メニューへの表示用）
+- コンパイルOK、ゲーム内未確認
