@@ -164,6 +164,12 @@ class ISA_FC_FlightModel
 			hook = 0;
 		state.m_fHook = ISA_FC_Math.Approach(state.m_fHook, hook, dt * 1.25);
 
+		// the refuelling probe goes out and back in as ordered, on the ground or in the air, in 4 s
+		float probe = 0;
+		if (inputs.m_bProbe)
+			probe = 1;
+		state.m_fProbe = ISA_FC_Math.Approach(state.m_fProbe, probe, dt * 0.25);
+
 		// the canopy opens on the ground below taxiing speed; moving faster or in the air it shuts. Open or shut in 5 s
 		float canopy = 0;
 		if (inputs.m_bCanopy && state.m_bOnGround && !state.m_bCrashed && state.m_vVelocity.LengthSq() < 15 * 15)

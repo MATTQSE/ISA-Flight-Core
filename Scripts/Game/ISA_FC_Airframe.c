@@ -26,6 +26,8 @@ class ISA_FC_PartData
 	float m_fHook;
 	[Attribute("0", desc: "Degrees with the canopy open")]
 	float m_fCanopy;
+	[Attribute("0", desc: "Degrees with the refuelling probe out")]
+	float m_fProbe;
 	[Attribute("0", desc: "Degrees per degree of angle of attack")]
 	float m_fAoa;
 	[Attribute("0", desc: "Angle with everything at rest")]
@@ -195,7 +197,8 @@ class ISA_FC_Airframe
 				+ part.m_fAirbrake * state.m_fAirbrake + part.m_fAoa * m_fWind;
 			angle = Math.Clamp(angle, part.m_fMin, part.m_fMax) + part.m_fRetract * up + part.m_fDoor * opened
 				+ part.m_fCycle * cycled;
-			angle += part.m_fNozzle * m_fNozzleAt + part.m_fHook * state.m_fHook + part.m_fCanopy * state.m_fCanopy;
+			angle += part.m_fNozzle * m_fNozzleAt + part.m_fHook * state.m_fHook + part.m_fCanopy * state.m_fCanopy
+				+ part.m_fProbe * state.m_fProbe;
 			if (part.m_fTurns != 0)
 			{
 				m_aRoll[i] = Math.Repeat(m_aRoll[i] + part.m_fTurns * state.m_fRpm * dt, 360);
