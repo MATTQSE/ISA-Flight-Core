@@ -1329,3 +1329,6 @@ SEA の波クラッター、リアーム画面の塗装と機番(モデルがな
 - CUTOFF/IDLE の切り替えは従来どおりスロットルキー（ジョイスティックのボタンにも割り当て可能）
 - 既存のマウス/ゲームパッドのソースのうちプリセット未設定だったものに FilterPreset を設定（メニューへの表示用）
 - コンパイルOK、ゲーム内未確認
+
+## 2026-12-13 F-16 カタログ画像の edds 変換
+- UI/Textures/EditorPreviews/ISA_FC_F16C.png を reimport して ISA_FC_F16C.edds を生成（"metafile without corresponding resource" エラーの解消）
