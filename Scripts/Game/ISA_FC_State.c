@@ -17,6 +17,7 @@ class ISA_FC_Inputs
 	bool m_bAirbrake;
 	bool m_bHook;          // arresting hook switch at DN
 	bool m_bCanopy;        // canopy ordered open
+	bool m_bProbe;         // refuelling probe ordered out
 	float m_fBrake;        // 0..1, wheels
 	bool m_bParkingBrake = true;
 	bool m_bCat3;          // stores configuration switch at CAT III
@@ -82,6 +83,7 @@ class ISA_FC_State
 	float m_fAirbrake;     // 0..1
 	float m_fHook;         // arresting hook, 0 stowed .. 1 down
 	float m_fCanopy;       // 0 shut .. 1 open
+	float m_fProbe;        // refuelling probe, 0 stowed .. 1 out
 	float m_fSweep;        // 0 spread .. 1 swept
 	bool m_bOnGround;
 	float m_fAirTime;      // [s] since the wheels last touched

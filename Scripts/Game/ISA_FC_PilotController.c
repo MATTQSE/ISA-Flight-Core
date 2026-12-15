@@ -78,6 +78,7 @@ class ISA_FC_PilotController
 		input.AddActionListener("ISA_FC_Airbrake", EActionTrigger.DOWN, OnAirbrake);
 		input.AddActionListener("ISA_FC_ParkingBrake", EActionTrigger.DOWN, OnParkingBrake);
 		input.AddActionListener("ISA_FC_Canopy", EActionTrigger.DOWN, OnCanopy);
+		input.AddActionListener("ISA_FC_Probe", EActionTrigger.DOWN, OnProbe);
 		input.AddActionListener("ISA_FC_Hud", EActionTrigger.DOWN, OnHud);
 		input.AddActionListener("ISA_FC_Cursor", EActionTrigger.DOWN, OnCursor);
 		input.AddActionListener("ISA_FC_Click", EActionTrigger.DOWN, OnClick);
@@ -164,6 +165,7 @@ class ISA_FC_PilotController
 			input.RemoveActionListener("ISA_FC_Airbrake", EActionTrigger.DOWN, OnAirbrake);
 			input.RemoveActionListener("ISA_FC_ParkingBrake", EActionTrigger.DOWN, OnParkingBrake);
 			input.RemoveActionListener("ISA_FC_Canopy", EActionTrigger.DOWN, OnCanopy);
+			input.RemoveActionListener("ISA_FC_Probe", EActionTrigger.DOWN, OnProbe);
 			input.RemoveActionListener("ISA_FC_Hud", EActionTrigger.DOWN, OnHud);
 			input.RemoveActionListener("ISA_FC_Cursor", EActionTrigger.DOWN, OnCursor);
 			input.RemoveActionListener("ISA_FC_Click", EActionTrigger.DOWN, OnClick);
@@ -839,6 +841,7 @@ class ISA_FC_PilotController
 				break;
 			case "GEAR": inputs.m_bGearDown = state == 1; break;
 			case "HOOK": inputs.m_bHook = state == 1; break;
+			case "PROBE": inputs.m_bProbe = state == 1; break;
 			case "PARKING": inputs.m_bParkingBrake = state == 2; break;
 			case "ALT_FLAPS": inputs.m_iFlaps = state * 2; break;
 			case "SPD_BRK": inputs.m_bAirbrake = !inputs.m_bAirbrake; break;
@@ -870,6 +873,7 @@ class ISA_FC_PilotController
 		ISA_FC_Inputs inputs = m_Plane.GetInputs();
 		m_Switches.Follow("GEAR", inputs.m_bGearDown);
 		m_Switches.Follow("HOOK", inputs.m_bHook);
+		m_Switches.Follow("PROBE", inputs.m_bProbe);
 		if (inputs.m_bParkingBrake)
 			m_Switches.Follow("PARKING", 2);
 		else if (m_Switches.State("PARKING", 1) == 2)
@@ -1058,6 +1062,13 @@ class ISA_FC_PilotController
 	{
 		ISA_FC_Inputs inputs = m_Plane.GetInputs();
 		inputs.m_bCanopy = !inputs.m_bCanopy;
+	}
+
+	//! Puts the refuelling probe out or back in: it moves at any time (ISA_FC_FlightModel)
+	protected void OnProbe()
+	{
+		ISA_FC_Inputs inputs = m_Plane.GetInputs();
+		inputs.m_bProbe = !inputs.m_bProbe;
 	}
 
 	protected void OnParkingBrake()

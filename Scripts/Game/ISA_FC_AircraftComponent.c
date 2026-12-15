@@ -27,6 +27,7 @@ class ISA_FC_AircraftComponent : ScriptComponent
 	protected static const int FLAG_LIGHTS = 512;     // six bits from here
 	protected static const int FLAG_HOOK = 32768;
 	protected static const int FLAG_CANOPY = 65536;
+	protected static const int FLAG_PROBE = 131072;
 
 	protected static const float SEND_TIME = 0.05;    // [s] between the states sent
 
@@ -845,6 +846,8 @@ class ISA_FC_AircraftComponent : ScriptComponent
 			flags |= FLAG_HOOK;
 		if (m_State.m_fCanopy > 0.5)
 			flags |= FLAG_CANOPY;
+		if (m_State.m_fProbe > 0.5)
+			flags |= FLAG_PROBE;
 		return flags;
 	}
 
@@ -860,6 +863,7 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		m_Inputs.m_iLights = (flags / FLAG_LIGHTS) & 63;
 		m_Inputs.m_bHook = (flags & FLAG_HOOK) != 0;
 		m_Inputs.m_bCanopy = (flags & FLAG_CANOPY) != 0;
+		m_Inputs.m_bProbe = (flags & FLAG_PROBE) != 0;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -948,6 +952,9 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		m_State.m_fCanopy = 0;
 		if (m_Inputs.m_bCanopy)
 			m_State.m_fCanopy = 1;
+		m_State.m_fProbe = 0;
+		if (m_Inputs.m_bProbe)
+			m_State.m_fProbe = 1;
 		m_State.m_fAirbrake = 0;
 		if (m_Inputs.m_bAirbrake)
 			m_State.m_fAirbrake = 1;
