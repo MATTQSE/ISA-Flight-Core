@@ -266,6 +266,16 @@ class ISA_FC_PilotController
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! A lighting switch where it stands. An aircraft without a switch list has no ISA_FC_Switches:
+	//! its panel reads as each switch's own default, the same as a switch its list does not have
+	protected int LightSwitch(string id, int otherwise)
+	{
+		if (!m_Switches)
+			return otherwise;
+		return m_Switches.State(id, otherwise);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! The two lighting panels: the outside lamps need main power, the cockpit's the battery
 	protected void Lighting()
 	{
@@ -273,17 +283,17 @@ class ISA_FC_PilotController
 		if (m_Avionics.m_bMain)
 		{
 			// OFF, ALL, A-C, FORM, NORM
-			int master = m_Switches.State("MASTER3", 4);
+			int master = LightSwitch("MASTER3", 4);
 			bool all = master == 1 || master == 4;
 			if (all)
 				lights |= ISA_FC_Lights.NAV;
-			if (m_Switches.State("FLASH", 0) == 1)
+			if (LightSwitch("FLASH", 0) == 1)
 				lights |= ISA_FC_Lights.FLASH;
-			if ((all || master == 2) && m_Switches.State("ANTI_COLL", 1) > 0)
+			if ((all || master == 2) && LightSwitch("ANTI_COLL", 1) > 0)
 				lights |= ISA_FC_Lights.BEACON;
-			if ((all || master == 3) && m_Switches.State("FORM", 1) > 0)
+			if ((all || master == 3) && LightSwitch("FORM", 1) > 0)
 				lights |= ISA_FC_Lights.FORMATION;
-			int land = m_Switches.State("LIGHTS", 1);
+			int land = LightSwitch("LIGHTS", 1);
 			if (land == 2)
 				lights |= ISA_FC_Lights.LANDING;
 			else if (land == 0)
@@ -294,11 +304,11 @@ class ISA_FC_PilotController
 		float power = 0;
 		if (m_Avionics.m_bBattery)
 			power = 1;
-		m_Avionics.m_fDedBright = m_Switches.State("DED", 3) / 3.0;
+		m_Avionics.m_fDedBright = LightSwitch("DED", 3) / 3.0;
 		ISA_FC_Lights lamps = m_Plane.GetLights();
 		if (lamps)
-			lamps.Cockpit(m_Plane.GetOwner(), power * m_Switches.State("CONSOLES", 0) / 3.0,
-				power * m_Switches.State("INST_PNL", 0) / 3.0, power * m_Switches.State("FLOOD", 0) / 3.0);
+			lamps.Cockpit(m_Plane.GetOwner(), power * LightSwitch("CONSOLES", 0) / 3.0,
+				power * LightSwitch("INST_PNL", 0) / 3.0, power * LightSwitch("FLOOD", 0) / 3.0);
 	}
 
 	void Update(float dt)
