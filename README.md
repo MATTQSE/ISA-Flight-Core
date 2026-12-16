@@ -6,7 +6,10 @@ Arma Reforger で本格的な固定翼機を飛ばすための MOD。
 - 実機に沿ったコックピット(スイッチ、MFD、HUD、始動手順)と兵装・センサーを備える
 - 他の機体 MOD が共通の基盤として使えるフレームワークを目指す
 
-ライセンス: GPL-2.0
+## ライセンス
+
+ISA Flight Core のうち、プロジェクトが権利を持つ独立した自作部分は、[Arma Public License（APL）](https://www.bohemia.net/en/licenses/arma-public-license) で利用できます。
+第三者由来の部分には元の条件が適用されます。GPL-2.0 対象の表示処理を含む現行の MOD 全体を配布する場合は、[GPL-2.0](docs/licenses/GPL-2.0.txt) が適用されます。適用範囲は [LICENSE](LICENSE) を参照してください。
 
 ## 依存MOD
 

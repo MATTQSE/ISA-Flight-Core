@@ -1,16 +1,14 @@
-# F-16C cockpit from the FlightGear F-16
+# F-16C cockpit and display sources
 
-The F-16C's cockpit is the 3D cockpit of the FlightGear F-16 (Block 50/52, `variant-id` 5):
+The F-16C cockpit geometry and textures are now part of the standalone ISA F-16C addon.
+The display logic described below remains in ISA Flight Core.
 
 - Source: https://github.com/NikolaiVChr/f16 (`Models/Cockpit`), commit `2d96f2055501f593d5786d5c3df49b587d57f48c`
-- License: GNU General Public License, version 2 (`licenses/FlightGear_F16_GPL-2.0.txt`)
+- [GNU General Public License, version 2](licenses/GPL-2.0.txt)
 - Authors: `licenses/FlightGear_F16_authors.txt`. For the cockpit, mainly Martin "Pegasus" Schmitt, Prohm "Rama" Snitwong,
   Nikolai V. Chr. ("Leto", "Necolatis") and J Maverick 16, with the other FlightGear F-16 contributors
 
-Because the cockpit's geometry and textures are GPL-2.0, the files made from them, and this mod as distributed with
-them, are under GPL-2.0 as well.
-
-## What was changed
+## Standalone F-16C cockpit assets
 
 - Read by `tools/fg_cockpit.py` (AC3D and FlightGear XML) and `tools/gen_f16_cockpit.py`; written into the F-16C model by
   `tools/gen_f16_exterior.py` (Blender).

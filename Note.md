@@ -1107,8 +1107,8 @@ SEA の波クラッター、リアーム画面の塗装と機番(モデルがな
 - 既知: キャノピーとの干渉はゲーム内未確認。値は `ISA_LEAN` / `ISA_LEAN_FROM` / `ISA_LEAN_FULL`。
 - FlightGear 計器表示の移植では RWR 表示は対象外(ユーザー指示)。
 
-## 2026-12-13 F-16 コックピットを FlightGear F-16 から移植(GPL-2.0、Workbench・ゲーム内未確認)
-- 元: https://github.com/NikolaiVChr/f16 `Models/Cockpit`(Block 50/52、variant-id 5)。クレジット・ライセンスは `docs/FlightGear_F16_Cockpit.md` と `docs/licenses/`。README に記載。
+## 2026-12-13 F-16 コックピットを FlightGear F-16 から移植（当時は Workbench・ゲーム内未確認）
+- 元: https://github.com/NikolaiVChr/f16 `Models/Cockpit`(Block 50/52、variant-id 5)。機体の素材はその後、独立した ISA F-16C MOD に移動。
 - `tools/fg_cockpit.py`(AC3D/XML 読み込み、アニメの軸・中心・値)、`tools/gen_f16_cockpit.py`(座標変換、アトラス 3 枚、スイッチ抽出、画面配置)、`tools/f16_fg_map.py`(231 スイッチ → FG オブジェクト)。
 - スイッチ: 196 個を個別モデル化(`Assets/Vehicles/Planes/F16C/Switches`、`Prefabs/.../F16C/Switches`、GUID `{6C2F1A7E9B4E....}`)。FG アニメそのまま 145、近くの同種をまね 47、汎用 4。スティック・スロットル上のボタン、RWR キー、DCS ロッカー等 35 個は静止のまま(クリック位置のみ)。
 - スクリプト: `ISA_FC_SwitchData` に `m_sModel / m_vPivot / m_vAxis / m_aTurns / m_aSlides`。`ISA_FC_Switches.Pose()` が軸回転+スライド。ボタンは押すと 0.15 秒沈む。汎用モデル(Toggle/Knob/Handle/Guard)は設定から外した。
@@ -1153,7 +1153,7 @@ SEA の波クラッター、リアーム画面の塗装と機番(モデルがな
 - 画面(Screens)は FG の対象オブジェクトと一致を確認(ゲームが描く面。Blender 上は無地)
 
 ## 2026-12-13 FlightGear コックピットを無改変で別 blend に
-- tools/fg_cockpit_blend.py 追加: F-16.blend(ISA_FC_Modified を除いた元オブジェクト)に FlightGear F-16 コックピット(GPL-2.0)を FG の配置(offsets、修正済みの回転順)どおりに追加し、F-16_FG_Cockpit.blend として保存。F-16.blend は変更しない
+- tools/fg_cockpit_blend.py 追加: F-16.blend(ISA_FC_Modified を除いた元オブジェクト)に FlightGear F-16 コックピットを FG の配置(offsets、修正済みの回転順)どおりに追加し、F-16_FG_Cockpit.blend として保存。F-16.blend は変更しない
 - FG のメッシュは切除・移動・結合なし。798 オブジェクト、モデル(.ac)ごとに FG_Cockpit 下のコレクション、FG のテクスチャ・色・透明度で 124 マテリアル
 - 元 blend 側のコックピット等も手を付けていない(重なりはそのまま)
 
@@ -1174,7 +1174,7 @@ SEA の波クラッター、リアーム画面の塗装と機番(モデルがな
 - 14:48 保存の F-16_PreFG.blend で F-16_PreFG_FG.blend を再生成
 
 ## 2026-12-13 FlightGear F-16 の画面ロジック移植(RWR 除く)
-- 出典: FlightGear F-16(NikolaiVChr/f16, GPL-2.0)の ded.nas / ehsi.nas / HUD_main.nas / display-system.nas。Enforce Script で書き直し。クレジットは docs/FlightGear_F16_Cockpit.md
+- 出典: FlightGear F-16(NikolaiVChr/f16)の ded.nas / ehsi.nas / HUD_main.nas / display-system.nas。Enforce Script で書き直し。クレジットは docs/FlightGear_F16_Cockpit.md
 - DED(ISA_FC_Ded.c): LIST/MISC を FG の並びに(LIST: 7=EWS、RCL=INTG、ENTR=DLNK / MISC: RCL=HMCS)。DEST・VIP・NAV・MAN・EWS・VRP・INTG・DLNK・CORR・MAGV・OFP・INSM・GPS・DRNG・BULL・WPT・HMCS・HARM・F-ACK を追加。サブページは SEQ で切替(VIP/NAV/INS/VRP/OFP/HMCS/GPS)。EWS→SEQ→CMDS→CHAFF→FLARE→EWS。INS は FG の配置(E/N 座標・SALT・THDG・G/S、2 ページ目 INFLT ALIGN)
 - ISA_FC_Avionics.c: m_iChaffCount / m_iFlareCount(EWS ページ用)
 - EHSI(ISA_FC_Mfd.c Situation): 方位ポインタの尾、TO/FROM 旗(TCN モード)、受信なしで CDI を破線+赤旗、距離の小数桁と無効時カバー、PLS と NAV/TCN 文字、モード変更後 1 秒モード名表示
@@ -1366,7 +1366,7 @@ SEA の波クラッター、リアーム画面の塗装と機番(モデルがな
 - HMCS: 左コンソールの HMCS SYMBOLOGY INT ノブ (SYMBOLOGY) を OFF|DIM|MID|BRT に。OFF (初期位置) と主電源なしでヘルメット表示が消える。明るさはノブで 1/3〜1
 
 ## 2026-12-14 FG製高度計 (ISA JTS から逆輸入)
-- 計器盤の高度計を、画面に描いた丸から FlightGear の 3D 高度計 (FGData Aircraft/Instruments-3d/altimeter、GPL-2.0-or-later) に置き換え。ISA JTS (Unity) の FcAltimeter と同じ動き (f16 の altimeter.xml どおり)
+- 計器盤の高度計を、画面に描いた丸から FlightGear の 3D 高度計 (FGData Aircraft/Instruments-3d/altimeter) に置き換え。ISA JTS (Unity) の FcAltimeter と同じ動き (f16 の altimeter.xml どおり)
   - モデル置き場: C:/Claude/Arma Reforger/_downloads/fgdata/Aircraft/Instruments-3d/altimeter (環境変数 ISA_FC_FGDATA で変更可)。fg_cockpit._resolve が /Aircraft/... をここから読む
   - 針: 1000 ft で 1 回転 (ISA_FC_EGauge.ALT = 高度 mod 1000)
   - ドラム: FG はテクスチャを流す (textranslate) が Reforger ではできないので、10 面の回転ドラムに作り替え (gen_f16_cockpit.altimeter)。百・千・万の位を SimGear の step/scroll どおりに回す (ALT_100/1000/10000、0〜10)
