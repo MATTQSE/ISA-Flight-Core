@@ -327,6 +327,26 @@ class ISA_FC_GearData
 	float m_fTipResistance;
 	[Attribute("4", desc: "How firmly the yaw rate is held to the steered turn on the ground [1/s], 0: tyres alone", category: "Tyres")]
 	float m_fYawHold;
+
+	float Wheelbase()
+	{
+		float front = m_aWheels[0].m_vPosition[2];
+		float rear = front;
+		foreach (ISA_FC_Wheel wheel : m_aWheels)
+		{
+			front = Math.Max(front, wheel.m_vPosition[2]);
+			rear = Math.Min(rear, wheel.m_vPosition[2]);
+		}
+		return front - rear;
+	}
+
+	//! Shared by the tyre model and the visible fork. The result is in radians.
+	float SteeringLimit(float degrees, float speed, float wheelbase)
+	{
+		float fade = Math.Lerp(1, m_fSteerAtSpeed, ISA_FC_Math.Share(speed, 5, m_fSteerFadeSpeed));
+		float tightest = Math.Atan2(m_fSteerLoad * ISA_FC_Math.GRAVITY * wheelbase, Math.Max(1, speed * speed));
+		return Math.Min(degrees * fade * Math.DEG2RAD, tightest);
+	}
 }
 
 [BaseContainerProps()]
@@ -387,6 +407,14 @@ class ISA_FC_SwitchData
 {
 	[Attribute(desc: "What it does is told by this")]
 	string m_sId;
+	[Attribute("", desc: "Optional sound event suffix for a momentary audio preview button")]
+	string m_sPreviewSound;
+	[Attribute("0", desc: "The cockpit mesh already contains this control. Only add the input target.")]
+	bool m_bEmbedded;
+	[Attribute("", desc: "Optional panel key text. Separate two lines with |")]
+	string m_sKeyLabel;
+	[Attribute("0 0 0", desc: "Left, top and side on the render target. Zero size hides the key.")]
+	vector m_vKeyCell;
 	[Attribute(desc: "Shown when pointed at")]
 	string m_sName;
 	[Attribute("0 0 0")]
@@ -449,12 +477,82 @@ class ISA_FC_GaugeData
 	ref array<ref ISA_FC_GaugeTerm> m_aTerms;
 }
 
+//! Square cell in the shared 1024-unit cockpit layout. A screen mesh may sample it from either seat.
+[BaseContainerProps()]
+class ISA_FC_InstrumentData
+{
+	[Attribute("", desc: "Page name, e.g. FLIGHT, HEADING or ALTIMETER")]
+	string m_sPage;
+	[Attribute("", desc: "Optional fixed page in this cell for a passenger")]
+	string m_sObserverPage;
+	[Attribute("0", desc: "Selectable pilot display, 1 to 4. Zero uses the fixed page.")]
+	int m_iDisplay;
+	[Attribute("0", desc: "Selectable passenger display, 1 to 4. Zero uses the fixed page.")]
+	int m_iObserverDisplay;
+	[Attribute("0", desc: "Use the specified page with local brightness, contrast and power instead of a menu")]
+	bool m_bFixedFormat;
+	[Attribute("0", desc: "Green monochrome display for pilot (1), observer (2) or both (3)")]
+	int m_iMonoSeats;
+	[Attribute("0 0 256", desc: "Left, top and side of the square cell")]
+	vector m_vCell;
+	[Attribute("0", desc: "Start of the dial scale")]
+	float m_fLow;
+	[Attribute("100", desc: "End of the dial scale")]
+	float m_fHigh;
+	[Attribute("5", desc: "Major divisions of the dial")]
+	int m_iDivisions;
+	[Attribute("1", desc: "Reading per scale unit")]
+	float m_fScale;
+	[Attribute("0", desc: "Airspeed where the second scale starts. Zero selects a single scale.")]
+	float m_fCrossover;
+	[Attribute("0 0 0", desc: "Optional tape reference marks in display units")]
+	vector m_vMarks;
+	[Attribute("0", desc: "Optional highlighted tape reference in display units")]
+	float m_fReference;
+	[Attribute("", desc: "Optional scale caption")]
+	string m_sCaption;
+}
+
+//! Pixel coordinates on a 1024-square sheet. A mask can combine several conditions.
+[BaseContainerProps()]
+class ISA_FC_LegendData
+{
+	[Attribute("0")]
+	int m_iSignal;
+	[Attribute("0 0 0", desc: "Left, top and width in pixels")]
+	vector m_vWindow;
+	[Attribute("0")]
+	int m_iHeight;
+	[Attribute("0 0 0", desc: "Optional alternate source left, top and width")]
+	vector m_vSource;
+	[Attribute("0")]
+	int m_iSourceHeight;
+}
+
 //! A cockpit with live screens. The numbers are of the aircraft's own frame
 [BaseContainerProps()]
 class ISA_FC_CockpitData
 {
+	[Attribute("0", desc: "Stroke HUD and colour MFDs with a scaled flight display overlay")]
+	bool m_bStrokeDisplays;
 	[Attribute(desc: "Prefab with the faces of the screens", uiwidget: UIWidgets.ResourcePickerThumbnail, params: "et")]
 	ResourceName m_sScreens;
+	[Attribute(desc: "Optional cockpit annunciator sheet", uiwidget: UIWidgets.ResourcePickerThumbnail, params: "edds")]
+	ResourceName m_sLampSheet;
+	[Attribute(desc: "Windows on the annunciator sheet")]
+	ref array<ref ISA_FC_LegendData> m_aLegends;
+	[Attribute("", desc: "Optional passenger slot with local instrument displays")]
+	string m_sObserverSlot;
+	[Attribute("0 0 0", desc: "Observer eye in aircraft coordinates. Zero keeps the character camera.")]
+	vector m_vObserverEye;
+	[Attribute("0 0 0", desc: "Right upper panel lamp in aircraft coordinates, mirrored on the left. Zero uses the seat offset.")]
+	vector m_vPanelLight;
+	[Attribute("0 0 0", desc: "Observer upper panel lamp, mirrored as for the pilot.")]
+	vector m_vObserverPanelLight;
+	[Attribute("0.76", desc: "Centre lamp level for the material of the lower instrument panel.")]
+	float m_fPanelLampLevel = 0.76;
+	[Attribute(desc: "Optional pages on the cockpit render target. Empty keeps the existing cockpit layout.")]
+	ref array<ref ISA_FC_InstrumentData> m_aInstruments;
 	[Attribute(desc: "Layout with the render target the screens show", uiwidget: UIWidgets.ResourcePickerThumbnail, params: "layout")]
 	ResourceName m_sLayout;
 	[Attribute("0 0 0", desc: "Eye of the seated pilot")]
@@ -483,6 +581,8 @@ class ISA_FC_CockpitData
 	ResourceName m_sGuard;
 	[Attribute()]
 	ref array<ref ISA_FC_SwitchData> m_aSwitches;
+	[Attribute(desc: "Optional local display controls for the passenger. Never sent to the pilot controller.")]
+	ref array<ref ISA_FC_SwitchData> m_aObserverSwitches;
 	[Attribute()]
 	ref array<ref ISA_FC_GaugeData> m_aGauges;
 }
@@ -523,9 +623,30 @@ class ISA_FC_FxData
 	float m_fBingoFuel;
 }
 
+[BaseContainerProps()]
+class ISA_FC_LampData
+{
+	[Attribute("", desc: "NAV_RED, NAV_GREEN, NAV_WHITE, FORMATION, BEACON, LANDING or TAXI")]
+	string m_sKind;
+	[Attribute("0 0 0", desc: "Light position in the aircraft frame")]
+	vector m_vPosition;
+	[Attribute("1 1 1", desc: "RGB of a point light")]
+	vector m_vColor;
+	[Attribute("6", desc: "Light range in metres")]
+	float m_fRadius;
+	[Attribute("4")]
+	float m_fIntensity;
+	[Attribute("0 0 1", desc: "Spotlight direction in the aircraft frame")]
+	vector m_vDirection;
+	[Attribute("28", desc: "Spotlight cone in degrees")]
+	float m_fCone;
+}
+
 [BaseContainerProps(configRoot: true)]
 class ISA_FC_AircraftData
 {
+	[Attribute("", desc: "Stable addon identifier for instrument and light layouts, independent of display name")]
+	string m_sPresentationId;
 	[Attribute("Aircraft", desc: "Name on the HUD")]
 	string m_sName;
 	[Attribute()]
@@ -552,6 +673,8 @@ class ISA_FC_AircraftData
 	ref ISA_FC_CockpitData m_Cockpit;
 	[Attribute(desc: "Where flames and vapour come from. Left out: guessed from the size")]
 	ref ISA_FC_FxData m_Fx;
+	[Attribute(desc: "Exterior lights. Omit or leave empty to keep the original layout.")]
+	ref array<ref ISA_FC_LampData> m_aLights;
 	[Attribute(desc: "What the pilot's hands hold. Left out: the hands stay as the seat's animation has them")]
 	ref ISA_FC_HandsData m_Hands;
 

@@ -16,6 +16,13 @@ class ISA_FC_Engine
 	//! dry power, opened again by the afterburner. What the NOZ POS gauge reads and the petals show
 	static float Nozzle(ISA_FC_State state, float idle)
 	{
+		if (state.m_fNozzlePosition >= 0)
+			return state.m_fNozzlePosition;
+		return NozzleTarget(state, idle);
+	}
+
+	protected static float NozzleTarget(ISA_FC_State state, float idle)
+	{
 		// in the afterburner it opens with the stage, wide at the fullest; dry, wide open (100 %, not a 94) near
 		// idle, shutting to MIL
 		if (state.m_fAfterburner > 0.02)
@@ -36,6 +43,9 @@ class ISA_FC_Engine
 		}
 		state.m_eEngine = ISA_FC_EEngineState.OFF;
 		state.m_bThrottleIdle = false;
+		state.m_fStartTimer = 0;
+		state.m_fThrust = 0;
+		state.m_fAfterburner = 0;
 	}
 
 	//! Where the lever stands, 0 idle .. 1 full: behind idle while it is at CUTOFF
@@ -53,11 +63,30 @@ class ISA_FC_JetEngine : ISA_FC_Engine
 	//------------------------------------------------------------------------------------------------
 	override float Step(ISA_FC_State state, ISA_FC_EngineData data, float throttle, float density, float mach, float dt)
 	{
+		if (state.m_Twin)
+			return state.m_Twin.Step(this, state, data, throttle, density, mach, dt);
+		return Run(state, data, throttle, density, mach, dt, data.m_iCount);
+	}
+
+	//! One set of identical engines using one throttle and one spool.
+	float Run(ISA_FC_State state, ISA_FC_EngineData data, float throttle, float density, float mach, float dt, int count)
+	{
+		float previous = Nozzle(state, data.m_fIdleRpm);
+		float thrust = RunCore(state, data, throttle, density, mach, dt, count);
+		state.m_fNozzlePosition = ISA_FC_Math.Approach(previous, NozzleTarget(state, data.m_fIdleRpm), 0.8 * dt);
+		return thrust;
+	}
+
+	protected float RunCore(ISA_FC_State state, ISA_FC_EngineData data, float throttle, float density, float mach, float dt, int count)
+	{
+		state.m_fFuelRate = 0;
 		if (state.m_bCrashed || state.m_fFuel <= 0)
 			state.m_eEngine = ISA_FC_EEngineState.OFF;
 
 		if (state.m_eEngine == ISA_FC_EEngineState.OFF)
 		{
+			state.m_fStartTimer = 0;
+			state.m_fThrust = 0;
 			state.m_fRpm = ISA_FC_Math.Lag(state.m_fRpm, 0, data.m_fShutdownTime, dt);
 			state.m_fAfterburner = 0;
 			return 0;
@@ -122,8 +151,9 @@ class ISA_FC_JetEngine : ISA_FC_Engine
 			+ (data.m_fFuelAfterburner - data.m_fFuelMilitary) * state.m_fAfterburner;
 		// less air through the engine, less fuel burnt with it
 		flow = flow * Math.Max(thin, 0.05);
-		state.m_fFuel = Math.Max(0, state.m_fFuel - flow * data.m_iCount * data.m_fFuelScale * dt);
+		state.m_fFuelRate = flow * count * data.m_fFuelScale;
+		state.m_fFuel = Math.Max(0, state.m_fFuel - state.m_fFuelRate * dt);
 
-		return thrust * thin * fade * data.m_iCount;
+		return thrust * thin * fade * count;
 	}
 }

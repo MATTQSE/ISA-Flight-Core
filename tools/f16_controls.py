@@ -23,7 +23,7 @@ SETTINGS = {
     "PARKING": (3, 2), "LIGHTS": (3, 1), "RWR": (2, 0), "JMR": (2, 0), "MWS": (2, 0), "O1": (2, 0), "O2": (2, 0),
     "CH": (2, 0), "FL": (2, 0), "JETT": (2, 0), "PRGM": (5, 1), "MODE": (6, 0),
     "STORES_CFG": (2, 1), "XMIT": (3, 1),
-    "INS": (6, 0), "MASTER3": (5, 0), "ANTI_COLL": (4, 0), "FORM": (4, 0), "DED": (4, 3),
+    "INS": (6, 0), "MASTER3": (5, 0), "ANTI_COLL": (4, 0), "FORM": (4, 0), "DED": (4, 3), "MAL": (2, 1), "AOA": (3, 2),
     "FUEL_SEL": (6, 1), "EXT_TRANS": (2, 0), "ROLL": (11, 5), "PITCH": (11, 5), "YAW": (11, 5),
     "FCR": (2, 0), "R_HDPT": (2, 0), "L_HDPT": (2, 0), "RDR_ALT": (3, 0),
     "VV_VAH": (3, 2), "ATT_FPM": (3, 2), "DED_DATA": (3, 0), "DEPR_RET": (3, 0), "SPEED": (3, 2), "ALT": (3, 1),
@@ -38,6 +38,7 @@ SETTINGS = {
 # entry is OFF / ON; a knob without one shows its number
 _LEVELS = ("OFF", "1", "2", "BRT")
 PLACES = {
+    "DED_BRT": ("FREE", "CAGE"),
     "RF": ("SILENT", "QUIET", "NORM"), "LASER": ("OFF", "ARM"), "MASTER_ARM": ("SIMULATE", "OFF", "MASTER ARM"),
     "ROLL_AP": ("STRG SEL", "ATT HOLD", "HDG SEL"), "PITCH_AP": ("ATT HOLD", "A/P OFF", "ALT HOLD"),
     "DRIFT": ("WARN RESET", "NORM", "DRIFT C/O"), "FUEL_SEL": ("TEST", "NORM", "RSVR", "INT WING", "EXT WING", "EXT CTR"),
@@ -53,8 +54,8 @@ PLACES = {
     "EMERG": ("TEST MASK", "NORMAL", "EMERGENCY"), "ENG_CONT": ("PRI", "SEC"),
     "JFS": ("START 2", "OFF", "START 1"),
     "MASTER3": ("OFF", "ALL", "A-C", "FORM", "NORM"), "FLASH": ("STEADY", "FLASH"), "ANTI_COLL": ("OFF", "1", "2", "3"),
-    "FORM": _LEVELS, "CONSOLES": _LEVELS, "INST_PNL": _LEVELS, "DED": _LEVELS, "FLOOD": _LEVELS, "MAL": _LEVELS,
-    "AOA": _LEVELS, "SOURCE": ("OFF", "NORM", "DUMP", "RAM"), "RDR_ALT": ("OFF", "STBY", "ON"),
+    "FORM": _LEVELS, "CONSOLES": _LEVELS, "INST_PNL": _LEVELS, "DED": _LEVELS, "FLOOD": _LEVELS, "MAL": ("DIM", "BRT"),
+    "AOA": ("DIM", "CENTER", "BRT"), "SOURCE": ("OFF", "NORM", "DUMP", "RAM"), "RDR_ALT": ("OFF", "STBY", "ON"),
     "VV_VAH": ("OFF", "VAH", "VV/VAH"), "ATT_FPM": ("OFF", "FPM", "ATT/FPM"), "DED_DATA": ("OFF", "PFL", "DED"),
     "DEPR_RET": ("OFF", "PRI", "STBY"), "SPEED": ("GND SPD", "TAS", "CAS"), "ALT": ("AUTO", "BARO", "RADAR"),
     "BRT": ("NIGHT", "AUTO", "DAY"), "SYMBOLOGY": ("OFF", "DIM", "MID", "BRT"),
@@ -64,7 +65,7 @@ PLACES = {
 
 def places(code, positions, kind):
     """The places of one control as one string, empty for what has none to name."""
-    if kind == BUTTON or code.startswith("EHSI_"):
+    if kind == BUTTON or code.startswith("EHSI_") or code == "FC_QNH":
         return ""
     if code in ("ROLL", "PITCH", "YAW"):
         names = ["%+d" % (i - 5) if i != 5 else "0" for i in range(positions)]
@@ -135,7 +136,7 @@ def build():
         else:
             positions, start = SETTINGS.get(code, (3, 1))
             add(code, name, panel_at(x, y), TOGGLE, positions, start)
-    add("DED_BRT", "SAI CAGE", panel_at(0.130, 2.497), KNOB, 4, 0)
+    add("DED_BRT", "SAI CAGE", panel_at(0.130, 2.497), TOGGLE, 2, 0)
     # ---- the glare shield's rim and the threat warning keys
     add("CAUTION", "MASTER CAUTION", panel_at(inward(-0.304, 2.593), 2.593, EYEBROW_LIFT), BUTTON, radius=0.020)
     add("F_ACK", "F-ACK", panel_at(inward(-0.385, 2.512), 2.512, EYEBROW_LIFT), BUTTON, radius=0.016)
@@ -225,7 +226,8 @@ def build():
                 positions, start = (4 if what == KNOB else 2), 0
             if what == BUTTON:
                 at = (at[0], level + 0.008, at[2])
-            add(code, word.replace("-", " "), at, what, positions, start, 0.011, FLOOR_UP, FLOOR_ON)
+            label = {"MAL": "MAL & IND LTS", "AOA": "INDV LTG CONT"}.get(code, word.replace("-", " "))
+            add(code, label, at, what, positions, start, 0.011, FLOOR_UP, FLOOR_ON)
 
     # ---- on the throttle
     add("SPD_BRK", "SPEED BRAKE", (-0.353, 2.344, 4.568), BUTTON, radius=0.010, up=FLOOR_UP, on=FLOOR_ON)
@@ -249,6 +251,8 @@ def build():
                                           ("STK_CMS", "CMS FWD", -0.040, 2.346, -0.033, 0.010),
                                           ("STK_FOV", "EXPAND / FOV", -0.008, 2.292, -0.012, 0.011)):
         add(code, name, (x + dx, y + high, z + dz), BUTTON, radius=radius, up=FLOOR_UP, on=FLOOR_ON)
+    # Physical centre of the knob on the shared altimeter model, animated as a gauge.
+    add("FC_QNH", "Altimeter setting", (0.0088, 2.45533, 4.96162), KNOB, 701, 492, radius=0.009)
     return out
 
 

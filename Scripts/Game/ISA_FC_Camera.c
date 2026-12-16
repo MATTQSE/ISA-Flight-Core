@@ -21,6 +21,7 @@ modded class CharacterCamera1stPersonVehicle
 	protected float m_fIsaWide;                          // [deg] the widest the view has been: not zoomed
 	protected vector m_aIsaSeat[4];                      // the pilot's body in the aircraft
 	protected bool m_bIsaSeat;
+	protected bool m_bIsaRear;
 	protected vector m_aIsaTurn[3];                      // the way the view is turned, in the aircraft
 	protected vector m_vIsaShift;                        // [m] where the pilot moved the head with Alt and the mouse
 	protected float m_fIsaZoom = 1;
@@ -33,6 +34,7 @@ modded class CharacterCamera1stPersonVehicle
 		m_fIsaPitch = ISA_REST_PITCH;
 		m_fIsaWide = 0;
 		m_bIsaSeat = false;
+		m_bIsaRear = false;
 		m_vIsaShift = vector.Zero;
 		m_fIsaZoom = 1;
 	}
@@ -43,15 +45,39 @@ modded class CharacterCamera1stPersonVehicle
 		ISA_FC_AircraftComponent plane;
 		if (!m_bCameraTransition && m_OwnerVehicle)
 			plane = ISA_FC_AircraftComponent.Cast(m_OwnerVehicle.FindComponent(ISA_FC_AircraftComponent));
+		bool observer = plane && plane.RearView(m_OwnerCharacter);
+		if (m_bIsaRear != observer)
+		{
+			m_bIsaRear = observer;
+			m_fIsaYaw = 0;
+			m_fIsaPitch = ISA_REST_PITCH;
+			m_fIsaZoom = 1;
+			m_vIsaShift = vector.Zero;
+		}
 		bool ours = plane && input.IsUsingMouseAndKeyboard();
+		if (observer && plane.GetData().m_Cockpit.m_vObserverEye == vector.Zero)
+			ours = false;
 		// before the game works out where its head and camera are
 		if (ours)
 			m_Input.SetLookAtAngles(vector.Zero);
 		super.OnUpdate(pDt, pOutResult);
 		if (!ours)
 		{
-			if (plane)
+			if (plane && !observer)
 				IsaTell(plane, false, vector.Zero);
+			else if (observer && plane.SoloRear())
+			{
+				// A gamepad keeps the native camera's look rotation, but the pilot's body is still in front.
+				IsaSeat(plane);
+				if (m_bIsaSeat)
+				{
+					vector rearEye = plane.GetData().m_Cockpit.m_vObserverEye + Vector(0, ISA_LOW, ISA_BACK);
+					pOutResult.m_iDirectBone = -1;
+					pOutResult.m_iDirectBoneMode = EDirectBoneMode.None;
+					pOutResult.m_CameraTM[3] = IsaInSeat(rearEye - m_aIsaSeat[3]);
+					IsaTell(plane, false, rearEye);
+				}
+			}
 			return;
 		}
 
@@ -99,16 +125,18 @@ modded class CharacterCamera1stPersonVehicle
 		Math3D.AnglesToMatrix(Vector(m_fIsaYaw, m_fIsaPitch, 0), m_aIsaTurn);
 
 		// the head comes aside as it turns, smoothly from a little off ahead
-		float share = Math.Clamp((Math.AbsFloat(m_fIsaYaw) - ISA_LEAN_FROM) / (ISA_LEAN_FULL - ISA_LEAN_FROM), 0, 1);
+		float share = ISA_VC_Math.Share(Math.AbsFloat(m_fIsaYaw), ISA_LEAN_FROM, ISA_LEAN_FULL);
 		share = share * share * (3 - 2 * share);
-		float back = Math.Clamp((Math.AbsFloat(m_fIsaYaw) - 60) / 90, 0, 1);
+		float back = ISA_VC_Math.Share(Math.AbsFloat(m_fIsaYaw), 60, 150);
 		float side = 1;
 		if (m_fIsaYaw < 0)
 			side = -1;
 		// the head turns on the neck: looking down brings the eyes forward and a little lower
-		float down = Math.Clamp((-m_fIsaPitch - 20) / 69, 0, 1);
+		float down = ISA_VC_Math.Share(-m_fIsaPitch, 20, 89);
 		vector eye = vector.Zero;
-		if (plane.GetData().m_Cockpit)
+		if (observer)
+			eye = plane.GetData().m_Cockpit.m_vObserverEye;
+		else if (plane.GetData().m_Cockpit)
 			eye = plane.GetData().m_Cockpit.m_vEye;
 		eye = eye + Vector(side * ISA_LEAN * share, ISA_LOW - 0.03 * down, ISA_BACK + 0.05 * back + ISA_NOD * down) + m_vIsaShift;
 
@@ -128,7 +156,8 @@ modded class CharacterCamera1stPersonVehicle
 			float half = Math.Atan2(Math.Tan(pOutResult.m_fFOV * 0.5 * Math.DEG2RAD), m_fIsaZoom) * Math.RAD2DEG;
 			pOutResult.m_fFOV = half * 2;
 		}
-		IsaTell(plane, true, eye);
+		if (!observer || plane.GetData().m_Cockpit.m_aObserverSwitches)
+			IsaTell(plane, true, eye);
 	}
 
 	//! Where the body sits in the aircraft. As a child of it that is known at every moment; otherwise it is taken
@@ -164,7 +193,7 @@ modded class CharacterCamera1stPersonVehicle
 	//! Where the eye is in the aircraft, for those who draw on the screen over it
 	protected void IsaTell(ISA_FC_AircraftComponent plane, bool own, vector eye)
 	{
-		if (!own && plane.GetData() && plane.GetData().m_Cockpit)
+		if (!own && eye == vector.Zero && plane.GetData() && plane.GetData().m_Cockpit)
 			eye = plane.GetData().m_Cockpit.m_vEye + Vector(0, ISA_LOW, ISA_BACK);
 		ISA_FC_PilotController.s_bLook = own;
 		ISA_FC_PilotController.s_vLookRight = m_aIsaTurn[0];

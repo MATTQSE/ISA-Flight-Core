@@ -6,6 +6,8 @@ class ISA_FC_PartData
 {
 	[Attribute(desc: "Prefab with the model", uiwidget: UIWidgets.ResourcePickerThumbnail, params: "et")]
 	ResourceName m_sModel;
+	[Attribute("0", desc: "This part samples the cockpit annunciator render target")]
+	bool m_bLampSheet;
 	[Attribute("0 0 0", desc: "Where the hinge is, from the origin of the aircraft [m]")]
 	vector m_vHinge;
 	[Attribute("1 0 0", desc: "Direction of the hinge")]
@@ -16,10 +18,20 @@ class ISA_FC_PartData
 	float m_fRoll;
 	[Attribute("0", desc: "Degrees at full right pedal")]
 	float m_fYaw;
+	[Attribute("0", desc: "Follow the cockpit controls even with the hydraulics off")]
+	bool m_bPilotControl;
+	[Attribute("0", desc: "Stick bank at full right roll [deg]")]
+	float m_fStickBank;
+	[Attribute("0", desc: "Pedal travel at full right yaw [m]")]
+	float m_fPedalSlide;
+	[Attribute("0", desc: "Toe angle at full brake on this side [deg]")]
+	float m_fBrake;
 	[Attribute("0", desc: "Degrees at full throttle")]
 	float m_fThrottle;
 	[Attribute("0", desc: "Degrees with flaps fully down")]
 	float m_fFlaps;
+	[Attribute("0", desc: "Rotation at full wing sweep [deg]")]
+	float m_fSweep;
 	[Attribute("0", desc: "Degrees with the speed brake fully out")]
 	float m_fAirbrake;
 	[Attribute("0", desc: "Degrees with the arresting hook down")]
@@ -30,6 +42,8 @@ class ISA_FC_PartData
 	float m_fProbe;
 	[Attribute("0", desc: "Degrees per degree of angle of attack")]
 	float m_fAoa;
+	[Attribute("0", desc: "Moving inlet cowl, degrees down at low speed. Set Min to its raised angle")]
+	float m_fIntake;
 	[Attribute("0", desc: "Angle with everything at rest")]
 	float m_fOffset;
 	[Attribute("-90")]
@@ -44,6 +58,10 @@ class ISA_FC_PartData
 	float m_fCycle;
 	[Attribute("0", desc: "A wheel that rolls: its radius [m]")]
 	float m_fSpin;
+	[Attribute("1 0 0", desc: "Wheel axle in model space, independent of the retraction hinge")]
+	vector m_vSpinAxis;
+	[Attribute("0 0 0", desc: "Point on the axle relative to the model origin [m]")]
+	vector m_vSpinCenter;
 	[Attribute("0", desc: "Degrees of nose wheel steering at full pedal, on the ground")]
 	float m_fSteer;
 	[Attribute("0", desc: "A flap of the engine's nozzle: degrees from shut to wide open")]
@@ -90,7 +108,10 @@ class ISA_FC_Airframe
 
 	protected ref array<ref ISA_FC_PartData> m_aData;
 	protected ref array<IEntity> m_aEntities = {};
+	protected ref ISA_FC_LampPanel m_LampPanel;
 	protected ref array<float> m_aAngle = {};
+	protected ref array<float> m_aBank = {};
+	protected ref array<float> m_aSlide = {};
 	protected ref array<bool> m_aShown = {};
 	protected ref array<float> m_aLift = {};       // [m] how far a leg has given more than standing
 	protected ref array<float> m_aRoll = {};       // [deg] how far round a wheel stands
@@ -102,7 +123,7 @@ class ISA_FC_Airframe
 	protected float m_fStickRoll;
 	protected float m_fStickYaw;
 	protected float m_fWind;
-	protected float m_fNozzleAt;
+	protected float m_fNozzleLeft, m_fNozzleRight;
 	protected float m_fTime = -1;                  // [ms]
 
 	//------------------------------------------------------------------------------------------------
@@ -118,6 +139,8 @@ class ISA_FC_Airframe
 				PrintFormat("[ISA_FC] cannot show the part '%1'", part.m_sModel);
 			m_aEntities.Insert(entity);
 			m_aAngle.Insert(1000);
+			m_aBank.Insert(0);
+			m_aSlide.Insert(0);
 			m_aShown.Insert(true);
 			m_aLift.Insert(0);
 			m_aRoll.Insert(0);
@@ -132,13 +155,25 @@ class ISA_FC_Airframe
 	//! The nozzle's petals are small and move slowly: coarse steps would be seen
 	protected float Finest(ISA_FC_PartData part)
 	{
+		if (part.m_fIntake > 0) return 0.001;
 		if (part.m_fNozzle != 0)
 			return 0.05;
 		return STEP;
 	}
 
+	// External animation only. The cowl on each side follows its own engine.
+	static float Intake(ISA_FC_State state, ISA_FC_PartData part)
+	{
+		float power = ISA_FC_Math.Share(state.EngineAt(part.m_vHinge[0]).m_fRpm, 0.15, 0.55);
+		float flight = 0;
+		if (!state.m_bOnGround)
+			flight = ISA_FC_Math.Share(state.m_fSpeed, 20, 85);
+		float angle = Math.Lerp(state.m_fAlpha * Math.RAD2DEG, part.m_fMin, ISA_FC_Math.Share(state.m_fMach, 0.9, 1.6));
+		return power * Math.Lerp(part.m_fIntake, Math.Clamp(angle, part.m_fMin, part.m_fIntake), flight);
+	}
+
 	void Update(IEntity owner, ISA_FC_GearData gear, ISA_FC_Environment environment, ISA_FC_State state, ISA_FC_Inputs inputs,
-		float nozzle)
+		float nozzle, float idleRpm = -1)
 	{
 		float now = owner.GetWorld().GetWorldTime();
 		float dt = 0;
@@ -163,8 +198,9 @@ class ISA_FC_Airframe
 			m_fStickYaw = ISA_FC_Math.Approach(m_fStickYaw, yaw, dt * 6);
 			m_fWind = state.m_fAlpha * Math.RAD2DEG;
 		}
-		// the nozzle's rams take their time, also when the burner lights
-		m_fNozzleAt = ISA_FC_Math.Approach(m_fNozzleAt, nozzle, dt * 0.8);
+		// Simulated actuators already include travel time. Keep the visual fallback for older frames.
+		m_fNozzleLeft = Opening(state.EngineAt(-1), idleRpm, nozzle, m_fNozzleLeft, dt);
+		m_fNozzleRight = Opening(state.EngineAt(1), idleRpm, nozzle, m_fNozzleRight, dt);
 		// stateless: the same gear position gives the same picture, going up or coming down
 		float up = 1 - Eased((state.m_fGear - DOORS) / (1 - DOORS));
 		float opened = Eased(state.m_fGear / DOORS);
@@ -192,20 +228,38 @@ class ISA_FC_Airframe
 				m_aAngle[i] = 1000;
 			}
 
-			float angle = part.m_fOffset + part.m_fPitch * m_fStickPitch + part.m_fRoll * m_fStickRoll
-				+ part.m_fYaw * m_fStickYaw + part.m_fThrottle * ISA_FC_Engine.Lever(state, inputs.m_fThrottle) + part.m_fFlaps * state.m_fFlaps
+			float control = part.m_fPitch * m_fStickPitch + part.m_fRoll * m_fStickRoll + part.m_fYaw * m_fStickYaw;
+			float bank = 0;
+			float slide = 0;
+			if (part.m_bPilotControl)
+			{
+				control = part.m_fPitch * inputs.m_fPitch + part.m_fRoll * inputs.m_fRoll + part.m_fYaw * inputs.m_fYaw
+					+ part.m_fBrake * inputs.Pedal(part.m_vHinge[0]);
+				bank = part.m_fStickBank * inputs.m_fRoll;
+				slide = part.m_fPedalSlide * inputs.m_fYaw;
+			}
+			float angle = part.m_fOffset + control + part.m_fThrottle * ISA_FC_Engine.Lever(state, inputs.m_fThrottle) + part.m_fFlaps * state.m_fFlaps
 				+ part.m_fAirbrake * state.m_fAirbrake + part.m_fAoa * m_fWind;
 			angle = Math.Clamp(angle, part.m_fMin, part.m_fMax) + part.m_fRetract * up + part.m_fDoor * opened
 				+ part.m_fCycle * cycled;
-			angle += part.m_fNozzle * m_fNozzleAt + part.m_fHook * state.m_fHook + part.m_fCanopy * state.m_fCanopy
-				+ part.m_fProbe * state.m_fProbe;
+			float opening = m_fNozzleRight;
+			if (part.m_vHinge[0] < 0)
+				opening = m_fNozzleLeft;
+			angle += part.m_fNozzle * opening + part.m_fHook * state.m_fHook + part.m_fCanopy * state.m_fCanopy
+				+ part.m_fProbe * state.m_fProbe + part.m_fSweep * state.m_fSweep;
+			if (part.m_fIntake > 0)
+			{
+				angle = Intake(state, part);
+				if (m_aAngle[i] != 1000)
+					angle = ISA_FC_Math.Approach(m_aAngle[i], angle, 12 * dt);
+			}
 			if (part.m_fTurns != 0)
 			{
 				m_aRoll[i] = Math.Repeat(m_aRoll[i] + part.m_fTurns * state.m_fRpm * dt, 360);
 				angle += m_aRoll[i];
 			}
-			if (state.m_bOnGround)
-				angle += part.m_fSteer * inputs.m_fYaw;
+			if (part.m_fSteer != 0 && state.m_bOnGround && !state.m_bCrashed && state.m_fGear >= 0.95)
+				angle += Math.Clamp(inputs.m_fYaw, -1, 1) * gear.SteeringLimit(part.m_fSteer, state.m_fSpeed, gear.Wheelbase()) * Math.RAD2DEG;
 			float lift = 0;
 			if (part.m_bGear && part.m_fRetract != 0 && part.m_iParent < 0 && state.m_fGear > 0.95)
 				lift = Given(owner, gear, environment, part);
@@ -213,11 +267,14 @@ class ISA_FC_Airframe
 				Roll(i, part, state, dt);
 
 			bool carried = part.m_iParent >= 0 && part.m_iParent < i && m_aMoved[part.m_iParent];
-			m_aMoved[i] = carried || Math.AbsFloat(angle - m_aAngle[i]) >= Finest(part) || Math.AbsFloat(lift - m_aLift[i]) >= 0.005
+			m_aMoved[i] = carried || slide != m_aSlide[i] || Math.AbsFloat(bank - m_aBank[i]) >= STEP
+				|| Math.AbsFloat(angle - m_aAngle[i]) >= Finest(part) || Math.AbsFloat(lift - m_aLift[i]) >= 0.005
 				|| part.m_fSpin > 0 && Math.AbsFloat(m_aRoll[i] - m_aPlaced[i]) >= 1;
 			if (!m_aMoved[i])
 				continue;
 			m_aAngle[i] = angle;
+			m_aBank[i] = bank;
+			m_aSlide[i] = slide;
 			m_aLift[i] = lift;
 			m_aPlaced[i] = m_aRoll[i];
 			Place(entity, i, angle, lift);
@@ -276,6 +333,17 @@ class ISA_FC_Airframe
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected float Opening(ISA_FC_State side, float idle, float target, float previous, float dt)
+	{
+		if (idle >= 0)
+		{
+			if (side.m_fNozzlePosition >= 0)
+				return side.m_fNozzlePosition;
+			target = ISA_FC_Engine.Nozzle(side, idle);
+		}
+		return ISA_FC_Math.Approach(previous, target, dt * 0.8);
+	}
+
 	protected void Place(IEntity entity, int i, float angle, float lift)
 	{
 		ISA_FC_PartData part = m_aData[i];
@@ -288,22 +356,35 @@ class ISA_FC_Airframe
 			rolled = m_aRoll[i] * Math.DEG2RAD;
 		float round = Math.Cos(rolled);
 		float across = Math.Sin(rolled);
-		float seated = Math.Cos(part.m_fAround * Math.DEG2RAD);
-		float swung = Math.Sin(part.m_fAround * Math.DEG2RAD);
+		float bank = (part.m_fAround + m_aBank[i]) * Math.DEG2RAD;
+		float seated = Math.Cos(bank);
+		float swung = Math.Sin(bank);
+		vector axle = part.m_vSpinAxis;
+		if (part.m_fSpin > 0)
+		{
+			if (axle.LengthSq() < 0.000001) axle = Vector(1, 0, 0);
+			else axle.Normalize();
+		}
 		vector mat[4];
 		for (int k = 0; k < 3; k++)
 		{
 			vector unit = vector.Zero;
 			unit[k] = 1;
 			// a wheel rolls on its axle first, then turns with whatever lays it down
-			vector own = Turned(Turned(unit, Vector(1, 0, 0), round, across), axis, cosine, sine);
+			vector own = Turned(Turned(unit, axle, round, across), axis, cosine, sine);
 			mat[k] = Turned(own, Vector(0, 0, 1), seated, swung);
 		}
-		mat[3] = part.m_vHinge + Vector(0, lift, 0);
+		mat[3] = part.m_vHinge + Vector(0, lift, m_aSlide[i]);
+		if (part.m_fSpin > 0)
+		{
+			// Rotate about the hub before the leg carries the wheel into its bay.
+			vector shift = part.m_vSpinCenter - Turned(part.m_vSpinCenter, axle, round, across);
+			mat[3] = mat[3] + Turned(Turned(shift, axis, cosine, sine), Vector(0, 0, 1), seated, swung);
+		}
 		if (part.m_iParent >= 0 && part.m_iParent < i)
 		{
 			ISA_FC_Pose above = m_aPoses[part.m_iParent];
-			vector offset = part.m_vHinge - m_aData[part.m_iParent].m_vHinge;
+			vector offset = mat[3] - m_aData[part.m_iParent].m_vHinge;
 			mat[3] = above.m_aMat[3] + above.m_aMat[0] * offset[0] + above.m_aMat[1] * offset[1] + above.m_aMat[2] * offset[2];
 			for (int n = 0; n < 3; n++)
 			{
@@ -316,21 +397,38 @@ class ISA_FC_Airframe
 		{
 			pose.m_aMat[c] = mat[c];
 		}
-		entity.SetLocalTransform(mat);
-		entity.Update();
+		ISA_VC_Motion.SetLocal(entity, mat);
 	}
 
 	//! Rodrigues. Written out so that the sense of rotation is the one of tools/gen_f16_model.py
 	protected vector Turned(vector v, vector k, float cosine, float sine)
 	{
-		vector cross = Vector(k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]);
-		float along = vector.Dot(k, v);
-		return v * cosine + cross * sine + k * (along * (1 - cosine));
+		return ISA_VC_Math.Rotate(v, k, cosine, sine);
 	}
 
 	//------------------------------------------------------------------------------------------------
+	// Share one texture across both seats and all marked parts on this client.
+	void ShowLegends(ISA_FC_CockpitData cockpit, ISA_FC_DisplayStation station)
+	{
+		if (!station)
+		{
+			if (m_LampPanel) m_LampPanel.Delete();
+			m_LampPanel = null;
+			return;
+		}
+		if (!m_LampPanel)
+		{
+			m_LampPanel = new ISA_FC_LampPanel(cockpit);
+			foreach (int i, ISA_FC_PartData part : m_aData)
+				if (part.m_bLampSheet && m_aEntities[i]) m_LampPanel.Attach(m_aEntities[i]);
+		}
+		m_LampPanel.Draw(station.m_Annunciators.m_iLights);
+	}
+
 	void Delete()
 	{
+		if (m_LampPanel) m_LampPanel.Delete();
+		m_LampPanel = null;
 		foreach (IEntity entity : m_aEntities)
 		{
 			if (entity)

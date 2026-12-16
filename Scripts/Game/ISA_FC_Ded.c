@@ -355,20 +355,7 @@ class ISA_FC_Ded
 
 	protected int TimeOfDay()
 	{
-		ChimeraWorld world = GetGame().GetWorld();
-		if (world)
-		{
-			TimeAndWeatherManagerEntity manager = world.GetTimeAndWeatherManager();
-			if (manager)
-			{
-				int h;
-				int m;
-				int s;
-				manager.GetHoursMinutesSeconds(h, m, s);
-				return h * 3600 + m * 60 + s;
-			}
-		}
-		return GetGame().GetWorld().GetWorldTime() * 0.001;
+		return ISA_FC_Math.TimeOfDay();
 	}
 
 	//------------------------------------------------------------------------------------------------

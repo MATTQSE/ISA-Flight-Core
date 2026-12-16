@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import f16_controls as F16C
 import f16_data as D  # noqa: E402
+from f16_output import f16_path
 
 ROOT = os.path.dirname(HERE)
 V = Vector
@@ -2214,7 +2215,6 @@ def make_object(mesh_data, materials, name, place=None, rotate=None):
 
 
 def new_materials():
-    data = os.path.join(ROOT, D.FOLDER, "Data")
     out = {}
     for name, texture in ((SKIN, "F16C_Skin_BCR.png"), (SIDE, "F16C_Side_BCR.png"), (DETAIL, "F16C_Detail_BCR.png"),
                           (GLASS, None), (CANOPY_GOLD, None), (SCREEN, None)):
@@ -2233,16 +2233,16 @@ def new_materials():
                 bsdf.inputs["Emission Strength"].default_value = 1.0
         elif texture:
             node = mat.node_tree.nodes.new("ShaderNodeTexImage")
-            node.image = bpy.data.images.load(os.path.join(data, texture))
+            node.image = bpy.data.images.load(os.fspath(f16_path(os.path.join(D.FOLDER, "Data", texture))))
             node.image.alpha_mode = "NONE"
             mat.node_tree.links.new(node.outputs["Color"], bsdf.inputs["Base Color"])
             if name == DETAIL:
                 rough = mat.node_tree.nodes.new("ShaderNodeTexImage")
-                rough.image = bpy.data.images.load(os.path.join(data, texture), check_existing=False)
+                rough.image = bpy.data.images.load(os.fspath(f16_path(os.path.join(D.FOLDER, "Data", texture))), check_existing=False)
                 rough.image.alpha_mode = "CHANNEL_PACKED"
                 mat.node_tree.links.new(rough.outputs["Alpha"], bsdf.inputs["Roughness"])
                 shine = mat.node_tree.nodes.new("ShaderNodeTexImage")
-                shine.image = bpy.data.images.load(os.path.join(data, "F16C_Detail_NMO.png"))
+                shine.image = bpy.data.images.load(os.fspath(f16_path(os.path.join(D.FOLDER, "Data", "F16C_Detail_NMO.png"))))
                 shine.image.alpha_mode = "CHANNEL_PACKED"
                 shine.image.colorspace_settings.name = "Non-Color"
                 split = mat.node_tree.nodes.new("ShaderNodeSeparateColor")
@@ -2276,9 +2276,9 @@ def export(mesh_data, materials, name):
     obj = make_object(mesh_data, materials, "Body")
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
-    folder = os.path.join(ROOT, D.FOLDER)
-    os.makedirs(folder, exist_ok=True)
-    bpy.ops.export_scene.fbx(filepath=os.path.join(folder, name + ".fbx"), object_types={"MESH"}, add_leaf_bones=False,
+    path = f16_path(os.path.join(D.FOLDER, name + ".fbx"))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.export_scene.fbx(filepath=os.fspath(path), object_types={"MESH"}, add_leaf_bones=False,
                              bake_anim=False)
     used = [m.name for m in obj.data.materials]
     print("WROTE %s faces %d materials %s" % (name, len(obj.data.polygons), used))
@@ -2297,7 +2297,7 @@ def guid(n):
 
 
 def write(rel, text):
-    path = os.path.join(ROOT, rel)
+    path = f16_path(rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(text)
@@ -2312,7 +2312,7 @@ def settings(index, name, used, kind="GenericEntity"):
     for i, material in enumerate(used):
         n = MATERIALS.index(material)
         out += ['    MaterialAssignClass "%s" {' % guid(base + 0x10 + i), '     SourceMaterial "%s"' % material,
-                '     AssignedMaterial "%s%s/Data/%s.emat"' % (guid(0xE840 + n), D.FOLDER, material), "    }"]
+                '     AssignedMaterial "%s%s/Data/%s.emat"' % (guid(0xEE43 if material == "ISA_FC_Exhaust" else 0xE840 + n), D.FOLDER, material), "    }"]
     out += ["   }", "   MeshParams {", "    MeshParam Body {", "    }", "   }"]
     for i, (platform, config) in enumerate(zip(PLATFORMS, MESH_COMMON)):
         if i > 0:

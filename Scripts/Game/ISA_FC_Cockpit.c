@@ -14,7 +14,7 @@ class ISA_FC_Cockpit
 	protected bool m_bShown = true;
 
 	//------------------------------------------------------------------------------------------------
-	void ISA_FC_Cockpit(IEntity owner, ISA_FC_CockpitData data, vector home)
+	void ISA_FC_Cockpit(IEntity owner, ISA_FC_CockpitData data, vector home, bool observer = false)
 	{
 		m_Owner = owner;
 		m_Data = data;
@@ -39,6 +39,7 @@ class ISA_FC_Cockpit
 		m_Screens.Update();
 		m_wTarget.SetRenderTarget(m_Screens);
 		m_Mfd = new ISA_FC_Mfd(content, home);
+		m_Mfd.ConfigureDisplays(data, observer);
 		m_Gauges = new ISA_FC_Gauges(owner, data);
 		Show(false);
 	}

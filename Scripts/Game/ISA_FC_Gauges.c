@@ -26,6 +26,13 @@ enum ISA_FC_EGauge
 	ALT_NEG,      // its flags: 1 shown
 	ALT_BELOW_1000,
 	ALT_BELOW_10000,
+	QNH_001,      // hundredths through tens of inches of mercury, independent of electrical power
+	QNH_01,
+	QNH_1,
+	QNH_10,
+	QNH_KNOB,
+	STANDBY_ROLL,
+	STANDBY_PITCH,
 	COUNT
 }
 
@@ -50,6 +57,7 @@ class ISA_FC_Gauges
 		}
 		array<float> rest = {};
 		rest.Resize(ISA_FC_EGauge.COUNT);
+		ISA_FC_Math.PressureDrums(rest, 2992);
 		Pose(rest);
 	}
 

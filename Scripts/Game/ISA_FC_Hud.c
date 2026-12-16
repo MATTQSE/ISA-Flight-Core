@@ -64,6 +64,16 @@ class ISA_FC_Hud
 	protected float m_fBottom;
 
 	protected ISA_FC_Avionics m_Avionics;
+	protected bool m_bLanding;
+	protected ref ISA_FC_DisplayText m_Stroke;
+	protected float m_fReference = 1;
+	protected float m_fOutline;
+	protected int m_iBacking;
+
+	void UseStrokeDisplay()
+	{
+		m_Stroke = new ISA_FC_DisplayText();
+	}
 	protected int m_iColour = COLOUR;
 	protected bool m_bCombiner;      // seen through the cockpit's glass
 	static bool s_bHelmet = true;                    // the helmet's sight on: the HMCS knob, and Insert with the panels
@@ -139,6 +149,14 @@ class ISA_FC_Hud
 		// their places about the boresight, as on the F-16, and are moved only as far as needed to stay on the glass
 		float high = FIXED_TOP - FIXED_BOTTOM;
 		m_fFit = Math.Clamp(Math.Min((m_fSeenTop - m_fSeenBottom - 0.8) / high, (Math.Min(m_fSeenRight, -m_fSeenLeft) - 0.3) / FIXED_HALF), 0.35, 1);
+		if (m_Stroke)
+		{
+			// Centre the speed and altitude tapes, keeping both ends of the fixed layout on the glass.
+			float lowest = m_fSeenBottom + 0.4 - FIXED_BOTTOM * m_fFit;
+			float highest = m_fSeenTop - 0.4 - FIXED_TOP * m_fFit;
+			m_fRaise = Math.Max(lowest, Math.Min(highest, -TAPE_Y * m_fFit));
+			return;
+		}
 		m_fRaise = Math.Max(0, m_fSeenBottom + 0.4 - FIXED_BOTTOM * m_fFit);
 		m_fRaise = Math.Min(m_fRaise, Math.Max(0, m_fSeenTop - 0.4 - FIXED_TOP * m_fFit));
 	}
@@ -178,12 +196,13 @@ class ISA_FC_Hud
 	//------------------------------------------------------------------------------------------------
 	//! Draws it for this frame. \param eye of the pilot's view
 	void Draw(ISA_FC_State state, BaseWorld world, vector eye, float ground, float sea, vector origin,
-		ISA_FC_FireControl weapons, ISA_FC_Loadout loadout, ISA_FC_Avionics avionics)
+		ISA_FC_FireControl weapons, ISA_FC_Loadout loadout, ISA_FC_Avionics avionics, bool gearDown)
 	{
+		m_bLanding = gearDown;
 		if (!m_wRoot || !avionics)
 			return;
 		// without power, or turned right down, there is no picture, on the glass or outside
-		if (!avionics.m_bHudPower || avionics.m_fSymbology < 0.05)
+		if (!avionics.m_bHudPower || avionics.m_fSymbology < 0.05 || (m_Stroke && avionics.m_fBright <= 0))
 		{
 			Hide();
 			return;
@@ -193,6 +212,15 @@ class ISA_FC_Hud
 		if (m_bCombiner)
 			strength = 50 + 205 * Math.Clamp(avionics.m_fBright, 0, 1);
 		m_iColour = ARGB(strength, 0x40, 0xFF, 0x60);
+		if (m_Stroke)
+		{
+			m_Stroke.Begin();
+			m_fReference = m_Workspace.DPIUnscale(m_Workspace.GetHeight()) / 1080.0;
+			strength = Math.Round(255 * Math.Clamp(avionics.m_fBright, 0, 1));
+			m_iColour = ARGB(strength, 0x58, 0xFF, 0x6C);
+			m_fOutline = m_Workspace.DPIScale(0.9 * m_fReference);
+			m_iBacking = ARGB(Math.Round(strength * 0.33), 0, 0, 0);
+		}
 		m_World = world;
 		m_vEye = eye;
 		m_vRight = state.m_vRight;
@@ -240,22 +268,22 @@ class ISA_FC_Hud
 		// in the dogfight the ladder and the roll scale are put away
 		bool dogfight = weapons && (weapons.Master() == ISA_FC_EMaster.DGFT || weapons.Master() == ISA_FC_EMaster.AA && weapons.m_bAaGun);
 		float radar = (origin[1] - ground) * FEET;
-		float altitude = (origin[1] - sea) * FEET;
+		float altitude = ISA_FC_Math.IndicatedAltitude((origin[1] - sea) * FEET, m_Avionics.m_iBaro);
 		Glass();
 		GunCross();
 		// the ladder, the heading and the bank come from the inertial set
-		if (!dogfight && m_Avionics.m_iFpm == 2 && m_Avionics.m_bAttitude)
+		if ((m_bLanding || (!dogfight && m_Avionics.m_iFpm == 2)) && m_Avionics.m_bAttitude)
 			Ladder(state);
 		Glass();
 		// without the inertial set there is no flight path to show
-		if (m_Avionics.m_iFpm > 0 && m_Avionics.m_bNav)
+		if ((m_bLanding || m_Avionics.m_iFpm > 0) && m_Avionics.m_bNav)
 			FlightPath(state);
 		if (m_Avionics.Landing())
 			Needles(state);
 
 		// the speed: with the wheels down or in the dogfight always the calibrated one
 		int velocity = m_Avionics.m_iVelocity;
-		if (dogfight || state.m_fGear > 0.5)
+		if (dogfight || m_bLanding)
 			velocity = 2;
 		Fit(true);
 		SpeedTape(state, velocity);
@@ -276,7 +304,7 @@ class ISA_FC_Hud
 			heading = ISA_FC_Math.Heading(motion);
 		if (m_Avionics.m_bAttitude)
 			HeadingTape(heading, velocity == 0, HEADING_Y);
-		if (!dogfight && m_Avionics.m_iRepeat == 0 && m_Avionics.m_bAttitude)
+		if ((m_bLanding || !dogfight) && m_Avionics.m_iRepeat == 0 && m_Avionics.m_bAttitude)
 			RollScale(Math.Atan2(-m_vRight[1], m_vUp[1]) * Math.RAD2DEG);
 
 		Fit(false);
@@ -407,7 +435,14 @@ class ISA_FC_Hud
 
 		LineDrawCommand line = new LineDrawCommand();
 		line.m_iColor = m_iColour;
-		line.m_fWidth = m_Workspace.DPIScale(Math.Clamp(m_fPixels * 0.085, 1.2, 3));
+		if (m_Stroke)
+		{
+			line.m_fWidth = m_Workspace.DPIScale(Math.Clamp(m_fPixels * 0.06, 0.9 * m_fReference, 2.2 * m_fReference));
+			line.m_fOutlineWidth = m_fOutline;
+			line.m_iOutlineColor = m_iBacking;
+		}
+		else
+			line.m_fWidth = m_Workspace.DPIScale(Math.Clamp(m_fPixels * 0.085, 1.2, 3));
 		line.m_Vertices = {m_Workspace.DPIScale(ax), m_Workspace.DPIScale(ay), m_Workspace.DPIScale(bx), m_Workspace.DPIScale(by)};
 		m_aCommands.Insert(line);
 	}
@@ -454,6 +489,13 @@ class ISA_FC_Hud
 		float letters = m_fPixels * m_fCockpitSize * LETTERS;
 		if (m_bFit)
 			letters *= m_fFit;
+		if (m_Stroke)
+		{
+			letters = Math.Clamp(letters, 4 * m_fReference, 44 * m_fReference);
+			if (m_Stroke.Draw(m_aCommands, m_Workspace.DPIScale(sx), m_Workspace.DPIScale(sy), text, side,
+				m_Workspace.DPIScale(letters), m_iColour, m_fOutline, m_iBacking))
+				return;
+		}
 		TextAt(sx, sy, text, side, Math.Round(Math.Clamp(letters, 10, 44)));
 	}
 
@@ -647,6 +689,17 @@ class ISA_FC_Hud
 			Glass();
 		else
 			Window(-9.4, 9.4, -12.5, 1.6);
+		if (m_bLanding)
+		{
+			float descent = -2.5 * Math.DEG2RAD;
+			vector guide = level * Math.Cos(descent) + vector.Up * Math.Sin(descent);
+			for (int dash = 0; dash < 3; dash++)
+			{
+				float offset = 1.1 + dash * 0.55;
+				Rung(guide, aside, offset, offset + 0.4);
+				Rung(guide, aside, -offset, -offset - 0.4);
+			}
+		}
 		for (int pitch = -90; pitch <= 90; pitch += 5)
 		{
 			float angle = pitch * Math.DEG2RAD;
@@ -657,8 +710,18 @@ class ISA_FC_Hud
 
 			if (pitch == 0)
 			{
+				float savedLeft = m_fLeft;
+				float savedRight = m_fRight;
+				if (m_Stroke)
+				{
+					float limit = (TAPE_X - 0.95) * m_fFit;
+					m_fLeft = Math.Max(savedLeft, -limit);
+					m_fRight = Math.Min(savedRight, limit);
+				}
 				Rung(middle, aside, 1.4, 9.4);
 				Rung(middle, aside, -1.4, -9.4);
+				m_fLeft = savedLeft;
+				m_fRight = savedRight;
 				continue;
 			}
 
@@ -808,7 +871,7 @@ class ISA_FC_Hud
 			Ring(x + Math.Clamp(turn * 0.1, -2.5, 2.5), y, 0.18, 8);
 		}
 
-		if (state.m_fGear < 0.5 || state.m_bOnGround)
+		if (!m_bLanding || state.m_bOnGround)
 			return;
 		// the marker in the middle of the bracket: on speed. Two degrees to either end
 		float centre = y + Math.Clamp(state.m_fAlpha * Math.RAD2DEG - m_Data.m_fApproachAoa, -6, 6);
@@ -836,7 +899,7 @@ class ISA_FC_Hud
 			letter = "G";
 		}
 		float scale = 0.0296;
-		if (m_Avionics.m_iScales > 0)
+		if (m_bLanding || m_Avionics.m_iScales > 0)
 		{
 			int first = Math.Ceil((knots - TAPE_HALF / scale) / 10);
 			int last = Math.Floor((knots + TAPE_HALF / scale) / 10);
@@ -871,7 +934,7 @@ class ISA_FC_Hud
 	protected void AltitudeTape(float feet, string letter)
 	{
 		float scale = 0.00292;
-		if (m_Avionics.m_iScales > 0)
+		if (m_bLanding || m_Avionics.m_iScales > 0)
 		{
 			int first = Math.Ceil((feet - TAPE_HALF / scale) / 100);
 			int last = Math.Floor((feet + TAPE_HALF / scale) / 100);
@@ -933,7 +996,7 @@ class ISA_FC_Hud
 	{
 		float scale = 0.23;
 		float half = 2.8;
-		if (m_Avionics.m_iScales > 0)
+		if (m_bLanding || m_Avionics.m_iScales > 0)
 		{
 			int first = Math.Ceil((heading - half / scale) / 5);
 			int last = Math.Floor((heading + half / scale) / 5);
@@ -1131,22 +1194,35 @@ class ISA_FC_Hud
 	//! seconds away, steady, before the flashing ones (after the FlightGear F-16, GPL-2.0)
 	protected void WarningWords(ISA_FC_State state, float ground)
 	{
+		float word = -4.5;
+		float centre = 0;
+		if (m_Stroke && m_bFit)
+		{
+			centre = -m_fRaise / m_fFit;
+			float shown = m_fRaise + word * m_fFit;
+			if (shown > -2.2 && shown < 2.6)
+			{
+				word = (2.6 - m_fRaise) / m_fFit;
+				// At a high eye position the upper line can be beyond the glass.
+				if (word + LETTERS * 0.5 > m_fTop)
+					word = (-2.2 - m_fRaise) / m_fFit;
+			}
+		}
 		float crash = TimeToGround(state, ground);
 		if (crash >= 0 && crash < 8 && state.m_fGear < 0.5)
 		{
-			Label(0, -4.5, "FLYUP");
-			// the break away cross over the flight path marker's place
-			Line(-1.2, -1.2, 1.2, 1.2);
-			Line(-1.2, 1.2, 1.2, -1.2);
+			Label(0, word, "FLYUP");
+			Line(-1.2, centre - 1.2, 1.2, centre + 1.2);
+			Line(-1.2, centre + 1.2, 1.2, centre - 1.2);
 			return;
 		}
 		if (Math.Mod(ISA_FC_Sensor.Now(), 0.5) > 0.3)
 			return;
 		bool grave = m_Avionics.m_bFlcsWarn || !state.m_bOnGround && state.m_eEngine != ISA_FC_EEngineState.RUNNING;
 		if (grave)
-			Label(0, -4.5, "WARN");
+			Label(0, word, "WARN");
 		if (m_Avionics.m_bFuelWarn)
-			Label(0, -5.4, "FUEL");
+			Label(0, word - 0.9, "FUEL");
 	}
 
 	//! ALIGN while the inertial set aligns: steady once usable, flashing once fully accurate
@@ -1469,6 +1545,13 @@ class ISA_FC_Hud
 		ISA_FC_Flyout flyout = weapons.MissileOfInterest();
 		if (flyout)
 		{
+			if (m_Stroke && flyout.m_bActive)
+			{
+				bool fitted = m_bFit;
+				Fit(true);
+				Label(0, -9.8, "PITBULL");
+				Fit(fitted);
+			}
 			active = flyout.m_fToActive;
 			impact = flyout.m_fToImpact;
 			pole = flyout.m_fPole;

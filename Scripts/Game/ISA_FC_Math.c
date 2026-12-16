@@ -3,39 +3,51 @@ class ISA_FC_Math
 	static const float GRAVITY = 9.80665;
 	static const float SEA_DENSITY = 1.225;
 	static const float SEA_PRESSURE = 101325;
+
+	// Reference adjustment for cockpit instruments only. Pressure is stored as integer hundredths of inHg.
+	static float IndicatedAltitude(float feet, int pressure)
+	{
+		if (pressure == 2992)
+			return feet;
+		return feet + (145366.45 - feet) * (1 - Math.Pow(2992.0 / pressure, 0.190284));
+	}
+
+	static void PressureDrums(array<float> values, int pressure)
+	{
+		values[ISA_FC_EGauge.QNH_KNOB] = pressure - 2992;
+		for (int index = ISA_FC_EGauge.QNH_001; index <= ISA_FC_EGauge.QNH_10; index++)
+		{
+			int digit = pressure % 10;
+			values[index] = digit;
+			pressure = pressure / 10;
+		}
+	}
+
 	//! World height of the sea, for the air of everything that flies (set by the flight model)
 	static float s_fSeaLevel;
 
 	//------------------------------------------------------------------------------------------------
 	static vector Cross(vector a, vector b)
 	{
-		return Vector(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]);
+		return ISA_VC_Math.Cross(a, b);
 	}
 
 	//! 0 at and below from, 1 at and above to, linear between
 	static float Share(float value, float from, float to)
 	{
-		if (to <= from)
-		{
-			if (value < from)
-				return 0;
-			return 1;
-		}
-		return Math.Clamp((value - from) / (to - from), 0, 1);
+		return ISA_VC_Math.Share(value, from, to);
 	}
 
 	//! value moved toward target by at most step
 	static float Approach(float value, float target, float step)
 	{
-		return value + Math.Clamp(target - value, -step, step);
+		return ISA_VC_Math.Approach(value, target, step);
 	}
 
 	//! First order lag with a time constant
 	static float Lag(float value, float target, float time, float dt)
 	{
-		if (time <= 0)
-			return target;
-		return value + (target - value) * Math.Clamp(dt / time, 0, 1);
+		return ISA_VC_Math.Lag(value, target, time, dt);
 	}
 
 	static float Sign(float value)
@@ -49,6 +61,20 @@ class ISA_FC_Math
 	static float AboveSea(float worldHeight)
 	{
 		return worldHeight - s_fSeaLevel;
+	}
+
+	//! Mission time in seconds since midnight, shared by clocks and the data display.
+	static int TimeOfDay()
+	{
+		ChimeraWorld world = GetGame().GetWorld();
+		if (!world)
+			return 0;
+		TimeAndWeatherManagerEntity manager = world.GetTimeAndWeatherManager();
+		if (!manager)
+			return world.GetWorldTime() * 0.001;
+		int h, m, s;
+		manager.GetHoursMinutesSeconds(h, m, s);
+		return h * 3600 + m * 60 + s;
 	}
 
 	//! Standard atmosphere (ISA) up to 32 km: troposphere, tropopause, lower stratosphere.
@@ -102,9 +128,6 @@ class ISA_FC_Math
 	//! Compass heading of a direction [deg], 0 north, 90 east
 	static float Heading(vector direction)
 	{
-		float heading = Math.Atan2(direction[0], direction[2]) * Math.RAD2DEG;
-		if (heading < 0)
-			heading += 360;
-		return heading;
+		return ISA_VC_Math.Heading(direction);
 	}
 }

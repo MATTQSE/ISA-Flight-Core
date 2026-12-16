@@ -7,6 +7,19 @@ class ISA_FC_Effect
 	protected ResourceName m_sPath;
 	protected vector m_vAt;
 	protected ParticleEffectEntity m_Entity;
+	void MoveEmitter(vector at)
+	{
+		if (vector.DistanceSq(at, m_vAt) < 0.000025)
+			return;
+		m_vAt = at;
+		if (!m_Entity)
+			return;
+		vector transform[4];
+		Math3D.MatrixIdentity4(transform);
+		transform[3] = at;
+		ISA_VC_Motion.SetLocal(m_Entity, transform);
+	}
+
 	protected float m_fStrength = -1;
 	protected float m_fLength = -1;
 
@@ -129,8 +142,13 @@ class ISA_FC_Effects
 	protected ParticleEffectEntity m_Spray;         // on the water under the aircraft
 	protected float m_fSpray = -1;
 	protected bool m_bSeen;
+	protected ISA_FC_PartData m_SwingWing;
+	protected float m_fTips;
+	protected float m_fRoots;
+	protected float m_fBodyCloud;
+	protected float m_fLastCloudTime;
 	protected bool m_bGround;
-	protected float m_fRpm;
+	protected ref array<float> m_aLastRpm = {};
 
 	//------------------------------------------------------------------------------------------------
 	void ISA_FC_Effects(ISA_FC_AircraftData data)
@@ -140,11 +158,23 @@ class ISA_FC_Effects
 		{
 			vector at = point.m_vPosition;
 			m_aNozzleAt.Insert(at);
+			m_aLastRpm.Insert(0);
 			m_aFlames.Insert(Make(FLAME, at));
 			m_aDiamonds.Insert(Make(DIAMONDS, at));
 			m_aNozzles.Insert(Make(NOZZLE, at));
 			m_aSmoke.Insert(Make(SMOKE, at - Vector(0, 0, 1.5)));
 			m_aContrails.Insert(Make(CONTRAIL, at - Vector(0, 0, 9)));
+		}
+		if (data.m_Aero.m_bVariableSweep && data.m_aParts)
+		{
+			foreach (ISA_FC_PartData wing : data.m_aParts)
+			{
+				if (wing.m_fSweep != 0 && wing.m_vHinge[0] > 0)
+				{
+					m_SwingWing = wing;
+					break;
+				}
+			}
 		}
 		vector tip = fx.m_vWingtip;
 		m_TipRight = Make(VORTEX, tip);
@@ -249,9 +279,12 @@ class ISA_FC_Effects
 		float contrail = 0;
 		if (away < SEEN_CONTRAIL && !state.m_bCrashed && state.m_eEngine == ISA_FC_EEngineState.RUNNING)
 			contrail = ISA_FC_Math.Share(height, data.m_Fx.m_fContrailHeight, data.m_Fx.m_fContrailHeight + 400);
-		foreach (ISA_FC_Effect trail : m_aContrails)
+		for (int i = 0; i < m_aContrails.Count(); i++)
 		{
-			trail.Show(owner, contrail);
+			float strength = contrail;
+			if (state.EngineAt(m_aNozzleAt[i][0]).m_eEngine != ISA_FC_EEngineState.RUNNING)
+				strength = 0;
+			m_aContrails[i].Show(owner, strength);
 		}
 
 		if (away > SEEN || state.m_bCrashed)
@@ -268,18 +301,22 @@ class ISA_FC_Effects
 		Spray(owner, state, sea);
 
 		float idle = data.m_Engine.m_fIdleRpm;
-		float power = ISA_FC_Math.Share(state.m_fRpm, idle, 1);
-		float burner = state.m_fAfterburner;
-		float flame = 0;
-		if (burner > 0.02)
-			flame = 0.4 + 0.6 * burner;
-		float diamonds = ISA_FC_Math.Share(burner, 0.35, 0.8);
-		float glow = ISA_FC_Math.Share(state.m_fRpm, idle, 1) * 0.7 + burner;
-		float smoke = 0;
-		if (burner < 0.02)
-			smoke = ISA_FC_Math.Share(power, 0.55, 1);
 		for (int n = 0; n < m_aFlames.Count(); n++)
 		{
+			ISA_FC_State channel = state.EngineAt(m_aNozzleAt[n][0]);
+			float power = ISA_FC_Math.Share(channel.m_fRpm, idle, 1);
+			float burner = channel.m_fAfterburner;
+			float flame = 0;
+			if (burner > 0.02)
+				flame = 0.4 + 0.6 * burner;
+			float diamonds = ISA_FC_Math.Share(burner, 0.35, 0.8);
+			float glow = power * 0.7 + burner;
+			float smoke = 0;
+			if (burner < 0.02 && (!state.m_Twin || channel.m_eEngine == ISA_FC_EEngineState.RUNNING))
+				smoke = ISA_FC_Math.Share(power, 0.55, 1);
+			if (m_bSeen && channel.m_eEngine == ISA_FC_EEngineState.STARTING && m_aLastRpm[n] < 0.2 && channel.m_fRpm >= 0.2)
+				ISA_FC_Effect.Spawn(owner, STARTPUFF, m_aNozzleAt[n]);
+			m_aLastRpm[n] = channel.m_fRpm;
 			m_aFlames[n].Show(owner, flame, 0.65 + 0.35 * burner, 0.45 + 0.55 * burner);
 			m_aDiamonds[n].Show(owner, diamonds, 0.7 + 0.3 * burner, 0.8 + 0.2 * burner);
 			m_aNozzles[n].Show(owner, Math.Min(1, glow));
@@ -301,6 +338,28 @@ class ISA_FC_Effects
 			cone = ISA_FC_Math.Share(state.m_fMach, 0.92, 0.95) * (1 - ISA_FC_Math.Share(state.m_fMach, 0.99, 1.03))
 				* ISA_FC_Math.Share(wet, 0.55, 1);
 		}
+		float cloudTime = ISA_FC_Sensor.Now();
+		float response = 1;
+		if (m_bSeen)
+			response = 1 - Math.Pow(2.71828183, -7 * Math.Max(0, cloudTime - m_fLastCloudTime));
+		m_fLastCloudTime = cloudTime;
+		m_fTips = Math.Lerp(m_fTips, tips, response);
+		m_fRoots = Math.Lerp(m_fRoots, strakes, response);
+		m_fBodyCloud = Math.Lerp(m_fBodyCloud, cone, response);
+		tips = m_fTips;
+		strakes = m_fRoots;
+		cone = m_fBodyCloud;
+		if (m_SwingWing && tips >= 0.03)
+		{
+			vector pivot = m_SwingWing.m_vHinge;
+			vector arm = data.m_Fx.m_vWingtip - pivot;
+			float angle = state.m_fSweep * m_SwingWing.m_fSweep * Math.DEG2RAD;
+			float cosA = Math.Cos(angle);
+			float sinA = Math.Sin(angle);
+			vector tip = pivot + Vector(arm[0] * cosA + arm[2] * sinA, arm[1], arm[2] * cosA - arm[0] * sinA);
+			m_TipRight.MoveEmitter(tip);
+			m_TipLeft.MoveEmitter(Vector(-tip[0], tip[1], tip[2]));
+		}
 		m_TipLeft.Show(owner, tips, 0.6 + 0.4 * tips);
 		m_TipRight.Show(owner, tips, 0.6 + 0.4 * tips);
 		if (m_StrakeLeft)
@@ -312,14 +371,6 @@ class ISA_FC_Effects
 
 		if (m_bSeen)
 		{
-			// light off: unburnt fuel goes out of the back as a white puff
-			if (state.m_eEngine == ISA_FC_EEngineState.STARTING && m_fRpm < 0.2 && state.m_fRpm >= 0.2)
-			{
-				foreach (vector at : m_aNozzleAt)
-				{
-					ISA_FC_Effect.Spawn(owner, STARTPUFF, at);
-				}
-			}
 			// touchdown: the still tyres are dragged up to speed on the runway and leave their smoke there
 			if (!m_bGround && state.m_bOnGround && state.m_fSpeed > 30)
 			{
@@ -331,19 +382,12 @@ class ISA_FC_Effects
 		}
 		m_bSeen = true;
 		m_bGround = state.m_bOnGround;
-		m_fRpm = state.m_fRpm;
 	}
 
 	//------------------------------------------------------------------------------------------------
 	protected float Rain(IEntity owner)
 	{
-		ChimeraWorld world = ChimeraWorld.CastFrom(owner.GetWorld());
-		if (!world)
-			return 0;
-		TimeAndWeatherManagerEntity weather = world.GetTimeAndWeatherManager();
-		if (!weather)
-			return 0;
-		return weather.GetRainIntensity();
+		return ISA_VC_Environment.Rain(owner.GetWorld());
 	}
 }
 

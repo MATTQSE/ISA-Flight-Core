@@ -20,6 +20,7 @@ enum ISA_FC_EDelivery
 //! A radar missile on its way, as the computer counts it
 class ISA_FC_Flyout
 {
+	bool m_bActive;
 	int m_iSerial;
 	RplId m_Target;
 	float m_fToActive;      // [s], 0 once the seeker is on
@@ -1235,6 +1236,7 @@ class ISA_FC_FireControl
 				flyout.m_iSerial = shot.m_iSerial;
 				m_aFlyouts.Insert(flyout);
 			}
+			flyout.m_bActive = shot.m_bActive;
 			flyout.m_Target = shot.m_Target;
 			vector sight = shot.m_vAim - shot.m_vPosition;
 			float range = sight.Length();

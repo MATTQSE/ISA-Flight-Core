@@ -63,7 +63,7 @@ F16C.update({
     "Structure": {"m_fRadarSection": 1.5, "m_fCrashImpactSpeed": 5},
     "combat": True,
     # nozzle mouth, wing tips and strakes of the model, for flame and vapour
-    "fx": {"nozzles": [(0, 1.965, -5.68)], "m_vWingtip": (4.83, 1.95, -1.9), "m_bStrakes": True,
+    "fx": {"nozzles": [(0, 1.931, -5.89)], "m_vWingtip": (4.83, 1.95, -1.9), "m_bStrakes": True,
            "m_vStrake": (0.95, 2.18, 0.9), "m_vBody": (0, 1.95, -0.4), "m_fContrailHeight": 8000, "m_fBingoFuel": 680},
     # the model of gen_f16_model.py, in place of the boxes
     "Placeholder": {"m_bShow": False, "m_fLength": 15.06},
@@ -467,7 +467,9 @@ def parts():
         for key, value in drive.items():
             if key in ("ring", "phase", "centre", "radius"):
                 continue
-            field = {"gear": "m_bGear", "stowed": "m_bStowed"}.get(key, "m_f" + key.capitalize())
+            field = {"gear": "m_bGear", "stowed": "m_bStowed", "pilotControl": "m_bPilotControl",
+                     "spinAxis": "m_vSpinAxis", "spinCenter": "m_vSpinCenter",
+                     "pedalSlide": "m_fPedalSlide"}.get(key, "m_f" + key.capitalize())
             if key == "parent":
                 field, value = "m_iParent", names.index(value)
             values[field] = value
@@ -478,6 +480,10 @@ def parts():
         else:
             own = F16.part_guid(index, 0x38)
         out += block(lambda: own, "ISA_FC_PartData", values, 2)
+    # The sleeve is stationary and surrounds the independently animated turbine.
+    out += block(lambda: F16.part_guid(57, 0x38), "ISA_FC_PartData", {
+        "m_sModel": F16.part_guid(57, F16.PREFAB) + F16.PART_PREFABS + "/ISA_FC_F16C_Liner.et",
+        "m_vHinge": (0, F16.NOZZLE_CENTRE, -5.205), "m_vAxis": (1, 0, 0)}, 2)
     out.append(" }")
     return out
 
@@ -488,9 +494,9 @@ def cockpit():
     out = [' m_Cockpit ISA_FC_CockpitData "%s" {' % F16.part_guid(index, 0x38)]
     values = (("m_sScreens", '"%s%s/ISA_FC_F16C_Screens.et"' % (F16.part_guid(index, F16.PREFAB), F16.PART_PREFABS)),
               ("m_sLayout", '"{%sC010}UI/layouts/ISA_FC_Cockpit.layout"' % PREFIX),
-              ("m_vEye", "%s %s %s" % F16.EYE), ("m_fHudHalf", PIT.HUD_HALF), ("m_fHudBottom", PIT.HUD_EDGE_LOW[0]),
-              ("m_fHudTop", PIT.HUD_EDGE_HIGH[0]), ("m_fHudZ", PIT.HUD_Z), ("m_fHudBottomZ", PIT.HUD_EDGE_LOW[1]),
-              ("m_fHudTopZ", PIT.HUD_EDGE_HIGH[1]), ("m_fHudScale", PIT.HUD_LAYOUT))
+              ("m_vEye", "%s %s %s" % F16.EYE), ("m_fHudHalf", 0.07), ("m_fHudBottom", 2.71),
+              ("m_fHudTop", 2.9), ("m_fHudZ", PIT.HUD_Z), ("m_fHudBottomZ", 4.965),
+              ("m_fHudTopZ", 4.79), ("m_fHudScale", PIT.HUD_LAYOUT), ("m_bStrokeDisplays", 1))
     out += ["  %s %s" % pair for pair in values]
     # no models of a kind: every switch is the FlightGear cockpit's own, moving or part of it
     out.append("  m_aSwitches {")
@@ -535,6 +541,8 @@ def cockpit():
 
 def config(spec, base):
     out = ["ISA_FC_AircraftData {", ' m_sName "%s"' % spec["name"]]
+    if spec.get("presentation"):
+        out.append(' m_sPresentationId "%s"' % spec["presentation"])
     n = [base]
 
     def sub():
@@ -574,6 +582,8 @@ def config(spec, base):
     if spec.get("model"):
         out += parts()
         out += cockpit()
+    if spec.get("configure"):
+        spec["configure"](out, sub)
     out += ["}", ""]
     return "\n".join(out)
 
@@ -615,6 +625,9 @@ def prefab(name, conf_guid, conf_rel, spec, base):
         seat_x = F16.SEAT_ASIDE
         seat_y = round(F16.EYE[1] - F16.SEAT_BELOW_EYE, 2)
         mesh = '  MeshObject "{%sE8F0}" {\n   Object "%s%s/F16C.xob"\n  }\n' % (PREFIX, F16.part_guid(0, F16.XOB), F16.FOLDER)
+    if spec.get("mesh"):
+        seat_x, seat_y, seat_z = spec["seat"]
+        mesh = spec["mesh"]
     editor = ""
     if spec.get("editor"):
         label, faction = spec["editor"]
@@ -628,6 +641,73 @@ def prefab(name, conf_guid, conf_rel, spec, base):
             '     SCR_EntityBudgetValue "%s" {' % guid(base + 0xE2), "      m_BudgetType VEHICLES", "      m_Value 1",
             "     }", '     SCR_EntityBudgetValue "%s" {' % guid(base + 0xE3), "      m_BudgetType CAMPAIGN",
             "     }", "    }", "   }", "   m_bAutoRegister ALWAYS", "   m_vIconPos 0 6 0", "   m_Flags 5", "  }", ""])
+    doors, slots, contexts = [], [], []
+    seats = [("Pilot", "cockpit", (seat_x, seat_y, seat_z))]
+    if spec.get("rear_seat"):
+        seats.append(("Rear", "rear_cockpit", spec["rear_seat"]))
+    for door, (slot, context, position) in enumerate(seats):
+        values = {"c%d" % i: guid(base + door * 0x40 + i) for i in (9, 10, 11, 12, 14, 15)}
+        values.update(slot=slot, context=context, door=door, seat_x=position[0], seat_y=position[1], seat_z=position[2])
+        doors.append("""    CompartmentDoorInfo "{c9}" {{
+     ContextName "{context}"
+     EntryPositionInfo PointInfo "{c10}" {{
+      Offset -2.2 0 {seat_z}
+     }}
+     ExitPositionInfo PointInfo "{c11}" {{
+      Offset -2.2 0 {seat_z}
+     }}
+     ExitTeleportPositionInfo PointInfo "{c12}" {{
+      Offset -2.2 0.2 {seat_z}
+     }}
+    }}""".format(**values))
+        slots.append("""    CargoCompartmentSlot {slot} : "{{9BD4548866DA1807}}Prefabs/Vehicles/Core/Configs/CargoCompartment_Base.conf" {{
+     CompartmentAction SCR_GetInUserAction "{{5086CC2FCCAA457D}}" {{
+      ParentContextList {{
+       "{context}"
+      }}
+      VisibilityRange 5
+     }}
+     GetOutAction SCR_GetOutAction "{{509D56665A8C6923}}" {{
+      ParentContextList {{
+       "{context}"
+      }}
+     }}
+     PassengerPositionInfo EntitySlotInfo "{{699366C6D607AD06}}" {{
+      Offset {seat_x} {seat_y} {seat_z}
+     }}
+     SeatType 1
+     DoorInfoList {{
+      {door}
+     }}
+    }}""".format(**values))
+        contexts.append("""    UserActionContext "{c14}" {{
+     ContextName "{context}"
+     Position PointInfo "{c15}" {{
+      Offset -0.9 1.4 {seat_z}
+     }}
+     Radius 1.2
+    }}""".format(**values))
+    children = PARKED_CHILD if name == "F16C" else ""
+    if spec.get("parked"):
+        children = spec["parked"]
+    sound_bank = spec.get("sound_bank", guid(0xD000) + "Sounds/Jet/ISA_FC_Jet.acp")
+    if spec.get("twin_audio"):
+        outlets = sorted(spec["fx"]["nozzles"])
+        if len(outlets) != 2 or not outlets[0][0] < 0 < outlets[1][0]:
+            raise ValueError("Twin sound needs one emitter on each side of the centreline")
+        nodes = []
+        for side, pos in enumerate(outlets):
+            start = base + 0xD0 + side * 4
+            nodes += ["  GenericEntity {", '   ID "%s"' % guid(start)[1:-1], "   components {",
+                      '    Hierarchy "%s" {' % guid(start + 1), "    }",
+                      '    SignalsManagerComponent "%s" {' % guid(start + 2), "    }",
+                      '    ISA_FC_JetSoundComponent "%s" {' % guid(start + 3),
+                      "     Filenames {", '      "%s"' % sound_bank, "     }", "     IncludeInactive 1",
+                      "    }", "   }", "   coords " + num(pos), "  }"]
+        if not children:
+            children = " {\n }\n"
+        opening, closing = children.rsplit("}", 1)
+        children = opening.rstrip() + "\n" + "\n".join(nodes) + "\n }" + closing
     return """Vehicle {{
  ID "{eid}"
  components {{
@@ -635,7 +715,7 @@ def prefab(name, conf_guid, conf_rel, spec, base):
   }}
   ISA_FC_JetSoundComponent "{c19}" {{
    Filenames {{
-    "{{6C2F1A7E9B4DD000}}Sounds/Jet/ISA_FC_Jet.acp"
+    "{sound_bank}"
    }}
    IncludeInactive 1
   }}
@@ -668,51 +748,15 @@ def prefab(name, conf_guid, conf_rel, spec, base):
   }}
   SCR_BaseCompartmentManagerComponent "{c8}" {{
    DoorInfoList {{
-    CompartmentDoorInfo "{c9}" {{
-     ContextName "cockpit"
-     EntryPositionInfo PointInfo "{c10}" {{
-      Offset -2.2 0 {seat_z}
-     }}
-     ExitPositionInfo PointInfo "{c11}" {{
-      Offset -2.2 0 {seat_z}
-     }}
-     ExitTeleportPositionInfo PointInfo "{c12}" {{
-      Offset -2.2 0.2 {seat_z}
-     }}
-    }}
+{doors}
    }}
    CompartmentSlots {{
-    CargoCompartmentSlot Pilot : "{{9BD4548866DA1807}}Prefabs/Vehicles/Core/Configs/CargoCompartment_Base.conf" {{
-     CompartmentAction SCR_GetInUserAction "{{5086CC2FCCAA457D}}" {{
-      ParentContextList {{
-       "cockpit"
-      }}
-      VisibilityRange 5
-     }}
-     GetOutAction SCR_GetOutAction "{{509D56665A8C6923}}" {{
-      ParentContextList {{
-       "cockpit"
-      }}
-     }}
-     PassengerPositionInfo EntitySlotInfo "{{699366C6D607AD06}}" {{
-      Offset {seat_x} {seat_y} {seat_z}
-     }}
-     SeatType 1
-     DoorInfoList {{
-      0
-     }}
-    }}
+{slots}
    }}
   }}
   ActionsManagerComponent "{c13}" {{
    ActionContexts {{
-    UserActionContext "{c14}" {{
-     ContextName "cockpit"
-     Position PointInfo "{c15}" {{
-      Offset -0.9 1.4 {seat_z}
-     }}
-     Radius 1.2
-    }}
+{contexts}
    }}
   }}
   VehicleAnimationComponent "{c16}" {{
@@ -749,8 +793,9 @@ def prefab(name, conf_guid, conf_rel, spec, base):
 }}
 """.format(eid="%s%04X" % (PREFIX, base), conf_guid=conf_guid, conf_rel=conf_rel,
            dmax=round(long * 1.6), dmin=round(long * 1.2), dist=round(long * 1.4), pivot=round(cg[1] + 1.5, 2),
-           seat_x=seat_x, seat_y=seat_y, seat_z=seat_z, mesh=mesh, editor=editor,
-           children=PARKED_CHILD if name == "F16C" else "", damage=0xF600 + (base - 0x5000) // 0x100, **{"c%d" % i: sub() for i in range(1, 20)})
+           doors="\n".join(doors), slots="\n".join(slots), contexts="\n".join(contexts), mesh=mesh, editor=editor,
+           sound_bank=sound_bank,
+           children=children, damage=0xF600 + (base - 0x5000) // 0x100, **{"c%d" % i: sub() for i in range(1, 20)})
 
 
 def write(rel, text):
@@ -759,16 +804,19 @@ def write(rel, text):
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
-write(ARSENAL, arsenal())
-write(ARSENAL + ".meta", meta(ARSENAL_GUID, ARSENAL, "CONFResourceClass"))
+if __name__ == "__main__":
+    write(ARSENAL, arsenal())
+    write(ARSENAL + ".meta", meta(ARSENAL_GUID, ARSENAL, "CONFResourceClass"))
 
-for i, (key, spec) in enumerate((("TestJet", TEST_JET), ("F16C", F16C), ("F15C", F15C), ("A10C", A10C),
-                                 ("F14A", F14A), ("Su30SM", SU30), ("C17A", C17))):
-    conf_rel = "Configs/Aircraft/ISA_FC_%s.conf" % key
-    conf_guid = guid(0x1000 + i)
-    write(conf_rel, config(spec, 0x3000 + i * 0x100))
-    write(conf_rel + ".meta", meta(conf_guid, conf_rel, "CONFResourceClass"))
-    et_rel = "Prefabs/Vehicles/Planes/ISA_FC_%s.et" % key
-    write(et_rel, prefab(key, conf_guid, conf_rel, spec, 0x5000 + i * 0x100))
-    write(et_rel + ".meta", meta(guid(0x1020 + i), et_rel, "EntityTemplateResourceClass"))
-    print("wrote", conf_rel, et_rel)
+    for i, (key, spec) in enumerate((("TestJet", TEST_JET), ("F16C", F16C), ("F15C", F15C), ("A10C", A10C),
+                                     ("F14A", F14A), ("Su30SM", SU30), ("C17A", C17))):
+        if key == "F16C":
+            continue  # its existing resource IDs are generated by the standalone addon
+        conf_rel = "Configs/Aircraft/ISA_FC_%s.conf" % key
+        conf_guid = guid(0x1000 + i)
+        write(conf_rel, config(spec, 0x3000 + i * 0x100))
+        write(conf_rel + ".meta", meta(conf_guid, conf_rel, "CONFResourceClass"))
+        et_rel = "Prefabs/Vehicles/Planes/ISA_FC_%s.et" % key
+        write(et_rel, prefab(key, conf_guid, conf_rel, spec, 0x5000 + i * 0x100))
+        write(et_rel + ".meta", meta(guid(0x1020 + i), et_rel, "EntityTemplateResourceClass"))
+        print("wrote", conf_rel, et_rel)

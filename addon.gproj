@@ -4,6 +4,7 @@ GameProject {
  TITLE "ISA Flight Core"
  Dependencies {
   "58D0FB3206B6F859"
+  "6D7A1B4D9EC018E2"
  }
  Configurations {
   GameProjectConfig PC {

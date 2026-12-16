@@ -108,8 +108,8 @@ PARTS = [
 # and travel very little. Their ids follow the switches' parts, so the ids already imported do not move
 PEDALS = [
     # hinged where FlightGear's rudder_pedals.xml turns them for the brakes
-    ("PedalL", (-0.124, 2.195, 5.247), (1.0, 0.0, 0.0), {"yaw": -5}),
-    ("PedalR", (0.122, 2.195, 5.247), (1.0, 0.0, 0.0), {"yaw": 5}),
+    ("PedalL", (-0.124, 2.195, 5.247), (1.0, 0.0, 0.0), {"pilotControl": True, "pedalSlide": -0.018, "brake": 10}),
+    ("PedalR", (0.122, 2.195, 5.247), (1.0, 0.0, 0.0), {"pilotControl": True, "pedalSlide": 0.018, "brake": 10}),
 ]
 
 
@@ -229,11 +229,16 @@ EXT_GEAR = {
     "NoseGear": (_NOSE_PIVOT, (1.0, 0.0, 0.0), {"retract": 125, "gear": True}),     # past level: the wheel up inside
     "MainGearL": (_left(_MAIN_PIVOT), _EXT_LEG[-1][0], {"retract": _EXT_LEG[-1][1], "gear": True}),
     "MainGearR": (_MAIN_PIVOT, _EXT_LEG[1][0], {"retract": _EXT_LEG[1][1], "gear": True}),
-    "MainWheelL": (_left(_MAIN_AXLE), _EXT_LEG[-1][2], {"parent": "MainGearL", "retract": _EXT_LEG[-1][3],
-                                                       "spin": 0.32, "gear": True}),
-    "MainWheelR": (_MAIN_AXLE, _EXT_LEG[1][2], {"parent": "MainGearR", "retract": _EXT_LEG[1][3], "spin": 0.32,
-                                                "gear": True}),
-    "NoseWheel": (_NOSE_AXLE, (1.0, 0.0, 0.0), {"parent": "NoseGear", "spin": 0.217, "gear": True}),
+    "MainWheelL": (_left(_MAIN_AXLE), _EXT_LEG[-1][2], {
+        "parent": "MainGearL", "retract": _EXT_LEG[-1][3], "spin": 0.32, "gear": True,
+        "spinAxis": (0.9963514, 0.0853452, 0.0), "spinCenter": (0.00587, -0.000374, -0.000561)}),
+    "MainWheelR": (_MAIN_AXLE, _EXT_LEG[1][2], {
+        "parent": "MainGearR", "retract": _EXT_LEG[1][3], "spin": 0.32, "gear": True,
+        "spinAxis": (0.9963514, -0.0853452, 0.0), "spinCenter": (-0.00587, -0.000374, -0.000561)}),
+    "NoseFork": ((0.0, 0.521, 3.146), (0.0, 1.0, 0.0), {"parent": "NoseGear", "steer": 45, "gear": True}),
+    "NoseWheel": (_NOSE_AXLE, (1.0, 0.0, 0.0), {
+        "parent": "NoseFork", "spin": 0.217, "gear": True,
+        "spinCenter": (0.0, -8e-06, -7.5e-05)}),
 }
 # The doors: the blend has them shut. They open about their bones before the legs move and stay open while the gear
 # is down (user's wish 2026-12-13); "cycle" would shut them again once the legs are down
@@ -272,7 +277,7 @@ EXT_ENGINE = {
 EXTERIOR.update(EXT_ENGINE)
 
 # The canopy: its frame and front glass ride the blend's bone "canopy", turning about its head (the hinge at the back)
-# about x, 0..35 degrees by the bone's limit; the glass behind the hinge goes with them (user's call). "canopy" is its degrees open
+# about x, 0..35 degrees. The whole frame moves with the front glass. The rear glass stays on the body.
 EXT_CANOPY = {"Canopy": (ext_place(0.0, 4.712, 0.7601), (1.0, 0.0, 0.0), {"canopy": -35})}
 EXTERIOR.update(EXT_CANOPY)
 
@@ -315,7 +320,7 @@ if os.path.exists(EMPTIES_FILE):
 for _name in ("5L", "5R"):
     CANT.pop(_name, None)
 RAIL, PYLON = 54, 55
-EXT_DROPPED = ("BrakeUpper", "BrakeLower", "NoseFork", "Bays",
+EXT_DROPPED = ("BrakeUpper", "BrakeLower", "Bays",
                "Hook")
 EXT_PARTS = [
     (52, "Gear", (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), {"gear": True}),

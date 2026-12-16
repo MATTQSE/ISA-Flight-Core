@@ -46,9 +46,14 @@ class ISA_FC_Avionics
 	// power
 	bool m_bBattery = true;          // anything at all: lamps and the engine instruments
 	float m_fDedBright = 1;              // the DED knob of the lighting panel
+	int m_iLampBright = 2;               // 0 or 2, independent of the AoA indexer
+	int m_iIndexerBright = 2;            // 0 dim, 1 centre, 2 bright
 	bool m_bMain = true;             // the generator feeds the avionics
 	bool m_bHudPower = true;
 	bool m_bMfdPower = true;
+	int m_iBaro = 2992;              // hundredths of an inch of mercury, local altimeter
+	bool m_bStandbyCaged;
+	int m_iStandbyTrim;              // half-degree steps
 	// the ECM pod: powered with the aircraft, warmed up, given consent (CMS aft) it transmits by the XMIT switch:
 	// 1 avionics priority, aft antenna only; 2 ECM priority, both antennas; both answer a radar that tracks us.
 	// 3 jams on and on. CMS right, the RF switch out of NORM or the power lost takes the consent back
@@ -88,6 +93,13 @@ class ISA_FC_Avionics
 	int m_iVhf = 10;
 	int m_iHeadingBug;
 	int m_iCourse;
+	float m_fHsiBrightness = 1;
+	protected float m_fHsiBrightnessUntil;
+
+	bool AdjustingHsiBrightness()
+	{
+		return ISA_FC_Sensor.Now() < m_fHsiBrightnessUntil;
+	}
 
 	// radio aids and the inertial set
 	int m_iHsi = 1;                  // 0 PLS NAV, 1 NAV, 2 TCN, 3 PLS TCN
@@ -326,6 +338,13 @@ class ISA_FC_Avionics
 	}
 
 	//------------------------------------------------------------------------------------------------
+	static float HudLightScale(int mode, int seconds, float night = 0.35)
+	{
+		if (mode == 0) return night;
+		if (mode == 1 && (seconds < 21600 || seconds >= 64800)) return 0.55;
+		return 1;
+	}
+
 	void Update(ISA_FC_AircraftComponent plane, ISA_FC_Switches switches, ISA_FC_FireControl weapons, float dt)
 	{
 		ISA_FC_State state = plane.GetState();
@@ -353,9 +372,11 @@ class ISA_FC_Avionics
 		if (m_F16 && switches)
 			m_F16.Before(plane, switches, dt);
 
-		int main = Read(switches, "MAIN_PWR", 2);
-		m_bBattery = main > 0;
-		m_bMain = !switches || main == 2 && state.m_fRpm > 0.55;
+		int main = Read(switches, "MAIN_PWR", ISA_VC_Power.MAIN);
+		bool generating = !switches || state.m_fRpm > 0.55;
+		if (state.m_Twin)
+			generating = state.m_Twin.Generating();
+		ISA_VC_Power.Resolve(main, generating, m_bBattery, m_bMain);
 		m_bHudPower = m_bMain && Read(switches, "MMC", 1) > 0;
 		m_bMfdPower = m_bMain && Read(switches, "MFD", 1) > 0;
 		m_iHmcs = Read(switches, "SYMBOLOGY", 3);
@@ -375,9 +396,14 @@ class ISA_FC_Avionics
 		m_iReticle = Read(switches, "DEPR_RET", 0);
 		m_iVelocity = Read(switches, "SPEED", 2);
 		m_iAltitude = Read(switches, "ALT", 1);
+		int hudLevel = Read(switches, "FC_HUD_BRT", -1);
+		if (hudLevel >= 0) m_fSymbology = Math.ClampInt(hudLevel, 0, 10) * 0.1;
 		m_fBright = m_fSymbology;
-		if (Read(switches, "BRT", 2) == 0)
-			m_fBright = m_fSymbology * 0.5;
+		int hudDay = Read(switches, "FC_HUD_DAY", -1);
+		if (hudDay >= 0)
+			m_fBright *= HudLightScale(hudDay, ISA_FC_Math.TimeOfDay());
+		else if (m_F16)
+			m_fBright *= HudLightScale(Read(switches, "BRT", 2), ISA_FC_Math.TimeOfDay(), 0.5);
 		m_bDrift = Read(switches, "DRIFT", 1) == 2;
 		m_fMostG = Math.Max(m_fMostG, state.m_fLoad);
 		int rf = Read(switches, "RF", 2);
@@ -598,6 +624,14 @@ class ISA_FC_Avionics
 	//! \param id of a switch or key just worked. \param way +1 or -1 for what the wheel turned, 0 for a press
 	void Worked(ISA_FC_AircraftComponent plane, ISA_FC_Switches switches, string id, int state, int way)
 	{
+		if (id == "FC_BARO")
+			m_iBaro = 2800 + state;
+		else if (id == "FC_QNH")
+			m_iBaro = 2500 + state;
+		else if (id == "FC_STBY_CAGE" || id == "DED_BRT")
+			m_bStandbyCaged = state > 0;
+		else if (id == "FC_STBY_TRIM")
+			m_iStandbyTrim = state - 20;
 		// autopilot push buttons, for cockpits that have them in place of the F-16's PITCH switch
 		if (id == "AP_OFF")
 			SetPitchAp(switches, 1);
@@ -661,9 +695,17 @@ class ISA_FC_Avionics
 		else if (id == "EHSI_MODE")
 			m_iHsi = (m_iHsi + 1) % 4;
 		else if (id == "EHSI_HDG")
-			m_iHeadingBug = (m_iHeadingBug + way * 5 + 360) % 360;
+			m_iHeadingBug = (m_iHeadingBug + way + 360) % 360;
 		else if (id == "EHSI_CRS")
-			m_iCourse = (m_iCourse + way * 5 + 360) % 360;
+		{
+			if (way == 0 || AdjustingHsiBrightness())
+			{
+				m_fHsiBrightness = Math.Clamp(m_fHsiBrightness + way * 0.1, 0.15, 1);
+				m_fHsiBrightnessUntil = ISA_FC_Sensor.Now() + 2;
+			}
+			else
+				m_iCourse = (m_iCourse + way + 360) % 360;
+		}
 		else if (id == "WHEEL_SYM")
 			m_fSymbology = Math.Clamp(m_fSymbology + way * 0.1, 0, 1);
 		else if (id == "WHEEL_RET")

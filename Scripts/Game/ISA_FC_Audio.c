@@ -34,8 +34,7 @@ class ISA_FC_JetSoundComponent : SoundComponent
 {
 	static const int LOOPS = 64;      // 18, and two for each radar
 
-	protected ref array<string> m_aNames = {};
-	protected ref array<float> m_aValues = {};
+	protected ref ISA_VC_SoundSignals m_Bank = new ISA_VC_SoundSignals();
 
 	//------------------------------------------------------------------------------------------------
 	void ISA_FC_JetSoundComponent(IEntityComponentSource src, IEntity ent, IEntity parent)
@@ -52,34 +51,29 @@ class ISA_FC_JetSoundComponent : SoundComponent
 		}
 		foreach (string loop : loops)
 		{
-			m_aNames.Insert("ISA_FC_G_" + loop);
-			m_aValues.Insert(0);
-			m_aNames.Insert("ISA_FC_P_" + loop);
-			m_aValues.Insert(1);
+			m_Bank.Add("ISA_FC_G_" + loop, 0);
+			m_Bank.Add("ISA_FC_P_" + loop, 1);
 		}
 		SetScriptedMethodsCall(true);
 	}
 
 	void Set(int loop, float gain, float pitch)
 	{
-		m_aValues[loop * 2] = gain;
-		m_aValues[loop * 2 + 1] = pitch;
-		SetSignalValueStr(m_aNames[loop * 2], gain);
-		SetSignalValueStr(m_aNames[loop * 2 + 1], pitch);
+		m_Bank.Set(loop * 2, gain);
+		m_Bank.Set(loop * 2 + 1, pitch);
+		SetSignalValueStr(m_Bank.Name(loop * 2), gain);
+		SetSignalValueStr(m_Bank.Name(loop * 2 + 1), pitch);
 	}
 
 	string Name(int value)
 	{
-		return m_aNames[value];
+		return m_Bank.Name(value);
 	}
 
 	override void UpdateSoundJob(IEntity owner, float timeSlice)
 	{
 		super.UpdateSoundJob(owner, timeSlice);
-		for (int i = 0; i < m_aNames.Count(); i++)
-		{
-			SetSignalValueStr(m_aNames[i], m_aValues[i]);
-		}
+		m_Bank.Apply(this);
 	}
 }
 
@@ -98,22 +92,24 @@ class ISA_FC_Audio
 	protected ref array<float> m_aAsked = {};         // loudness the pilot's warnings ask for
 
 	protected bool m_bSeen;                           // the fields below are of the last look
-	protected int m_iEngine;
-	protected float m_fRpm;
-	protected float m_fBurner;
+	protected ref ISA_FC_EngineMix m_Mix = new ISA_FC_EngineMix();
+	protected ref ISA_FC_Audio m_Left;
+	protected ref ISA_FC_Audio m_Right;
 	protected bool m_bGear;
 	protected bool m_bGround;
 	protected bool m_bBoomed = true;
-	protected float m_fStarting;                      // [s] since the start was ordered
 	protected float m_fGunUntil;
 	protected bool m_bFiring;
 
 	//------------------------------------------------------------------------------------------------
-	void ISA_FC_Audio(IEntity owner)
+	void ISA_FC_Audio(IEntity owner, bool engineOnly = false)
 	{
 		m_Speaker = ISA_FC_JetSoundComponent.Cast(owner.FindComponent(ISA_FC_JetSoundComponent));
 		m_Signals = SignalsManagerComponent.Cast(owner.FindComponent(SignalsManagerComponent));
-		for (int i = 0; i < ISA_FC_JetSoundComponent.LOOPS; i++)
+		int count = ISA_FC_JetSoundComponent.LOOPS;
+		if (engineOnly)
+			count = ISA_FC_ELoop.CABIN + 1;
+		for (int i = 0; i < count; i++)
 		{
 			m_aHandles.Insert(AudioHandle.Invalid);
 			m_aQuiet.Insert(0);
@@ -124,7 +120,7 @@ class ISA_FC_Audio
 			PrintFormat("[ISA_FC] no sound on this aircraft, speaker=%1", m_Speaker != null);
 			return;
 		}
-		for (int n = 0; n < ISA_FC_JetSoundComponent.LOOPS * 2; n++)
+		for (int n = 0; n < count * 2; n++)
 		{
 			int initial = n % 2;
 			m_aSignals.Insert(m_Signals.AddOrFindSignal(m_Speaker.Name(n), initial));
@@ -153,8 +149,48 @@ class ISA_FC_Audio
 		m_fGunUntil = ISA_FC_Sensor.Now() + seconds;
 	}
 
+	// Optional child emitters have their own signal managers and use the aircraft's sound bank.
+	void ConnectEngines(IEntity owner)
+	{
+		IEntity left, right;
+		IEntity child = owner.GetChildren();
+		while (child)
+		{
+			if (child.FindComponent(ISA_FC_JetSoundComponent) && child.FindComponent(SignalsManagerComponent))
+			{
+				vector pos = owner.CoordToLocal(child.GetOrigin());
+				if (pos[0] < -0.01) left = child;
+				if (pos[0] > 0.01) right = child;
+			}
+			child = child.GetSibling();
+		}
+		if (!left || !right)
+			return;
+		m_Left = new ISA_FC_Audio(left, true);
+		m_Right = new ISA_FC_Audio(right, true);
+	}
+
+	protected void EngineEvents(int flags)
+	{
+		if (flags & ISA_FC_EngineMix.IGNITION) Play("lightoff");
+		if (flags & ISA_FC_EngineMix.SHUTDOWN) Play("shutdown");
+		if (flags & ISA_FC_EngineMix.POWER_UP) Play("abstart");
+	}
+
+	protected void EngineLoops(float gain, float dt)
+	{
+		Loop(ISA_FC_ELoop.WHINE, m_Mix.m_fWhine * gain, m_Mix.m_fWhinePitch, dt);
+		Loop(ISA_FC_ELoop.ROAR, m_Mix.m_fRoar * gain, m_Mix.m_fRoarPitch, dt);
+		Loop(ISA_FC_ELoop.BURNER, m_Mix.m_fBurner * gain, m_Mix.m_fBurnerPitch, dt);
+		Loop(ISA_FC_ELoop.JFS, m_Mix.m_fStarter * gain, m_Mix.m_fStarterPitch, dt);
+		Loop(ISA_FC_ELoop.CABIN, m_Mix.m_fCabin * gain, m_Mix.m_fCabinPitch, dt);
+	}
+
 	void Stop()
 	{
+		m_Mix.Reset();
+		if (m_Left) m_Left.Stop();
+		if (m_Right) m_Right.Stop();
 		for (int i = 0; i < m_aHandles.Count(); i++)
 		{
 			End(i);
@@ -166,7 +202,7 @@ class ISA_FC_Audio
 	//! \param aboard the listener flies this aircraft, so the view outside goes along with it
 	void Update(IEntity owner, ISA_FC_State state, ISA_FC_Inputs inputs, ISA_FC_AircraftData data, bool seated, bool aboard, float dt)
 	{
-		if (!m_Speaker || System.IsConsoleApp())
+		if (!m_Speaker || !m_Signals || System.IsConsoleApp())
 			return;
 
 		vector camera[4];
@@ -181,32 +217,44 @@ class ISA_FC_Audio
 		}
 		toEar.Normalize();
 
-		ISA_FC_EngineData engine = data.m_Engine;
-		float idle = Math.Max(0.1, engine.m_fIdleRpm);
-		float spool = Math.Clamp(state.m_fRpm / idle, 0, 1);
-		float power = ISA_FC_Math.Share(state.m_fRpm, idle, 1);
-		float burner = state.m_fAfterburner;
 		Events(state, inputs, dt);
-
-		// ---- the engine, as it leaves the aircraft
-		float whine = Math.Pow(spool, 1.3) * (0.6 + 0.25 * power);
-		float whinePitch = 1 + 0.35 * power;
-		if (state.m_fRpm < idle)
-			whinePitch = 0.3 + 0.7 * spool;
-		float roar = spool * spool * (0.2 + 0.8 * Math.Pow(power, 1.5)) * 0.8;
-		float roarPitch = 0.8 + 0.2 * spool + 0.2 * power;
-		float burnerGain = burner;
-		float burnerPitch = 0.92 + 0.1 * burner;
-		float distant = ISA_FC_Math.Share(away, 250, 1500) * (0.25 * spool + 0.75 * power + burner) * 0.8;
-		float jfs = 0;
-		float jfsPitch = 1;
-		if (state.m_eEngine == ISA_FC_EEngineState.STARTING)
+		float ahead = vector.Dot(state.m_vForward, toEar);
+		float shift = 1;
+		float heard = 1;
+		if (aboard)
+			m_bBoomed = true;
+		else if (!seated)
 		{
-			float up = ISA_FC_Math.Share(m_fStarting, 0, Math.Max(0.5, engine.m_fJfsTime));
-			// it lets go at 55 percent
-			jfs = 0.8 * up * (1 - ISA_FC_Math.Share(state.m_fRpm, 0.55, 0.62));
-			jfsPitch = 0.3 + 0.7 * up;
+			shift = Math.Clamp(340 / Math.Max(60, 340 - vector.Dot(state.m_vVelocity, toEar)), 0.55, 1.8);
+			heard = Boom(state, toEar, away);
 		}
+
+		float spool, distant;
+		if (state.m_Twin && m_Left && m_Right)
+		{
+			ISA_FC_EngineMix port = m_Left.m_Mix;
+			ISA_FC_EngineMix starboard = m_Right.m_Mix;
+			port.Sample(state.m_Twin.m_Left, data.m_Engine, seated, state.m_fCanopy, ahead, shift, heard, dt);
+			starboard.Sample(state.m_Twin.m_Right, data.m_Engine, seated, state.m_fCanopy, ahead, shift, heard, dt);
+			// A simultaneous transient is played once at the centre. Staggered events retain their side.
+			int common = port.m_iEvents & starboard.m_iEvents;
+			EngineEvents(common);
+			m_Left.EngineEvents(port.m_iEvents ^ common);
+			m_Right.EngineEvents(starboard.m_iEvents ^ common);
+			m_Left.EngineLoops(0.707107, dt);
+			m_Right.EngineLoops(0.707107, dt);
+			distant = 0.5 * (port.m_fDistant + starboard.m_fDistant);
+			spool = 0.5 * (port.m_fSpool + starboard.m_fSpool);
+		}
+		else
+		{
+			m_Mix.Sample(state, data.m_Engine, seated, state.m_fCanopy, ahead, shift, heard, dt);
+			EngineEvents(m_Mix.m_iEvents);
+			EngineLoops(1, dt);
+			distant = m_Mix.m_fDistant;
+			spool = m_Mix.m_fSpool;
+		}
+		Loop(ISA_FC_ELoop.FAR, distant * ISA_FC_Math.Share(away, 250, 1500), 1, dt);
 
 		float gun = 0;
 		if (ISA_FC_Sensor.Now() < m_fGunUntil)
@@ -216,72 +264,25 @@ class ISA_FC_Audio
 		m_bFiring = gun > 0;
 
 		if (seated)
-		{
-			// through the canopy and the helmet
-			whine *= 0.07;
-			roar *= 0.10;
-			burnerGain *= 0.18;
-			jfs *= 0.25;
 			gun *= 0.7;
-			distant = 0;
-		}
 		else
-		{
-			// ahead the fan is heard, behind the exhaust
-			float ahead = vector.Dot(state.m_vForward, toEar);
-			whine *= 0.55 + 0.45 * Math.Max(0, ahead);
-			roar *= 0.7 + 0.5 * Math.Max(0, -ahead);
-			burnerGain *= 0.45 + 0.8 * Math.Max(0, -ahead);
-			distant *= 0.75 + 0.25 * Math.Max(0, -ahead);
-
-			// an ear that goes along hears no change of pitch and is never outrun by the sound
-			float shift = 1;
-			float heard = 1;
-			if (aboard)
-			{
-				m_bBoomed = true;
-			}
-			else
-			{
-				shift = Math.Clamp(340 / Math.Max(60, 340 - vector.Dot(state.m_vVelocity, toEar)), 0.55, 1.8);
-				heard = Boom(state, toEar, away);
-			}
-			whine *= heard;
-			roar *= heard;
-			burnerGain *= heard;
-			distant *= heard;
 			gun *= heard;
-			whinePitch *= shift;
-			roarPitch *= shift;
-			burnerPitch *= shift;
-		}
-
-		Loop(ISA_FC_ELoop.WHINE, whine, whinePitch, dt);
-		Loop(ISA_FC_ELoop.ROAR, roar, roarPitch, dt);
-		Loop(ISA_FC_ELoop.BURNER, burnerGain, burnerPitch, dt);
-		Loop(ISA_FC_ELoop.FAR, distant, 1, dt);
-		Loop(ISA_FC_ELoop.JFS, jfs, jfsPitch, dt);
 		Loop(ISA_FC_ELoop.GUN, gun, 1, dt);
 
 		// ---- what only the one in the seat hears
-		float cabin = 0;
 		float air = 0;
 		float buffet = 0;
 		float roll = 0;
-		float cabinPitch = 1 + 0.18 * power;
 		float ias = state.m_fIndicated;
 		if (seated)
 		{
-			cabin = spool * (0.55 + 0.25 * power + 0.3 * burner);
-			if (state.m_fRpm < idle)
-				cabinPitch = 0.35 + 0.65 * spool;
 			float rush = ISA_FC_Math.Share(ias, 40, 300);
 			air = 0.22 * spool + 0.85 * rush * Math.Sqrt(rush) + 0.3 * state.m_fGear * ISA_FC_Math.Share(ias, 60, 150);
+			air += 0.55 * state.m_fCanopy * ISA_FC_Math.Share(ias, 5, 100);
 			buffet = Buffet(state, inputs);
 			if (state.m_bOnGround)
 				roll = Math.Pow(ISA_FC_Math.Share(state.m_fSpeed, 0.5, 60), 0.7);
 		}
-		Loop(ISA_FC_ELoop.CABIN, cabin, cabinPitch, dt);
 		Loop(ISA_FC_ELoop.AIR, air, 0.8 + 0.45 * ISA_FC_Math.Share(ias, 0, 320), dt);
 		Loop(ISA_FC_ELoop.BUFFET, buffet, 1, dt);
 		Loop(ISA_FC_ELoop.ROLL, roll, 0.7 + 0.6 * ISA_FC_Math.Share(state.m_fSpeed, 0, 80), dt);
@@ -354,28 +355,14 @@ class ISA_FC_Audio
 	//! Things that have just happened, seen from the change of the state
 	protected void Events(ISA_FC_State state, ISA_FC_Inputs inputs, float dt)
 	{
-		if (state.m_eEngine == ISA_FC_EEngineState.STARTING)
-			m_fStarting += dt;
-		else
-			m_fStarting = 0;
-
 		if (m_bSeen)
 		{
-			if (state.m_eEngine == ISA_FC_EEngineState.STARTING && m_fRpm < 0.2 && state.m_fRpm >= 0.2)
-				Play("lightoff");
-			if (state.m_eEngine == ISA_FC_EEngineState.OFF && m_iEngine != ISA_FC_EEngineState.OFF && state.m_fRpm > 0.2)
-				Play("shutdown");
-			if (m_fBurner <= 0.05 && state.m_fAfterburner > 0.05)
-				Play("abstart");
 			if (m_bGear != inputs.m_bGearDown)
 				Play("gear");
 			if (!m_bGround && state.m_bOnGround && state.m_fSpeed > 30)
 				Play("touchdown");
 		}
 		m_bSeen = true;
-		m_iEngine = state.m_eEngine;
-		m_fRpm = state.m_fRpm;
-		m_fBurner = state.m_fAfterburner;
 		m_bGear = inputs.m_bGearDown;
 		m_bGround = state.m_bOnGround;
 	}
@@ -395,7 +382,7 @@ class ISA_FC_Audio
 			return;
 		}
 		m_aQuiet[loop] = 0;
-		if (m_aHandles[loop] != AudioHandle.Invalid && !m_Speaker.IsFinishedPlaying(m_aHandles[loop]))
+		if (ISA_VC_Audio.Playing(m_Speaker, m_aHandles[loop]))
 			return;
 		string name = m_Speaker.Name(loop * 2);
 		name = name.Substring(9, name.Length() - 9);
@@ -405,8 +392,6 @@ class ISA_FC_Audio
 
 	protected void End(int loop)
 	{
-		if (m_Speaker && m_aHandles[loop] != AudioHandle.Invalid)
-			m_Speaker.Terminate(m_aHandles[loop]);
-		m_aHandles[loop] = AudioHandle.Invalid;
+		m_aHandles[loop] = ISA_VC_Audio.Stop(m_Speaker, m_aHandles[loop]);
 	}
 }

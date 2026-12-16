@@ -21,8 +21,15 @@ import gen_f16_exterior as X  # noqa: E402
 import fg_cockpit_blend as FB  # noqa: E402
 
 PRE = "ISA_PreFG"
-# where the front glass begins: the canopy that opens is ahead of it
-REAR_Y = 4.90
+# Material slots flattened in ISA_PreFG. Inclusive source polygon ranges for the JTS rubber trim.
+# Keep the frame in one piece on the moving hinge. The rear glass and sill stay on the body.
+SEAL_FACES = {
+    "Canopy Frame": (1108, ((513, 513), (517, 517), (570, 604), (606, 644), (646, 693), (695, 706),
+                            (708, 752), (754, 809), (811, 924), (926, 941), (944, 945), (947, 950),
+                            (954, 954), (961, 961), (965, 965), (967, 968), (971, 971), (975, 1107))),
+    "F-16-airframe_ISA": (13238, ((13153, 13215), (13220, 13233), (13236, 13237))),
+    "F-16-cockpit.009_ISA": (8, ((0, 7),)),
+}
 MADE = ("Engine", "Fan", "Turbine", "Pylon")        # made again by gen_f16_exterior
 
 
@@ -34,6 +41,11 @@ def shapes(obj):
     """[(points, uvs, smooth)] of an object of the blend, in the aircraft's frame, loops as the blend has them."""
     me = obj.data.copy()
     me.transform(obj.matrix_world)
+    if obj.name == "Canopy Frame":
+        # Thicken the inner lip at the crown without moving the glass.
+        for depth, indices in ((0.013, (401, 402)), (0.011, (400, 403, 497, 498)), (0.0065, (405, 406, 499, 501))):
+            for index in indices:
+                me.vertices[index].co.z -= depth
     uv = me.uv_layers.active
     out = []
     for poly in me.polygons:
@@ -98,15 +110,19 @@ def read(original, edited):
             print("FROM ORIGINAL", name, len(out[name][1]))
         else:
             print("GONE", name)
-    # the frame behind the front glass (blend y < REAR_Y), round the rear glass, stays on the airframe
-    if "Canopy_frame" in out:
-        ahead = (game(V((0, 1, 0))) - game(V((0, 0, 0)))).normalized()
-        cut = game(V((0, REAR_Y, 0))).dot(ahead)
-        what, faces = out["Canopy_frame"]
-        rear = [f for f in faces if sum((V(p) for p in f[0]), V()).dot(ahead) / len(f[0]) < cut]
-        out["Canopy_frame"] = (what, [f for f in faces if f not in rear])
-        out["Canopy_frame_rear"] = ("Body", rear)
-        print("CANOPY REAR FRAME", len(rear))
+    seals = {}
+    for name, obj in pre.items():
+        if obj.name not in SEAL_FACES or name not in out:
+            continue
+        what, faces = out[name]
+        count, ranges = SEAL_FACES[obj.name]
+        if len(faces) != count:
+            raise ValueError("Check canopy seal indices after topology change: " + obj.name)
+        rubber = {i for first, last in ranges for i in range(first, last + 1)}
+        seals.setdefault(what, []).extend(f for i, f in enumerate(faces) if i in rubber)
+        out[name] = (what, [f for i, f in enumerate(faces) if i not in rubber])
+    for what, faces in seals.items():
+        out[X.SEAL + "_" + what] = (what, faces)
     for name in sorted(set(pre) - set(model) - set(MADE)):
         print("NOT TAKEN", name)
     # the FlightGear pieces: the blend's shapes, the faces drawn from both sides as FlightGear has them

@@ -87,7 +87,7 @@ class ISA_FC_F16Systems
 				Print("[ISA_FC] hot start: the throttle went to IDLE below 20 % RPM. Start broken off, ENGINE FAULT");
 			}
 		}
-		if (m_bEngineFault && state.m_eEngine == ISA_FC_EEngineState.OFF && !state.m_bThrottleIdle)
+		if (m_bEngineFault && state.m_eEngine == ISA_FC_EEngineState.STARTING)
 			m_bEngineFault = false;
 
 		// ENG FEED OFF: the boost pumps are off, and high up the engine starves

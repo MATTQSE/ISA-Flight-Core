@@ -5,15 +5,14 @@
 BCR: base colour, roughness in alpha. NMO: normal in red and green, metalness in blue, occlusion in alpha.
 """
 import math
-import pathlib
 import random
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 import f16_data as D
 from f16_layout import *
+from f16_output import f16_path
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 FOLDER = D.FOLDER
 
 # the USAF grey scheme of the F-16: gunship grey above, two lighter greys on the sides and below
@@ -770,7 +769,7 @@ def detail():
 
 # ---------------------------------------------------------------- to disk
 def write(rel, text):
-    path = ROOT / rel
+    path = f16_path(rel)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8", newline="\n")
 
@@ -797,8 +796,9 @@ def guid(n):
 
 def save_texture(name, image, number, configs):
     rel = "%s/Data/%s.edds" % (FOLDER, name)
-    (ROOT / FOLDER / "Data").mkdir(parents=True, exist_ok=True)
-    image.save(ROOT / FOLDER / "Data" / (name + ".png"))
+    path = f16_path(f"{FOLDER}/Data/{name}.png")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image.save(path)
     write(rel + ".meta", texture_meta(guid(number), rel, configs))
     return guid(number) + rel
 

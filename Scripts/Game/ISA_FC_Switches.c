@@ -6,12 +6,15 @@ class ISA_FC_Switches
 	protected static const float LEAST = 11;     // [px] the smallest a switch can be aimed at
 
 	protected ISA_FC_AircraftComponent m_Plane;
+	protected ref array<int> m_aStates;
+	protected ref ISA_FC_Lights m_SeatLights;
 	protected ref ISA_FC_CockpitData m_Data;
 	protected ref array<IEntity> m_aModels = {};    // by switch, null for a button
 	protected WorkspaceWidget m_Workspace;
 	protected Widget m_wCanvas;
 	protected TextWidget m_wName;
 	protected ref array<ref CanvasWidgetCommand> m_aCommands = {};
+	protected ref array<vector> m_aProjected = {};
 	protected bool m_bFromEye;                      // projected from the eye's place in the aircraft
 	protected vector m_vEye;
 	protected vector m_vRight;
@@ -23,10 +26,14 @@ class ISA_FC_Switches
 	protected int m_iPushed = -1;                   // the button shown pushed in, until m_fPressed
 
 	//------------------------------------------------------------------------------------------------
-	void ISA_FC_Switches(ISA_FC_AircraftComponent plane, ISA_FC_CockpitData data, Widget parent)
+	void ISA_FC_Switches(ISA_FC_AircraftComponent plane, ISA_FC_CockpitData data, Widget parent, array<int> localStates = null)
 	{
 		m_Plane = plane;
+		m_aStates = localStates;
+		if (!m_aStates)
+			m_aStates = plane.SwitchStates();
 		m_Data = data;
+		if (Find("FC_PANEL_BRT") >= 0) m_SeatLights = new ISA_FC_Lights();
 		m_Workspace = GetGame().GetWorkspace();
 		int flags = WidgetFlags.VISIBLE | WidgetFlags.IGNORE_CURSOR | WidgetFlags.NOFOCUS;
 		m_wCanvas = m_Workspace.CreateWidget(WidgetType.CanvasWidgetTypeID, flags, Color.FromInt(0xFFFFFFFF), 2, parent);
@@ -42,13 +49,22 @@ class ISA_FC_Switches
 		m_wName.SetVisible(false);
 
 		// where they were left; the first time, where they belong
-		array<int> states = m_Plane.SwitchStates();
+		array<int> states = m_aStates;
 		if (states.Count() != data.m_aSwitches.Count())
 		{
 			states.Clear();
+			int seconds = ISA_FC_Math.TimeOfDay();
+			bool night = seconds < 21600 || seconds >= 64800;
 			foreach (ISA_FC_SwitchData first : data.m_aSwitches)
 			{
-				states.Insert(first.m_iStart);
+				int initial = first.m_iStart;
+				if (night && initial == 0)
+				{
+					if (first.m_sId == "CONSOLES" || first.m_sId == "INST_PNL") initial = 2;
+					if (first.m_sId == "FLOOD") initial = 1;
+					if (first.m_sId == "FC_FLOOD") initial = 4;
+				}
+				states.Insert(initial);
 			}
 		}
 
@@ -56,7 +72,7 @@ class ISA_FC_Switches
 		for (int i = 0; i < data.m_aSwitches.Count(); i++)
 		{
 			ResourceName prefab = data.m_aSwitches[i].m_sModel;
-			if (prefab.IsEmpty())
+			if (!data.m_aSwitches[i].m_bEmbedded && prefab.IsEmpty())
 				prefab = Prefab(data.m_aSwitches[i].m_iKind);
 			IEntity model;
 			if (!prefab.IsEmpty())
@@ -89,7 +105,7 @@ class ISA_FC_Switches
 		if (!model)
 			return;
 		ISA_FC_SwitchData data = m_Data.m_aSwitches[index];
-		int state = m_Plane.SwitchStates()[index];
+		int state = m_aStates[index];
 		if (!data.m_sModel.IsEmpty())
 		{
 			if (data.m_iKind == ISA_FC_ESwitch.BUTTON)
@@ -222,20 +238,22 @@ class ISA_FC_Switches
 	int Pick(CameraBase camera, float x, float y)
 	{
 		Focal(camera);
-		int best = -1;
-		float nearest = 1;
-		for (int i = 0; i < m_Data.m_aSwitches.Count(); i++)
+		m_aProjected.Resize(m_Data.m_aSwitches.Count());
+		for (int i = 0; i < m_aProjected.Count(); i++)
 		{
 			float sx, sy, size;
-			if (!OnScreen(m_Data.m_aSwitches[i], sx, sy, size))
-				continue;
-			float part = Math.Sqrt((sx - x) * (sx - x) + (sy - y) * (sy - y)) / size;
-			if (part >= nearest)
-				continue;
-			nearest = part;
-			best = i;
+			if (OnScreen(m_Data.m_aSwitches[i], sx, sy, size))
+				m_aProjected[i] = Vector(sx, sy, size);
+			else
+				m_aProjected[i] = vector.Zero;
 		}
-		return best;
+		return PickDrawn(x, y);
+	}
+
+	//! Click against the frame that was shown, even if the aircraft has moved since.
+	int PickDrawn(float x, float y)
+	{
+		return ISA_VC_Input.Pick(m_aProjected, x, y);
 	}
 
 	//! For the log: the switch whose middle is nearest the point, and how far off [px]
@@ -276,7 +294,7 @@ class ISA_FC_Switches
 	int Work(int index, int way)
 	{
 		ISA_FC_SwitchData data = m_Data.m_aSwitches[index];
-		array<int> states = m_Plane.SwitchStates();
+		array<int> states = m_aStates;
 		m_fPressed = ISA_FC_Sensor.Now() + 0.15;
 		if (data.m_iKind == ISA_FC_ESwitch.BUTTON)
 		{
@@ -293,7 +311,8 @@ class ISA_FC_Switches
 			states[index] = 1 - states[index];
 		}
 		// only the heading and course knobs go round; the others stop at their ends
-		else if (data.m_iKind == ISA_FC_ESwitch.KNOB && Id(index).IndexOf("EHSI_") == 0)
+		else if (data.m_iKind == ISA_FC_ESwitch.KNOB && (Id(index).IndexOf("EHSI_") == 0 || Id(index) == "FC_HDG" || Id(index) == "FC_CRS"
+			|| Id(index) == "FC_REF_HDG" || Id(index) == "FC_REF_CRS"))
 		{
 			states[index] = (states[index] + way + count) % count;
 		}
@@ -321,7 +340,7 @@ class ISA_FC_Switches
 		int index = Find(id);
 		if (index < 0)
 			return;
-		array<int> states = m_Plane.SwitchStates();
+		array<int> states = m_aStates;
 		if (states[index] == state)
 			return;
 		states[index] = state;
@@ -344,7 +363,7 @@ class ISA_FC_Switches
 		int index = Find(id);
 		if (index < 0)
 			return otherwise;
-		return m_Plane.SwitchStates()[index];
+		return m_aStates[index];
 	}
 
 	//! \return whether it is a knob: turned with the wheel and not pressed
@@ -385,8 +404,10 @@ class ISA_FC_Switches
 		if (index >= 0)
 		{
 			ISA_FC_SwitchData data = m_Data.m_aSwitches[index];
-			float sx, sy, radius;
-			OnScreen(data, sx, sy, radius);
+			vector drawn = m_aProjected[index];
+			float sx = drawn[0];
+			float sy = drawn[1];
+			float radius = drawn[2];
 			int colour = 0xFFE8F0E8;
 			if (ISA_FC_Sensor.Now() < m_fPressed)
 				colour = 0xFF40FF60;
@@ -395,9 +416,18 @@ class ISA_FC_Switches
 			string words = data.m_sName;
 			array<string> places = {};
 			data.m_sPlaces.Split("|", places, false);
-			int state = m_Plane.SwitchStates()[index];
+			int state = m_aStates[index];
 			if (state >= 0 && state < places.Count())
 				words = string.Format("%1 : %2", words, places[state]);
+			if (data.m_sId == "FC_REF_HDG" || data.m_sId == "FC_REF_CRS")
+				words = string.Format("%1  %2 DEG", data.m_sName, state.ToString(3));
+			if (data.m_sId == "FC_QNH" || data.m_sId == "FC_BARO")
+			{
+				int pressure = 2500 + state;
+				if (data.m_sId == "FC_BARO") pressure += 300;
+				int fraction = pressure % 100;
+				words = string.Format("%1  %2.%3 inHg", data.m_sName, pressure / 100, fraction.ToString(2));
+			}
 			m_wName.SetText(words);
 			FrameSlot.SetPos(m_wName, m_Workspace.DPIUnscale(sx + radius + 6), m_Workspace.DPIUnscale(sy - radius - 6));
 			named = true;
@@ -424,8 +454,18 @@ class ISA_FC_Switches
 	}
 
 	//------------------------------------------------------------------------------------------------
+	void SeatLighting(bool powered, vector eye)
+	{
+		if (!m_SeatLights) return;
+		float level = 0;
+		if (powered) level = 0.1;
+		m_SeatLights.SeatLighting(m_Plane.GetOwner(), eye, level * State("FC_CONSOLE_BRT", 0),
+			level * State("FC_PANEL_BRT", 0), level * State("FC_FLOOD", 0), m_Data);
+	}
+
 	void Delete()
 	{
+		if (m_SeatLights) m_SeatLights.Delete();
 		foreach (IEntity model : m_aModels)
 		{
 			if (model)

@@ -7,3 +7,17 @@ Arma Reforger で本格的な固定翼機を飛ばすための MOD。
 - 他の機体 MOD が共通の基盤として使えるフレームワークを目指す
 
 ライセンス: GPL-2.0
+
+## 依存MOD
+
+ISA Vehicle Core（`6D7A1B4D9EC018E2`）をWorkbenchのアドオン検索先に登録してください。ISA Naval Core は不要です。
+
+## 同梱機と独立機体 MOD
+
+F-16C Block 52 は独立した **ISA F-16C** MOD で提供します。機体を使うときは、Vehicle Core と Flight Core と一緒に読み込んでください。
+
+## 開発に参加する方へ
+
+機体MODを設定と素材だけで作れる範囲を広げるため、COREでは共通処理に加え、標準の計器・表示ページ・機体系統の動作・共用素材もPRで受け付けます。最初の利用機体が1機でも提案できます。新しい機体本体は独立MODとして配布してください。[PRの判断基準と具体例](CONTRIBUTING.md)
+
+機体設定の例は[標準計器と後席表示](docs/Cockpit_Instruments.md)と[機体ごとの外部灯](docs/Exterior_Lights.md)を参照してください。

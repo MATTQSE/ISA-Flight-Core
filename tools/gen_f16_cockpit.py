@@ -49,10 +49,9 @@ def load():
 
 # ---------------------------------------------------------------- FlightGear's altimeter (FGData Instruments-3d)
 # Its drums are flat strips whose texture FlightGear scrolls (textranslate), which the game cannot: each is made a drum
-# of ten faces, a digit on each, turned a tenth of a turn a digit. The drum -> the value that turns it (None: still,
-# at the digit given: the barometric setting 29.92)
+# of ten faces, a digit on each, turned a tenth of a turn per digit. The gauge terms also drive the pressure window.
 ALTIMETER_DRUMS = {"drum-1": "alt_100", "drum-2": "alt_1000", "drum-3": "alt_10000",
-                   "drum-inhg-1": 2, "drum-inhg-2": 9, "drum-inhg-3": 9, "drum-inhg-4": 2}
+                   "drum-inhg-1": "qnh_001", "drum-inhg-2": "qnh_01", "drum-inhg-3": "qnh_1", "drum-inhg-4": "qnh_10"}
 # its flags, shown by FlightGear's select: hidden by sliding them behind the instrument
 ALTIMETER_FLAGS = {"negativ-flag": "alt_neg", "below-1000-flag": "alt_below1000", "below-10000-flag": "alt_below10000"}
 ALTIMETER_DROP = ("ingh-knob-left", "ingh-knob-right")   # FlightGear's unseen pick areas
@@ -96,6 +95,10 @@ def altimeter(pieces):
             p.faces = [(pts, [(min(max(u, 0.0), 1.0), min(max(v, 0.0), 1.0)) for u, v in uvs], two)
                        for pts, uvs, two in p.faces]
             out.append(p)
+            if p.name == "knob":
+                EXTRA_TERMS[p.name] = [{"value": GAUGE_VALUES.index("qnh_knob"), "slide": False,
+                                        "centre": _box_centre([p]), "axis": (0, 0.34202, -0.93969),
+                                        "in": [-492, 208], "out": [-5904, 2496]}]
             if p.name in ALTIMETER_FLAGS:
                 pts = p.faces[0][0]
                 normal = _unit(_cross(_sub(pts[1], pts[0]), _sub(pts[2], pts[0])))
@@ -133,22 +136,10 @@ def altimeter(pieces):
         drum = F.Piece(p.chain, p.texture, p.colour, p.alpha, faces, p.source, p.model)
         value = ALTIMETER_DRUMS[p.name]
         axis = _cross(n, up)     # turning by a about it takes the face of digit a / 36 to the front
-        if isinstance(value, str):
-            EXTRA_TERMS[p.name] = [{"value": GAUGE_VALUES.index(value), "slide": False, "centre": axis_point,
-                                    "axis": axis, "in": [0, 10], "out": [0, 360]}]
-        else:
-            drum.faces = [([_turn_about(q, axis_point, axis, math.radians(36 * value)) for q in pts], uvs, two)
-                          for pts, uvs, two in faces]
+        EXTRA_TERMS[p.name] = [{"value": GAUGE_VALUES.index(value), "slide": False, "centre": axis_point,
+                                "axis": axis, "in": [0, 10], "out": [0, 360]}]
         out.append(drum)
     return out
-
-
-def _turn_about(q, centre, axis, angle):
-    v = _sub(q, centre)
-    c, s = math.cos(angle), math.sin(angle)
-    a = _cross(axis, v)
-    d = _dot(axis, v)
-    return tuple(centre[i] + v[i] * c + a[i] * s + axis[i] * d * (1 - c) for i in range(3))
 
 
 EXTRA_TERMS = {}   # gauge object -> its terms, of what FlightGear moves otherwise than by rotate and translate
@@ -278,7 +269,7 @@ def materials():
         mat.use_nodes = True
         bsdf = mat.node_tree.nodes["Principled BSDF"]
         node = mat.node_tree.nodes.new("ShaderNodeTexImage")
-        node.image = bpy.data.images.load(os.path.join(G.ROOT, D.FOLDER, "Data", "F16C_Pit%d_BCR.png" % i))
+        node.image = bpy.data.images.load(os.fspath(G.f16_path(os.path.join(D.FOLDER, "Data", "F16C_Pit%d_BCR.png" % i))))
         node.image.alpha_mode = "CHANNEL_PACKED"
         mat.node_tree.links.new(node.outputs["Color"], bsdf.inputs["Base Color"])
         bsdf.inputs["Roughness"].default_value = 0.8
@@ -531,6 +522,9 @@ def switches():
             deepest = max(entry["slides"], key=abs)
             if 0 < abs(deepest) < 0.0015:
                 entry["slides"] = [v * 0.0015 / abs(deepest) for v in entry["slides"]]
+    # Keep the original switch id and pivot. Pull the standby indicator knob to cage it.
+    cage = out["DED_BRT"]
+    cage.update(pivot=cage["centre"], axis=(0.0, 0.25882, -0.96593), turns=[0.0, 0.0], slides=[0.0, 0.004])
     _cache["switches"] = out
     return out
 
@@ -572,7 +566,8 @@ def switch_prefab(number, sid):
 # ISA_FC_Gauges. The order of the values is that of ISA_FC_EGauge
 GAUGE_VALUES = ("kias", "mach", "rpm", "ftit", "noz", "fuel_fr", "fuel_al", "fuel_10", "fuel_100", "fuel_1000",
                 "fuel_10000", "fuel_100000", "flow_100", "flow_1000", "flow_10000", "roll", "pitch", "heading",
-                "alt", "alt_100", "alt_1000", "alt_10000", "alt_neg", "alt_below1000", "alt_below10000")
+                "alt", "alt_100", "alt_1000", "alt_10000", "alt_neg", "alt_below1000", "alt_below10000",
+                "qnh_001", "qnh_01", "qnh_1", "qnh_10", "qnh_knob", "standby_roll", "standby_pitch")
 # FlightGear's property -> (value, its lowest and highest)
 GAUGE_PROPERTIES = {
     "instrumentation/airspeed-indicator/indicated-speed-kt": ("kias", 0, 800),
@@ -591,6 +586,8 @@ GAUGE_PROPERTIES = {
     "f16/cockpit/fuel-flow-digit-4": ("flow_1000", 0, 10),
     "f16/cockpit/fuel-flow-digit-5": ("flow_10000", 0, 10),
     "orientation/roll-deg": ("roll", -180, 180),
+    "instrumentation/attitude-indicator[2]/indicated-roll-deg": ("standby_roll", -180, 180),
+    "instrumentation/attitude-indicator[2]/indicated-pitch-deg": ("standby_pitch", -90, 90),
     "orientation/pitch-deg": ("pitch", -90, 90),
     "instrumentation/magnetic-compass/indicated-heading-deg": ("heading", 0, 360),
     "instrumentation/altimeter/indicated-altitude-ft": ("alt", 0, 1000),    # the feet modulo 1000
@@ -605,7 +602,9 @@ GAUGES = [("asi.ac", ["ASI_face"]), ("asi.ac", ["ASI_mach-scale"]),
           ("adi.ac", ["ADI_sphere"]), ("adi.ac", ["ADI_bank-index"]), ("mag-compass.ac", ["ring"]),
           ("altimeter.ac", ["needle"])] + [
           ("altimeter.ac", [n]) for n in ("drum-1", "drum-2", "drum-3", "negativ-flag", "below-1000-flag",
-                                         "below-10000-flag")]
+                                         "below-10000-flag", "drum-inhg-1", "drum-inhg-2", "drum-inhg-3",
+                                         "drum-inhg-4", "knob")] + [
+          ("stdby-adi.ac", ["drum"]), ("stdby-adi.ac", ["bkg", "bank-index"])]
 # what FlightGear shows only with no power or with a navigation source, which the game has not: left out
 GAUGE_HIDDEN = [("adi.ac", n) for n in ("ADI_pitch-strg-bar", "ADI_yaw-steering-bar", "ADI_glide-slope-index",
                                         "ADI_gs-flag", "ADI_loc-flag", "ADI_off-flag", "ADI_aux-flag")] + [
@@ -616,6 +615,8 @@ GAUGE_PREFABS = SWITCH_PREFABS
 
 
 def gauge_name(model, objects):
+    if model == "stdby-adi.ac":
+        return "F16C_G_StandbyDrum" if objects[0] == "drum" else "F16C_G_StandbyBank"
     return "F16C_G_" + "".join(ch if ch.isalnum() else "_" for ch in objects[0])
 
 
@@ -643,7 +644,7 @@ def gauges():
             value, lo, hi = GAUGE_PROPERTIES[a.property]
             table = a.table()
             ins = [lo] + [x for x, _ in table if lo < x < hi] + [hi] if table else [lo, hi]
-            if not table and value in ("roll", "pitch"):
+            if not table and value in ("roll", "pitch", "standby_roll", "standby_pitch"):
                 ins = [lo, 0.0, hi]
             outs = []
             for v in ins:
@@ -664,6 +665,10 @@ def gauges():
                           "axis": axis_to_game(a.axis()), "in": [round(v, 5) for v in ins], "out": outs})
         if not terms:
             raise ValueError("no animation for the instrument %s" % objects)
+        # The background and its bank pointer have the same rotation. Apply it once to their shared mesh.
+        if model == "stdby-adi.ac" and len(objects) > 1:
+            assert len(terms) == 2 and terms[0] == terms[1]
+            terms = terms[:1]
         out.append({"name": gauge_name(model, objects), "pieces": own, "pivot": box, "terms": terms})
     return out
 

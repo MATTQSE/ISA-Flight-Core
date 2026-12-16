@@ -1,67 +1,20 @@
-//! Seats of an aircraft are taken and left directly: no door and no climbing animation is needed
-modded class SCR_GetInUserAction
+//! An aircraft uses direct boarding, except after a crash.
+modded class ISA_VC_SeatRules
 {
-	//------------------------------------------------------------------------------------------------
-	override bool CanBePerformedScript(IEntity user)
+	override bool Direct(IEntity vehicle)
 	{
-		ISA_FC_AircraftComponent plane = ISA_FC_Plane(GetOwner());
-		if (!plane)
-			return super.CanBePerformedScript(user);
-
-		BaseCompartmentSlot slot = GetCompartmentSlot();
-		ChimeraCharacter character = ChimeraCharacter.Cast(user);
-		if (!slot || !character || character.IsInVehicle() || plane.GetState().m_bCrashed)
-			return false;
-		if (slot.GetOccupant())
-		{
-			SetCannotPerformReason("#AR-UserAction_SeatOccupied");
-			return false;
-		}
-		return true;
+		return (vehicle && vehicle.FindComponent(ISA_FC_AircraftComponent)) || super.Direct(vehicle);
 	}
 
-	//------------------------------------------------------------------------------------------------
-	override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
+	override bool CanEnter(IEntity vehicle)
 	{
-		if (!ISA_FC_Plane(pOwnerEntity))
+		if (vehicle)
 		{
-			super.PerformAction(pOwnerEntity, pUserEntity);
-			return;
+			ISA_FC_AircraftComponent plane = ISA_FC_AircraftComponent.Cast(vehicle.FindComponent(ISA_FC_AircraftComponent));
+			if (plane && (!plane.GetState() || plane.GetState().m_bCrashed))
+				return false;
 		}
-		ChimeraCharacter character = ChimeraCharacter.Cast(pUserEntity);
-		BaseCompartmentSlot slot = GetCompartmentSlot();
-		if (!character || !slot)
-			return;
-		CompartmentAccessComponent access = character.GetCompartmentAccessComponent();
-		if (access)
-			access.GetInVehicle(pOwnerEntity, slot, true, -1, ECloseDoorAfterActions.INVALID, false);
-	}
-
-	//------------------------------------------------------------------------------------------------
-	protected ISA_FC_AircraftComponent ISA_FC_Plane(IEntity entity)
-	{
-		if (!entity)
-			return null;
-		return ISA_FC_AircraftComponent.Cast(entity.FindComponent(ISA_FC_AircraftComponent));
-	}
-}
-
-modded class SCR_GetOutAction
-{
-	//------------------------------------------------------------------------------------------------
-	override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
-	{
-		if (!pOwnerEntity || !pOwnerEntity.FindComponent(ISA_FC_AircraftComponent))
-		{
-			super.PerformAction(pOwnerEntity, pUserEntity);
-			return;
-		}
-		ChimeraCharacter character = ChimeraCharacter.Cast(pUserEntity);
-		if (!character)
-			return;
-		CompartmentAccessComponent access = character.GetCompartmentAccessComponent();
-		if (access)
-			access.GetOutVehicle(EGetOutType.TELEPORT, -1, ECloseDoorAfterActions.INVALID, false);
+		return super.CanEnter(vehicle);
 	}
 }
 

@@ -7,6 +7,7 @@ class ISA_FC_FlightModel
 
 	protected ref ISA_FC_AircraftData m_Data;
 	protected ref ISA_FC_Engine m_Engine;
+	protected float m_fEngineOffset;
 
 	// sums of one step
 	protected vector m_vForce;
@@ -21,6 +22,12 @@ class ISA_FC_FlightModel
 	{
 		m_Data = data;
 		m_Engine = ISA_FC_Engine.Create(data.m_Engine.m_eType);
+		if (data.m_Fx && data.m_Fx.m_aNozzles && data.m_Fx.m_aNozzles.Count() == 2)
+		{
+			vector a = data.m_Fx.m_aNozzles[0].m_vPosition;
+			vector b = data.m_Fx.m_aNozzles[1].m_vPosition;
+			m_fEngineOffset = Math.AbsFloat(a[0] - b[0]) * 0.5;
+		}
 		for (int i = 0; i < data.m_Gear.m_aWheels.Count(); i++)
 			m_aTouching.Insert(true);
 	}
@@ -80,11 +87,16 @@ class ISA_FC_FlightModel
 		StepAir(state, environment, pressure, alpha, beta);
 
 		state.m_fThrust = m_Engine.Step(state, m_Data.m_Engine, inputs.m_fThrottle, density, state.m_fMach, dt);
+		if (state.m_Twin)
+			state.m_Twin.Cabin(state, environment.m_fSeaLevel, dt);
 		ISA_FC_EngineData engine = m_Data.m_Engine;
 		if (engine.m_fReverseThrust > 0 && state.m_bOnGround && inputs.m_bAirbrake && speed > 15
 			&& state.m_eEngine == ISA_FC_EEngineState.RUNNING)
 			state.m_fThrust = -engine.m_fReverseThrust * engine.m_fThrustMilitary * engine.m_iCount;
 		m_vForce = m_vForce + state.m_vForward * state.m_fThrust;
+		// In local coordinates, the port engine pushes the nose to the right.
+		if (state.m_Twin && state.m_fThrust > 0)
+			m_fMomentYaw += (state.m_Twin.m_Left.m_fThrust - state.m_Twin.m_Right.m_fThrust) * m_fEngineOffset;
 
 		StepGear(state, inputs, environment, mass, dt);
 		if (state.m_bOnGround)
@@ -533,14 +545,7 @@ class ISA_FC_FlightModel
 		if (state.m_fGear < 0.95 || count == 0 || environment.m_aWheels.Count() < count)
 			return;
 
-		float foremost = 0;
-		float aftmost = 0;
-		for (int w = 0; w < count; w++)
-		{
-			foremost = Math.Max(foremost, WheelOffset(w)[2]);
-			aftmost = Math.Min(aftmost, WheelOffset(w)[2]);
-		}
-		float tightest = Math.Atan2(gear.m_fSteerLoad * ISA_FC_Math.GRAVITY * (foremost - aftmost), Math.Max(1, state.m_fSpeed * state.m_fSpeed));
+		float wheelbase = gear.Wheelbase();
 
 		float steered = 0;
 		bool holding = false;
@@ -596,15 +601,14 @@ class ISA_FC_FlightModel
 			ISA_FC_Wheel wheel = gear.m_aWheels[i];
 			if (wheel.m_fSteer != 0 && !state.m_bCrashed)
 			{
-				float fade = Math.Lerp(1, gear.m_fSteerAtSpeed, ISA_FC_Math.Share(state.m_fSpeed, 5, gear.m_fSteerFadeSpeed));
-				float most = Math.Min(wheel.m_fSteer * fade * Math.DEG2RAD, tightest);
+				float most = gear.SteeringLimit(wheel.m_fSteer, state.m_fSpeed, wheelbase);
 				float angle = Math.Clamp(inputs.m_fYaw, -1, 1) * most;
 				vector turned = ahead * Math.Cos(angle) + aside * Math.Sin(angle);
 				aside = aside * Math.Cos(angle) - ahead * Math.Sin(angle);
 				ahead = turned;
 				// the yaw rate of rolling without slip at this angle
 				holding = true;
-				steered = vector.Dot(velocity, state.m_vForward) * Math.Sin(angle) / Math.Cos(angle) / Math.Max(1, foremost - aftmost);
+				steered = vector.Dot(velocity, state.m_vForward) * Math.Sin(angle) / Math.Cos(angle) / Math.Max(1, wheelbase);
 				if (offset[2] < 0)
 					steered = -steered;
 			}
@@ -612,7 +616,7 @@ class ISA_FC_FlightModel
 			float brake = 0;
 			if (wheel.m_bBrake)
 			{
-				brake = Math.Clamp(inputs.m_fBrake, 0, 1);
+				brake = inputs.Pedal(wheel.m_vPosition[0]);
 				if (inputs.m_bParkingBrake)
 					brake = 1;
 			}

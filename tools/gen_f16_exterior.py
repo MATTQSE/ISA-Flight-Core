@@ -31,10 +31,12 @@ sys.path.insert(0, HERE)
 import f16_data as D  # noqa: E402
 import gen_f16_model as G  # noqa: E402
 import gen_f16_cockpit as C  # noqa: E402
+import gen_exhaust  # noqa: E402
 
 V = Vector
 ROOT = G.ROOT
 EXT = "ISA_FC_F16Ext"
+SEAL = "ISA_FC_F16Seal"
 SURFACES = [(name,) + D.EXTERIOR[name] for name in ("StabL", "StabR", "FlaperonL", "FlaperonR", "LefL", "LefR",
                                                      "Rudder") + tuple(D.EXT_GEAR) + tuple(D.EXT_NOZZLE) + tuple(D.EXT_ENGINE) + tuple(D.EXT_CANOPY)]
 GEAR = D.EXT_PARTS[0]
@@ -71,6 +73,8 @@ def gear_part(obj, low, high):
     if groups:
         return "Gear"
     if (low.y + high.y) * 0.5 > 3.0:
+        if high.z + D.EXT_LIFT < D.EXT_GEAR["NoseGear"][0][1] - .58:
+            return "NoseFork"
         return "NoseGear" if low.z < -0.95 else "Gear"
     if high.x > 0.6 or low.x < -0.6:
         return "MainGearR" if low.x + high.x > 0 else "MainGearL"
@@ -241,6 +245,9 @@ def textures(folder):
     rel = "%s/Data/%s.emat" % (D.FOLDER, EXT)
     G.write(rel, 'MatPBRBasic {\n BCRMap "%s"\n NMOMap "%s"\n}\n' % (bcr, nmo))
     G.write(rel + ".meta", A.plain_meta(G.guid(0xE846), rel, "EMATResourceClass"))
+    rel = "%s/Data/%s.emat" % (D.FOLDER, SEAL)
+    G.write(rel, "MatPBRBasic {\n Color 0.012 0.012 0.013 1\n RoughnessScale 0.65\n MetalnessScale 0\n}\n")
+    G.write(rel + ".meta", A.plain_meta(G.guid(0xE84A), rel, "EMATResourceClass"))
 
 
 def ext_material():
@@ -248,7 +255,7 @@ def ext_material():
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes["Principled BSDF"]
     node = mat.node_tree.nodes.new("ShaderNodeTexImage")
-    node.image = bpy.data.images.load(os.path.join(ROOT, D.FOLDER, "Data", "F16C_Ext_BCR.png"))
+    node.image = bpy.data.images.load(os.fspath(G.f16_path(os.path.join(D.FOLDER, "Data", "F16C_Ext_BCR.png"))))
     node.image.alpha_mode = "CHANNEL_PACKED"
     mat.node_tree.links.new(node.outputs["Color"], bsdf.inputs["Base Color"])
     mat.node_tree.links.new(node.outputs["Alpha"], bsdf.inputs["Roughness"])
@@ -421,6 +428,20 @@ RIDDEN = {"throttle.ac": "Throttle", "rudder_pedals.ac": None}
 PEDAL_OBJECTS = {"PedalL": "LHPedal", "PedalR": "RHPedal"}
 
 
+EXHAUST = "ISA_FC_Exhaust"
+
+
+def exhaust_mesh(part, at=(0, 0, 0)):
+    # Convert Blender's right/forward/up corners to the shared exporter convention.
+    points, polygons, uv = gen_exhaust.geometry("F16C", part)
+    mesh = G.Mesh(part)
+    for polygon in polygons:
+        order = polygon[::-1]
+        mesh.face([V((points[i][0], points[i][2], points[i][1])) + V(at) for i in order],
+                  EXHAUST, [uv[i] for i in order], smooth=part == "PetalFlap" and uv[order[0]][0] < .25 and uv[order[0]][1] > .75)
+    return mesh
+
+
 def build(model):
     body = G.Mesh("F16C")
     parts = {name: G.Mesh(name, hinge) for name, hinge, _, _ in SURFACES}
@@ -428,6 +449,8 @@ def build(model):
     gear, rail = G.Mesh("Gear"), G.Mesh("Rail")
     for name, (what, faces) in model.items():
         mat = G.CANOPY_GOLD if name in GLASS else EXT
+        if name == SEAL + "_" + what:
+            mat = SEAL
         for points, uvs, smooth in faces:
             if what == "Gear":
                 gear.face(points, mat, uvs, smooth)
@@ -439,6 +462,9 @@ def build(model):
                 body.face(points, mat, uvs, smooth)
     SWITCHES[:] = cockpit(body)
     engine_inside(body, parts)
+    for name in D.EXT_NOZZLE:
+        parts[name] = exhaust_mesh(name)
+    body.faces.sort(key=lambda face: face[1] == SEAL)  # keep the existing cockpit material slots
     return body, parts, gear, rail
 
 
@@ -478,7 +504,11 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials = G.new_materials()
     materials[EXT] = ext_material()
-    G.MATERIALS = G.MATERIALS + (EXT,) + C.PAGES
+    materials[SEAL] = bpy.data.materials.new(SEAL)
+    materials[SEAL].diffuse_color = (0.012, 0.012, 0.013, 1)
+    materials[SEAL].roughness = 0.65
+    materials[EXHAUST] = bpy.data.materials.new(EXHAUST)
+    G.MATERIALS = G.MATERIALS + (EXT,) + C.PAGES + (SEAL, EXHAUST)
     ATLAS.append(C.Atlas(C.load()[0]))
     C.textures(ATLAS[0])
     materials.update(C.materials())
@@ -510,7 +540,11 @@ def main():
             if take(piece):
                 C.add(meshes[name], ATLAS[0], piece, hinge[name])
         G.settings(number[name], "F16C_" + name, G.export(meshes[name], materials, "F16C_" + name))
-    G.export_parked(meshes, materials)
+    liner = exhaust_mesh("Liner")
+    G.settings(57, "F16C_Liner", G.export(liner, materials, "F16C_Liner"))
+    parked = G.parked(meshes)
+    parked.faces.extend(exhaust_mesh("Liner", (0, D.NOZZLE_CENTRE, -5.205)).faces)
+    G.settings(D.PARKED, "F16C_Parked", G.export(parked, materials, "F16C_Parked"), "ISA_FC_ParkedParts")
     if len(args) > 2:
         meshes["Rail"], meshes["Pylon"] = rail, pylon()
         previews(body, meshes, materials, args[2])

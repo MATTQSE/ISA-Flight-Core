@@ -28,6 +28,9 @@ class ISA_FC_AircraftComponent : ScriptComponent
 	protected static const int FLAG_HOOK = 32768;
 	protected static const int FLAG_CANOPY = 65536;
 	protected static const int FLAG_PROBE = 131072;
+	protected static const int FLAG_SWEEP = 262144;
+	protected static const int FLAG_GEAR_TRAVEL = 33554432;
+	protected static const int FLAG_DISPLAY_OFF = 1073741824;
 
 	protected static const float SEND_TIME = 0.05;    // [s] between the states sent
 
@@ -46,11 +49,17 @@ class ISA_FC_AircraftComponent : ScriptComponent
 	protected ref ISA_FC_AircraftData m_Data;
 	protected ref ISA_FC_FlightModel m_Model;
 	protected ref ISA_FC_State m_State = new ISA_FC_State();
+	protected ISA_FC_TwinSystemsComponent m_TwinComponent;
 	protected ref ISA_FC_Inputs m_Inputs = new ISA_FC_Inputs();
 	protected ref ISA_FC_Environment m_Environment = new ISA_FC_Environment();
 	protected ref array<IEntity> m_aOwn = {};      // what the rays pass by (Own)
 	protected float m_fOwnTime = -10000;           // [ms] when it was gathered
 	protected ref ISA_FC_PilotController m_Controller;
+	protected ref ISA_FC_Cockpit m_ObserverPanel;
+	protected ref ISA_FC_ObserverPanel m_ObserverControls;
+	protected BaseCompartmentSlot m_ObserverSlot;
+	// View selection is local. It must never move the character or reserve the second compartment.
+	protected bool m_bSoloRear;
 	protected ref array<int> m_aSwitchStates = {};
 	protected ref ISA_FC_Avionics m_Avionics;
 
@@ -60,7 +69,7 @@ class ISA_FC_AircraftComponent : ScriptComponent
 	protected ref array<int> m_aSignals = {};
 
 	protected float m_fRest;              // time not yet stepped
-	protected float m_fSendWait;
+	protected float m_fSendElapsed = SEND_TIME;
 	protected float m_fSilent = 1000;     // server: since the last word of the pilot
 	protected float m_fStill;             // how long she has been parked and quiet
 	protected ref ISA_FC_Lights m_Lights;
@@ -100,6 +109,8 @@ class ISA_FC_AircraftComponent : ScriptComponent
 
 	// a copy: where the last word put her
 	protected bool m_bHasTarget;
+	protected bool m_bReceivedInstruments;
+	protected int m_iInitialNozzles;
 	protected vector m_vTargetPosition;
 	protected vector m_vTargetForward;
 	protected vector m_vTargetUp;
@@ -193,6 +204,17 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		m_Rpl = RplComponent.Cast(owner.FindComponent(RplComponent));
 		m_Compartments = BaseCompartmentManagerComponent.Cast(owner.FindComponent(BaseCompartmentManagerComponent));
 		m_Signals = SignalsManagerComponent.Cast(owner.FindComponent(SignalsManagerComponent));
+		if (m_Compartments && m_Data.m_Cockpit && !m_Data.m_Cockpit.m_sObserverSlot.IsEmpty())
+			m_ObserverSlot = m_Compartments.FindCompartmentByName(m_Data.m_Cockpit.m_sObserverSlot);
+		if (m_Data.m_Engine.m_iCount == 2)
+		{
+			m_TwinComponent = ISA_FC_TwinSystemsComponent.Cast(owner.FindComponent(ISA_FC_TwinSystemsComponent));
+			if (m_TwinComponent)
+			{
+				m_State.m_Twin = m_TwinComponent.m_Systems;
+				if (m_iInitialNozzles) ISA_FC_FlightFrame.RestoreNozzles(m_State, m_iInitialNozzles);
+			}
+		}
 		m_Model = new ISA_FC_FlightModel(m_Data);
 
 		for (int i = 0; i < m_Data.m_Gear.m_aWheels.Count(); i++)
@@ -234,8 +256,12 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		if (!System.IsConsoleApp())
 		{
 			m_Audio = new ISA_FC_Audio(owner);
+			if (m_State.m_Twin)
+				m_Audio.ConnectEngines(owner);
 			m_Effects = new ISA_FC_Effects(m_Data);
 			m_Lights = new ISA_FC_Lights();
+			m_Lights.m_sPresentationId = m_Data.m_sPresentationId;
+			m_Lights.m_aLayout = m_Data.m_aLights;
 		}
 	}
 
@@ -250,6 +276,7 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		if (m_Controller)
 			m_Controller.Deactivate();
 		m_Controller = null;
+		CloseObserverPanel();
 		if (m_Audio)
 			m_Audio.Stop();
 		if (m_Effects)
@@ -282,17 +309,79 @@ class ISA_FC_AircraftComponent : ScriptComponent
 
 	IEntity GetPilot()
 	{
-		if (!m_Compartments)
-			return null;
-		BaseCompartmentSlot slot = m_Compartments.FindCompartmentByName(PILOT_SLOT);
-		if (!slot)
-			return null;
-		return slot.GetOccupant();
+		return ISA_VC_Crew.Occupant(m_Compartments, PILOT_SLOT);
+	}
+
+	bool IsObserver(IEntity person)
+	{
+		return m_ObserverSlot && person && m_ObserverSlot.GetOccupant() == person;
+	}
+
+	bool SoloRear()
+	{
+		return m_bSoloRear;
+	}
+
+	bool CanViewRear()
+	{
+		if (!m_Controller || !m_ObserverSlot || m_ObserverSlot.GetOccupant() || m_State.m_bCrashed)
+			return false;
+		ISA_FC_CockpitData layout = m_Data.m_Cockpit;
+		return layout.m_vObserverEye != vector.Zero && layout.m_aObserverSwitches && !layout.m_aObserverSwitches.IsEmpty() && IsLocalPilot(GetPilot());
+	}
+
+	bool RearView(IEntity person)
+	{
+		return IsObserver(person) || (m_bSoloRear && person && person == GetPilot() && !m_ObserverSlot.GetOccupant());
+	}
+
+	bool SwitchSeat()
+	{
+		if (!CanViewRear())
+			return false;
+		if (!m_bSoloRear)
+		{
+			OpenObserverPanel();
+			if (!m_ObserverPanel.IsValid() || !m_ObserverControls)
+			{
+				CloseObserverPanel();
+				return false;
+			}
+		}
+		SetSoloRear(!m_bSoloRear);
+		return true;
+	}
+
+	protected void SetSoloRear(bool rear)
+	{
+		if (m_bSoloRear == rear) return;
+		m_bSoloRear = rear;
+		ISA_FC_CockpitMenu.Shut();
+		if (m_Controller)
+			m_Controller.SeatChanged();
+		if (!rear && m_ObserverPanel)
+		{
+			m_ObserverPanel.Show(false);
+			if (m_ObserverControls) m_ObserverControls.Suspend();
+		}
+	}
+
+	protected void OpenObserverPanel()
+	{
+		if (m_ObserverPanel) return;
+		IEntity owner = GetOwner();
+		ISA_FC_CockpitData layout = m_Data.m_Cockpit;
+		m_ObserverPanel = new ISA_FC_Cockpit(owner, layout, owner.GetOrigin(), true);
+		if (m_ObserverPanel.IsValid() && layout.m_aObserverSwitches && !layout.m_aObserverSwitches.IsEmpty())
+		{
+			ISA_FC_DisplayStation station = m_ObserverPanel.GetMfd().Station();
+			if (station) m_ObserverControls = new ISA_FC_ObserverPanel(this, station);
+		}
 	}
 
 	protected bool IsLocalPilot(IEntity pilot)
 	{
-		return pilot && !System.IsConsoleApp() && SCR_PlayerController.GetLocalControlledEntity() == pilot;
+		return ISA_VC_Crew.IsLocal(pilot);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -305,6 +394,18 @@ class ISA_FC_AircraftComponent : ScriptComponent
 
 		IEntity pilot = GetPilot();
 		bool mine = IsLocalPilot(pilot);
+		if (m_ObserverSlot && !System.IsConsoleApp())
+		{
+			IEntity passenger = m_ObserverSlot.GetOccupant();
+			// Retain local rear instruments on a solo round trip, never across a crew change.
+			if (m_ObserverPanel && (mine != (m_Controller != null) || (mine && (passenger || m_State.m_bCrashed))))
+				CloseObserverPanel();
+			if (!mine)
+			{
+				if (IsLocalPilot(passenger)) OpenObserverPanel();
+				else if (m_ObserverPanel) CloseObserverPanel();
+			}
+		}
 		UpdateController(mine);
 
 		bool server = IsServer();
@@ -353,6 +454,8 @@ class ISA_FC_AircraftComponent : ScriptComponent
 			Derive(owner, timeSlice);
 		}
 
+		if (mine && m_Avionics && m_ObserverSlot)
+			m_State.m_bPanelOff = !m_Avionics.m_bMfdPower;
 		Send(owner, mine, simulates, timeSlice);
 		PublishSignals();
 		ShowParts(owner);
@@ -362,9 +465,11 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		if (m_Audio)
 		{
 			bool seated = false;
-			if (m_Controller)
+			if (m_ObserverPanel && (!m_Controller || m_bSoloRear))
+				seated = ObserverInside();
+			else if (m_Controller)
 				seated = m_Controller.Seated();
-			m_Audio.Update(owner, m_State, m_Inputs, m_Data, seated, IsLocalPilot(pilot), timeSlice);
+			m_Audio.Update(owner, m_State, m_Inputs, m_Data, seated, mine || m_ObserverPanel != null, timeSlice);
 		}
 		if (m_Effects)
 			m_Effects.Update(owner, m_State, m_Data);
@@ -399,11 +504,55 @@ class ISA_FC_AircraftComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected bool ObserverInside()
+	{
+		CameraBase camera = GetGame().GetCameraManager().CurrentCamera();
+		IEntity passenger = m_ObserverSlot.GetOccupant();
+		if (!camera || (!m_bSoloRear && !passenger))
+			return false;
+		vector eye = m_Data.m_Cockpit.m_vObserverEye;
+		if (eye != vector.Zero)
+		{
+			// A moving aircraft can be several metres ahead of the camera's world position.
+			if (ISA_FC_PilotController.s_EyeIn == GetOwner() && ISA_FC_Sensor.Now() - ISA_FC_PilotController.s_fEyeTold < 0.25
+				&& vector.Distance(ISA_FC_PilotController.s_vEyeThere, eye) < 0.9)
+				return true;
+			return vector.Distance(camera.GetOrigin(), GetOwner().CoordToParent(eye)) < 0.9;
+		}
+		return vector.Distance(camera.GetOrigin(), passenger.GetOrigin()) < 1.8;
+	}
+
 	//! The instruments are drawn after everything has moved
 	override void EOnPostFrame(IEntity owner, float timeSlice)
 	{
 		if (m_Controller)
 			m_Controller.DrawInstruments();
+		if (m_ObserverControls)
+			m_ObserverControls.UpdateSystems(m_State);
+		if (m_ObserverPanel && m_ObserverPanel.IsValid() && (!m_Controller || m_bSoloRear))
+		{
+			bool inside = ObserverInside();
+			m_ObserverPanel.Show(inside);
+			if (m_ObserverControls)
+				m_ObserverControls.Update(inside);
+			if (inside)
+			{
+				BaseWorld world = owner.GetWorld();
+				float sea = ISA_VC_Environment.SeaLevel(world);
+				m_ObserverPanel.Draw(m_State, m_Inputs, m_Data, owner.GetOrigin(), sea, null, null);
+			}
+		}
+	}
+
+	protected void CloseObserverPanel()
+	{
+		SetSoloRear(false);
+		if (m_ObserverControls)
+			m_ObserverControls.Delete();
+		m_ObserverControls = null;
+		if (m_ObserverPanel)
+			m_ObserverPanel.Delete();
+		m_ObserverPanel = null;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -422,9 +571,14 @@ class ISA_FC_AircraftComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! A copy does not run the flight model: what sound, flame and vapour need is worked out from what is told
+	//! Retain the original measurements on a copy. Only older frames need an estimate.
 	protected void Derive(IEntity owner, float dt)
 	{
+		if (m_State.m_Twin)
+			m_State.m_fFuelRate = m_State.m_Twin.m_Left.m_fFuelRate + m_State.m_Twin.m_Right.m_fFuelRate;
+		if (m_bHasTarget && m_bReceivedInstruments)
+			return;
+
 		float density, sound;
 		ISA_FC_Math.Atmosphere(m_State.m_vPosition[1] - ISA_FC_Sensor.SeaLevel(owner.GetWorld()), density, sound);
 		m_State.m_fMach = m_State.m_fSpeed / Math.Max(1, sound);
@@ -436,7 +590,10 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		if (m_State.m_eEngine == ISA_FC_EEngineState.RUNNING && engine.m_fThrustAfterburner > 0
 			&& m_Inputs.m_fThrottle > detent + 0.005 && m_State.m_fRpm > 0.95)
 			burner = engine.m_fAfterburnerLeast + (1 - engine.m_fAfterburnerLeast) * ISA_FC_Math.Share(m_Inputs.m_fThrottle, detent, 1);
-		m_State.m_fAfterburner = ISA_FC_Math.Lag(m_State.m_fAfterburner, burner, engine.m_fAfterburnerTime, dt);
+		if (m_State.m_Twin)
+			m_State.m_fAfterburner = Math.Max(m_State.m_Twin.m_Left.m_fAfterburner, m_State.m_Twin.m_Right.m_fAfterburner);
+		else
+			m_State.m_fAfterburner = ISA_FC_Math.Lag(m_State.m_fAfterburner, burner, engine.m_fAfterburnerTime, dt);
 
 		if (m_State.m_bOnGround || m_State.m_fSpeed < 30)
 		{
@@ -552,7 +709,10 @@ class ISA_FC_AircraftComponent : ScriptComponent
 
 	void ToggleEngine()
 	{
-		ISA_FC_Engine.Toggle(m_State);
+		if (m_State.m_Twin)
+			m_State.m_Twin.ToggleBoth(m_State);
+		else
+			ISA_FC_Engine.Toggle(m_State);
 		m_fStill = 0;
 	}
 
@@ -807,18 +967,17 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		if (!m_bHasTarget)
 			return;
 
-		m_vTargetPosition = m_vTargetPosition + m_State.m_vVelocity * timeSlice;
-		float share = Math.Min(1, timeSlice * 8);
-		vector gap = m_vTargetPosition - m_State.m_vPosition;
-		if (gap.LengthSq() > SNAP * SNAP)
+		m_vTargetPosition = ISA_VC_Motion.Predict(m_vTargetPosition, m_State.m_vVelocity, timeSlice);
+		float share = ISA_VC_Motion.Blend(m_State.m_vPosition, m_vTargetPosition, timeSlice, SNAP);
+		if (share >= 1)
 		{
 			m_State.m_vPosition = m_vTargetPosition;
 			m_State.Orient(m_vTargetForward, m_vTargetUp);
 		}
 		else
 		{
-			m_State.m_vPosition = m_State.m_vPosition + m_State.m_vVelocity * timeSlice;
-			gap = m_vTargetPosition - m_State.m_vPosition;
+			m_State.m_vPosition = ISA_VC_Motion.Predict(m_State.m_vPosition, m_State.m_vVelocity, timeSlice);
+			vector gap = m_vTargetPosition - m_State.m_vPosition;
 			m_State.m_vPosition = m_State.m_vPosition + gap * share;
 			m_State.Orient(m_State.m_vForward + (m_vTargetForward - m_State.m_vForward) * share,
 				m_State.m_vUp + (m_vTargetUp - m_State.m_vUp) * share);
@@ -842,12 +1001,25 @@ class ISA_FC_AircraftComponent : ScriptComponent
 			flags |= FLAG_ON_GROUND;
 		flags |= m_Inputs.m_iFlaps * FLAG_FLAPS;
 		flags |= m_Inputs.m_iLights * FLAG_LIGHTS;
-		if (m_Inputs.m_bHook || m_State.m_fHook > 0.5)
+		if (m_Inputs.m_bHook)
 			flags |= FLAG_HOOK;
-		if (m_State.m_fCanopy > 0.5)
+		if (m_Inputs.m_bCanopy)
 			flags |= FLAG_CANOPY;
-		if (m_State.m_fProbe > 0.5)
+		if (m_Inputs.m_bProbe)
 			flags |= FLAG_PROBE;
+		// Bits 18..24 and 25..29 carry the moving geometry to passengers and late joiners.
+		if (m_ObserverSlot || (m_Data && m_Data.m_aParts && !m_Data.m_aParts.IsEmpty()))
+		{
+			int swept = Math.Round(Math.Clamp(m_State.m_fSweep, 0, 1) * 127);
+			// Zero represents a leg at its commanded end, as in an older snapshot.
+			int travel = Math.Round(Math.Clamp(m_State.m_fGear, 0, 1) * 31);
+			if (m_Inputs.m_bGearDown)
+				travel = 31 - travel;
+			flags |= (swept * FLAG_SWEEP) | (travel * FLAG_GEAR_TRAVEL);
+		}
+		// Observer displays are independent of wing geometry.
+		if (m_State.m_bPanelOff)
+			flags |= FLAG_DISPLAY_OFF;
 		return flags;
 	}
 
@@ -872,7 +1044,6 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		if (!m_Rpl)
 			return;
 
-		m_fSendWait -= timeSlice;
 		bool server = IsServer();
 
 		if (server)
@@ -886,48 +1057,52 @@ class ISA_FC_AircraftComponent : ScriptComponent
 			}
 		}
 
-		if (!simulates || m_fSendWait > 0 || m_fStill > 3)
+		if (!ISA_VC_Motion.Due(m_fSendElapsed, timeSlice, SEND_TIME, simulates && m_fStill <= 3))
 			return;
-		m_fSendWait = SEND_TIME;
 
+		if (m_TwinComponent && simulates)
+			m_TwinComponent.Send(server, m_Rpl.Id());
 		vector rates = Vector(m_State.m_fPitchRate, m_State.m_fYawRate, m_State.m_fRollRate);
 		vector engine = Vector(m_Inputs.m_fThrottle, m_State.m_fRpm, m_State.m_fFuel);
+		array<int> frame = {};
+		ISA_FC_FlightFrame.Pack(frame, Flags(), m_Inputs, m_State);
 
 		if (server)
 		{
-			Rpc(RpcDo_State, m_State.m_vPosition, m_State.m_vVelocity, m_State.m_vForward, m_State.m_vUp, rates, engine, Flags());
+			Rpc(RpcDo_State, m_State.m_vPosition, m_State.m_vVelocity, m_State.m_vForward, m_State.m_vUp, rates, engine, frame);
 		}
 		else if (mine)
 		{
 			SCR_PlayerController controller = SCR_PlayerController.Cast(GetGame().GetPlayerController());
 			if (controller)
-				controller.ISA_FC_SendState(m_Rpl.Id(), m_State.m_vPosition, m_State.m_vVelocity, m_State.m_vForward, m_State.m_vUp, rates, engine, Flags());
+				controller.ISA_FC_SendState(m_Rpl.Id(), m_State.m_vPosition, m_State.m_vVelocity, m_State.m_vForward, m_State.m_vUp, rates, engine, frame);
 		}
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! Server: word from the pilot
-	void ReceiveFromPilot(vector position, vector velocity, vector forward, vector up, vector rates, vector engine, int flags)
+	void ReceiveFromPilot(vector position, vector velocity, vector forward, vector up, vector rates, vector engine, array<int> frame)
 	{
-		if (Stale(position))
+		if (!ISA_FC_FlightFrame.Valid(frame) || Stale(position))
 			return;
 		m_fSilent = 0;
 		m_fStill = 0;
-		Apply(position, velocity, forward, up, rates, engine, flags);
-		Rpc(RpcDo_State, position, velocity, forward, up, rates, engine, flags);
+		Apply(position, velocity, forward, up, rates, engine, frame);
+		Rpc(RpcDo_State, position, velocity, forward, up, rates, engine, frame);
 	}
 
 	[RplRpc(RplChannel.Unreliable, RplRcver.Broadcast)]
-	protected void RpcDo_State(vector position, vector velocity, vector forward, vector up, vector rates, vector engine, int flags)
+	protected void RpcDo_State(vector position, vector velocity, vector forward, vector up, vector rates, vector engine, array<int> frame)
 	{
 		// the pilot knows better than what comes back to them
-		if (IsLocalPilot(GetPilot()) || Stale(position))
+		if (!ISA_FC_FlightFrame.Valid(frame) || IsLocalPilot(GetPilot()) || Stale(position))
 			return;
-		Apply(position, velocity, forward, up, rates, engine, flags);
+		Apply(position, velocity, forward, up, rates, engine, frame);
 	}
 
-	protected void Apply(vector position, vector velocity, vector forward, vector up, vector rates, vector engine, int flags)
+	protected void Apply(vector position, vector velocity, vector forward, vector up, vector rates, vector engine, array<int> frame)
 	{
+		int flags = frame[0];
 		m_bHasTarget = true;
 		m_vTargetPosition = position;
 		m_vTargetForward = forward;
@@ -941,11 +1116,17 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		m_State.m_fFuel = engine[2];
 		Unpack(flags);
 		m_State.m_fSpeed = velocity.Length();
-		// a copy does not run the systems: they stand where they are ordered
-		m_State.m_fGear = 0;
+		// RplLoad can run before OnPostInit. Decoding must not depend on the aircraft config.
+		int sweepValue = (flags / FLAG_SWEEP) & 127;
+		m_State.m_fSweep = sweepValue / 127.0;
+		int travel = (flags / FLAG_GEAR_TRAVEL) & 31;
 		if (m_Inputs.m_bGearDown)
-			m_State.m_fGear = 1;
-		m_State.m_fFlaps = m_Inputs.m_iFlaps * 0.5;
+			travel = 31 - travel;
+		m_State.m_fGear = travel / 31.0;
+		m_State.m_bPanelOff = (flags & FLAG_DISPLAY_OFF) != 0;
+		m_bReceivedInstruments = ISA_FC_FlightFrame.Restore(frame, m_Inputs, m_State);
+		if (m_bReceivedInstruments) return;
+		if (frame.Count() == 1) m_State.m_fFlaps = m_Inputs.m_iFlaps * 0.5;
 		m_State.m_fHook = 0;
 		if (m_Inputs.m_bHook)
 			m_State.m_fHook = 1;
@@ -955,6 +1136,7 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		m_State.m_fProbe = 0;
 		if (m_Inputs.m_bProbe)
 			m_State.m_fProbe = 1;
+		if (frame.Count() == 3) return;
 		m_State.m_fAirbrake = 0;
 		if (m_Inputs.m_bAirbrake)
 			m_State.m_fAirbrake = 1;
@@ -973,7 +1155,14 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		writer.WriteVector(m_State.m_vForward);
 		writer.WriteVector(m_State.m_vUp);
 		writer.WriteVector(Vector(m_Inputs.m_fThrottle, m_State.m_fRpm, m_State.m_fFuel));
-		writer.WriteInt(Flags());
+		// The first three sign bits announce controls, instruments and nozzle travel respectively.
+		array<int> frame = {};
+		ISA_FC_FlightFrame.Pack(frame, Flags(), m_Inputs, m_State);
+		writer.WriteInt(~frame[0]);
+		writer.WriteInt(~frame[1]);
+		writer.WriteInt(~frame[2]);
+		for (int word = 3; word < frame.Count(); word++)
+			writer.WriteInt(frame[word]);
 		// not yet set up: nothing worth taking over
 		writer.WriteBool(m_bPlaced);
 		writer.WriteInt(m_iDamage);
@@ -993,10 +1182,41 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		reader.ReadVector(up);
 		reader.ReadVector(engine);
 		reader.ReadInt(flags);
+		array<int> frame = {};
+		if (flags < 0)
+		{
+			frame.Insert(~flags);
+			int controls;
+			reader.ReadInt(controls);
+			int count = 3;
+			if (controls < 0)
+			{
+				controls = ~controls;
+				count = ISA_FC_FlightFrame.INSTRUMENT_WORDS;
+			}
+			frame.Insert(controls);
+			for (int word = 2; word < count; word++)
+			{
+				int value;
+				reader.ReadInt(value);
+				if (word == 2 && count == ISA_FC_FlightFrame.INSTRUMENT_WORDS && value < 0)
+				{
+					value = ~value;
+					count = ISA_FC_FlightFrame.WORDS;
+				}
+				frame.Insert(value);
+			}
+		}
+		else
+			frame.Insert(flags);
 		reader.ReadBool(placed);
 		reader.ReadInt(m_iDamage);
 		if (placed)
-			Apply(position, velocity, forward, up, vector.Zero, engine, flags);
+		{
+			// The twin component may not be attached until OnPostInit.
+			if (!m_State.m_Twin && frame.Count() == ISA_FC_FlightFrame.WORDS) m_iInitialNozzles = frame[7];
+			Apply(position, velocity, forward, up, vector.Zero, engine, frame);
+		}
 		// one who joins late sees the wreck burn, not blow up again
 		m_bBlown = m_bShotDown || m_State.m_bCrashed;
 		return true;
@@ -1027,7 +1247,16 @@ class ISA_FC_AircraftComponent : ScriptComponent
 			m_Airframe.Build(owner, m_Data.m_aParts);
 		}
 		m_Airframe.Update(owner, m_Data.m_Gear, m_Environment, m_State, m_Inputs,
-			ISA_FC_Engine.Nozzle(m_State, m_Data.m_Engine.m_fIdleRpm));
+			ISA_FC_Engine.Nozzle(m_State, m_Data.m_Engine.m_fIdleRpm), m_Data.m_Engine.m_fIdleRpm);
+		if (m_Data.m_Cockpit && !m_Data.m_Cockpit.m_sLampSheet.IsEmpty())
+		{
+			ISA_FC_DisplayStation station;
+			if (m_ObserverControls && (!m_Controller || m_bSoloRear))
+				station = m_ObserverPanel.GetMfd().Station();
+			else if (m_Controller)
+				station = m_Controller.Station();
+			m_Airframe.ShowLegends(m_Data.m_Cockpit, station);
+		}
 	}
 
 	//! The weapons seen on their stations, with their racks
@@ -1490,15 +1719,11 @@ class ISA_FC_AircraftComponent : ScriptComponent
 	{
 		if (!IsServer() || m_bShotDown || damage <= 0)
 			return;
-		m_fHealth -= damage;
+		m_fHealth = ISA_VC_Condition.Remaining(m_fHealth, damage);
 		m_fStill = 0;
 		if (m_fHealth > 0)
 		{
-			int stage = 0;
-			if (m_fHealth < m_Data.m_Structure.m_fHitPoints * BURNING)
-				stage = 2;
-			else if (m_fHealth < m_Data.m_Structure.m_fHitPoints * SMOKING)
-				stage = 1;
+			int stage = ISA_VC_Condition.Stage(m_fHealth, m_Data.m_Structure.m_fHitPoints, SMOKING, BURNING);
 			if (stage != m_iDamage)
 			{
 				m_iDamage = stage;

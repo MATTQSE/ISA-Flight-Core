@@ -2,22 +2,37 @@
 modded class SCR_PlayerController
 {
 	//------------------------------------------------------------------------------------------------
-	void ISA_FC_SendState(RplId aircraft, vector position, vector velocity, vector forward, vector up, vector rates, vector engine, int flags)
+	void ISA_FC_SendTwin(RplId aircraft, int settings, vector left, vector right, vector meters)
 	{
-		Rpc(ISA_FC_RpcAsk_State, aircraft, position, velocity, forward, up, rates, engine, flags);
+		Rpc(ISA_FC_RpcAsk_Twin, aircraft, settings, left, right, meters);
 	}
 
 	[RplRpc(RplChannel.Unreliable, RplRcver.Server)]
-	protected void ISA_FC_RpcAsk_State(RplId aircraft, vector position, vector velocity, vector forward, vector up, vector rates, vector engine, int flags)
+	protected void ISA_FC_RpcAsk_Twin(RplId aircraft, int settings, vector left, vector right, vector meters)
 	{
-		RplComponent rpl = RplComponent.Cast(Replication.FindItem(aircraft));
-		if (!rpl || !rpl.GetEntity())
+		if (!GetControlledEntity())
 			return;
-		ISA_FC_AircraftComponent plane = ISA_FC_AircraftComponent.Cast(rpl.GetEntity().FindComponent(ISA_FC_AircraftComponent));
-		// only the one in the pilot seat moves her
-		if (!plane || plane.GetPilot() != GetControlledEntity())
+		ISA_FC_AircraftComponent plane = ISA_FC_Flown(aircraft);
+		if (!plane || !plane.GetState().m_Twin)
 			return;
-		plane.ReceiveFromPilot(position, velocity, forward, up, rates, engine, flags);
+		ISA_FC_TwinSystemsComponent twin = ISA_FC_TwinSystemsComponent.Cast(plane.GetOwner().FindComponent(ISA_FC_TwinSystemsComponent));
+		if (twin)
+			twin.ReceiveFromPilot(settings, left, right, meters);
+	}
+
+	void ISA_FC_SendState(RplId aircraft, vector position, vector velocity, vector forward, vector up, vector rates, vector engine, array<int> frame)
+	{
+		Rpc(ISA_FC_RpcAsk_State, aircraft, position, velocity, forward, up, rates, engine, frame);
+	}
+
+	[RplRpc(RplChannel.Unreliable, RplRcver.Server)]
+	protected void ISA_FC_RpcAsk_State(RplId aircraft, vector position, vector velocity, vector forward, vector up, vector rates, vector engine, array<int> frame)
+	{
+		if (!GetControlledEntity() || !ISA_FC_FlightFrame.Valid(frame))
+			return;
+		ISA_FC_AircraftComponent plane = ISA_FC_Flown(aircraft);
+		if (plane)
+			plane.ReceiveFromPilot(position, velocity, forward, up, rates, engine, frame);
 	}
 
 	//------------------------------------------------------------------------------------------------
