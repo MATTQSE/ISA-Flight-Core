@@ -65,18 +65,16 @@ class ISA_FC_Hud
 
 	protected ISA_FC_Avionics m_Avionics;
 	protected bool m_bLanding;
-	protected ref ISA_FC_DisplayText m_Stroke;
+	protected bool m_Stroke;
 	protected float m_fReference = 1;
-	protected float m_fOutline;
-	protected int m_iBacking;
 
 	void UseStrokeDisplay()
 	{
-		m_Stroke = new ISA_FC_DisplayText();
+		m_Stroke = true;
 	}
 	protected int m_iColour = COLOUR;
 	protected bool m_bCombiner;      // seen through the cockpit's glass
-	static bool s_bHelmet = true;                    // the helmet's sight on: the HMCS knob, and Insert with the panels
+	static bool s_bHelmet = true;                    // helmet display controlled by the HMCS knob
 	static float s_fHelmetBright = 1;                // the HMCS knob's brightness, 1/3 to 1
 	protected static const float HMCS_BLANK = 12;   // [deg] off the nose the helmet's symbols show: over the HUD they blank
 	protected float m_fFit = 1;      // the fixed layout in the cockpit: made smaller
@@ -202,25 +200,16 @@ class ISA_FC_Hud
 		if (!m_wRoot || !avionics)
 			return;
 		// without power, or turned right down, there is no picture, on the glass or outside
-		if (!avionics.m_bHudPower || avionics.m_fSymbology < 0.05 || (m_Stroke && avionics.m_fBright <= 0))
+		if (!avionics.m_bHudPower || avionics.m_fSymbology < 0.05 || avionics.m_fBright <= 0)
 		{
 			Hide();
 			return;
 		}
 		m_Avionics = avionics;
-		int strength = 255;
-		if (m_bCombiner)
-			strength = 50 + 205 * Math.Clamp(avionics.m_fBright, 0, 1);
-		m_iColour = ARGB(strength, 0x40, 0xFF, 0x60);
-		if (m_Stroke)
-		{
-			m_Stroke.Begin();
-			m_fReference = m_Workspace.DPIUnscale(m_Workspace.GetHeight()) / 1080.0;
-			strength = Math.Round(255 * Math.Clamp(avionics.m_fBright, 0, 1));
-			m_iColour = ARGB(strength, 0x58, 0xFF, 0x6C);
-			m_fOutline = m_Workspace.DPIScale(0.9 * m_fReference);
-			m_iBacking = ARGB(Math.Round(strength * 0.33), 0, 0, 0);
-		}
+		// Dim green itself. Fading the symbols into the scene makes them grey against bright clouds.
+		float level = Math.Sqrt(Math.Clamp(avionics.m_fBright, 0, 1));
+		m_iColour = ARGB(255, Math.Round(24 * level), Math.Round(255 * level), Math.Round(62 * level));
+		m_fReference = m_Workspace.DPIUnscale(m_Workspace.GetHeight()) / 1080.0;
 		m_World = world;
 		m_vEye = eye;
 		m_vRight = state.m_vRight;
@@ -294,7 +283,7 @@ class ISA_FC_Hud
 			AltitudeTape(radar, "R");
 		else
 			AltitudeTape(altitude, "");
-		if (m_Avionics.m_iScales == 2)
+		if (m_Avionics.m_iHudDetail == 0 && m_Avionics.m_iScales == 2)
 			Climb(state);
 
 		float heading = ISA_FC_Math.Heading(m_vForward);
@@ -304,7 +293,7 @@ class ISA_FC_Hud
 			heading = ISA_FC_Math.Heading(motion);
 		if (m_Avionics.m_bAttitude)
 			HeadingTape(heading, velocity == 0, HEADING_Y);
-		if ((m_bLanding || !dogfight) && m_Avionics.m_iRepeat == 0 && m_Avionics.m_bAttitude)
+		if (m_Avionics.m_iHudDetail == 0 && (m_bLanding || !dogfight) && m_Avionics.m_iRepeat == 0 && m_Avionics.m_bAttitude)
 			RollScale(Math.Atan2(-m_vRight[1], m_vUp[1]) * Math.RAD2DEG);
 
 		Fit(false);
@@ -318,8 +307,9 @@ class ISA_FC_Hud
 		if (weapons && weapons.m_bJettisonPage)
 			mode = "JETT";
 		mode = ModeWindow(state, mode, weapons);
-		Readouts(state, radar, mode, weapons);
-		if (m_Avionics.m_iRepeat > 0)
+		if (m_Avionics.m_iHudDetail < 2)
+			Readouts(state, radar, mode, weapons);
+		if (m_Avionics.m_iRepeat > 0 && m_Avionics.m_iHudDetail < 2)
 			RepeatLines(state, sea);
 		WarningWords(state, ground);
 		AlignWord();
@@ -435,14 +425,7 @@ class ISA_FC_Hud
 
 		LineDrawCommand line = new LineDrawCommand();
 		line.m_iColor = m_iColour;
-		if (m_Stroke)
-		{
-			line.m_fWidth = m_Workspace.DPIScale(Math.Clamp(m_fPixels * 0.06, 0.9 * m_fReference, 2.2 * m_fReference));
-			line.m_fOutlineWidth = m_fOutline;
-			line.m_iOutlineColor = m_iBacking;
-		}
-		else
-			line.m_fWidth = m_Workspace.DPIScale(Math.Clamp(m_fPixels * 0.085, 1.2, 3));
+		line.m_fWidth = m_Workspace.DPIScale(Math.Clamp(m_fPixels * 0.085, 1.6 * m_fReference, 3 * m_fReference));
 		line.m_Vertices = {m_Workspace.DPIScale(ax), m_Workspace.DPIScale(ay), m_Workspace.DPIScale(bx), m_Workspace.DPIScale(by)};
 		m_aCommands.Insert(line);
 	}
@@ -490,13 +473,10 @@ class ISA_FC_Hud
 		if (m_bFit)
 			letters *= m_fFit;
 		if (m_Stroke)
-		{
-			letters = Math.Clamp(letters, 4 * m_fReference, 44 * m_fReference);
-			if (m_Stroke.Draw(m_aCommands, m_Workspace.DPIScale(sx), m_Workspace.DPIScale(sy), text, side,
-				m_Workspace.DPIScale(letters), m_iColour, m_fOutline, m_iBacking))
-				return;
-		}
-		TextAt(sx, sy, text, side, Math.Round(Math.Clamp(letters, 10, 44)));
+			letters = Math.Clamp(letters, 10 * m_fReference, 44 * m_fReference);
+		else
+			letters = Math.Clamp(letters, 10, 44);
+		TextAt(sx, sy, text, side, Math.Round(letters));
 	}
 
 	//! Text at a place on the screen, in its reference pixels

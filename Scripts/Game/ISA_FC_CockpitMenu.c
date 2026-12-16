@@ -38,12 +38,23 @@ class ISA_FC_CockpitMenu : ChimeraMenuBase
 	{
 		super.OnMenuOpen();
 		s_Open = this;
-		GetGame().GetInputManager().AddActionListener(UIConstants.MENU_ACTION_BACK, EActionTrigger.DOWN, Close);
+		InputManager input = GetGame().GetInputManager();
+		input.AddActionListener(UIConstants.MENU_ACTION_BACK, EActionTrigger.DOWN, Close);
+		input.AddActionListener("EditorToggle", EActionTrigger.DOWN, Close);
+	}
+
+	override void OnMenuUpdate(float tDelta)
+	{
+		super.OnMenuUpdate(tDelta);
+		InputManager input = GetGame().GetInputManager();
+		input.ActivateContext("MenuWithEditorContext");
 	}
 
 	override void OnMenuClose()
 	{
-		GetGame().GetInputManager().RemoveActionListener(UIConstants.MENU_ACTION_BACK, EActionTrigger.DOWN, Close);
+		InputManager input = GetGame().GetInputManager();
+		input.RemoveActionListener(UIConstants.MENU_ACTION_BACK, EActionTrigger.DOWN, Close);
+		input.RemoveActionListener("EditorToggle", EActionTrigger.DOWN, Close);
 		s_Open = null;
 		super.OnMenuClose();
 	}

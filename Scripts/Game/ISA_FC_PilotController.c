@@ -12,7 +12,7 @@ class ISA_FC_PilotController
 	protected static const string CONTEXT = "ISA_FC_FlightContext";
 	protected ISA_FC_AircraftComponent m_Plane;
 	protected Widget m_wRoot;
-	protected bool m_bPanels = true;  // the displays and the threat warning drawn on the screen, in the cockpit too (Insert)
+	protected bool m_bPanels; // Insert toggles the optional screen overlay
 	protected ref ISA_FC_Cockpit m_Cockpit;
 	protected ref ISA_FC_Switches m_Switches;
 	protected ref ISA_FC_PanelBindings m_PanelBindings;
@@ -118,6 +118,8 @@ class ISA_FC_PilotController
 				m_Mfd.SetTwin(m_Cockpit.GetMfd());
 			}
 		}
+		m_bPanels = !m_Cockpit;
+		m_Mfd.SetVisible(m_bPanels);
 		if (m_Plane.GetData().m_Combat && m_Plane.GetLoadout())
 		{
 			m_Weapons = new ISA_FC_FireControl(m_Plane);
@@ -400,8 +402,7 @@ class ISA_FC_PilotController
 				station.m_Annunciators.Update(flight, station, m_Avionics.m_bMfdPower);
 			}
 		}
-		// the helmet's sight: on with the HMCS knob, and with the panels on the screen
-		ISA_FC_Hud.s_bHelmet = m_bPanels && m_Avionics.m_iHmcs > 0;
+		ISA_FC_Hud.s_bHelmet = m_Avionics.m_iHmcs > 0;
 		ISA_FC_Hud.s_fHelmetBright = m_Avionics.m_iHmcs / 3.0;
 		Lighting();
 		bool busy = Busy();
@@ -409,6 +410,8 @@ class ISA_FC_PilotController
 			m_wRoot.SetVisible(!busy && !m_Plane.SoloRear());
 		if (busy)
 		{
+			if (!m_Plane.SoloRear())
+				ISA_FC_CockpitMenu.Shut();
 			m_fPitchKey = 0;
 			m_fRollKey = 0;
 			m_fYawKey = 0;
@@ -423,6 +426,8 @@ class ISA_FC_PilotController
 
 		InputManager input = GetGame().GetInputManager();
 		input.ActivateContext(CONTEXT);
+		if (ISA_FC_SeatInput.InMotion(m_Plane.GetState()))
+			input.ActivateContext("ISA_FC_AirbrakeContext");
 		SeatKey(input);
 		if (m_PanelBindings && !m_Plane.SoloRear())
 		{
@@ -735,9 +740,7 @@ class ISA_FC_PilotController
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! A switch is worked only by the left button or the wheel on it, never by pointing at it. Knobs are turned
-	//! with the wheel. The button steps the others on and back again from the end; those with more than two places
-	//! also follow the wheel. The right button is left to the game for zooming.
+	//! A left click steps the control under the pointer. The wheel selects the direction explicitly.
 	protected void Clicks(InputManager input)
 	{
 		if (!m_Switches || (m_iHover < 0 && !ISA_FC_CockpitMenu.CursorOut() && m_sHeld.IsEmpty()))
@@ -841,8 +844,8 @@ class ISA_FC_PilotController
 			WidgetManager.GetMousePos(mouseX, mouseY);
 			m_iHover = m_Switches.PickDrawn(mouseX, mouseY);
 		}
-		if (m_Switches && m_iHover >= 0 && (!m_Switches.Knob(m_iHover) || m_Switches.Id(m_iHover) == "EHSI_CRS"))
-			Press(0);
+		if (m_Switches && m_iHover >= 0)
+			Press(m_Switches.ClickStep(m_iHover));
 	}
 
 	protected void Press(int way)
@@ -961,8 +964,16 @@ class ISA_FC_PilotController
 				m_Cockpit.Button(side, code.ToInt(), m_Weapons);
 			return;
 		}
-		if (m_Plane.GetState().m_Twin)
-			m_Plane.GetState().m_Twin.Worked(m_Plane.GetState(), id, state);
+		ISA_FC_TwinSystems twin = m_Plane.GetState().m_Twin;
+		if (twin)
+		{
+			if (id == "FC_THROTTLE_L")
+				twin.SetThrottles(inputs, state * 0.01, twin.Throttle(inputs.m_fThrottle, true));
+			else if (id == "FC_THROTTLE_R")
+				twin.SetThrottles(inputs, twin.Throttle(inputs.m_fThrottle, false), state * 0.01);
+			else
+				twin.Worked(m_Plane.GetState(), id, state);
+		}
 		if (m_Cockpit && m_Cockpit.GetMfd().Station())
 		{
 			ISA_FC_DisplayStation station = m_Cockpit.GetMfd().Station();
@@ -1024,7 +1035,7 @@ class ISA_FC_PilotController
 				if (m_Weapons && m_Avionics.m_bDedPower)
 					m_Weapons.PressAG();
 				break;
-			case "FC_CANOPY": OnCanopy(); break;
+			case "FC_CANOPY": inputs.m_bCanopy = state > 0; break;
 			case "FC_ENGINE": OnEngine(); break;
 			case "FC_FLAPS": inputs.m_iFlaps = state; break;
 			case "GEAR": inputs.m_bGearDown = state == 1; break;
@@ -1032,7 +1043,10 @@ class ISA_FC_PilotController
 			case "PROBE": inputs.m_bProbe = state == 1; break;
 			case "PARKING": inputs.m_bParkingBrake = state == 2; break;
 			case "ALT_FLAPS": inputs.m_iFlaps = state * 2; break;
-			case "SPD_BRK": inputs.m_bAirbrake = !inputs.m_bAirbrake; break;
+			case "SPD_BRK":
+				if (twin) inputs.m_bAirbrake = state > 0;
+				else inputs.m_bAirbrake = !inputs.m_bAirbrake;
+				break;
 			case "JFS":
 				ISA_FC_EEngineState engine = m_Plane.GetState().m_eEngine;
 				// START 2 (0, aft) or START 1 (2, forward), OFF between. The starter needs the aircraft's power on.
@@ -1060,7 +1074,12 @@ class ISA_FC_PilotController
 	{
 		ISA_FC_Inputs inputs = m_Plane.GetInputs();
 		if (m_Plane.GetState().m_Twin)
+		{
 			m_Plane.GetState().m_Twin.Follow(m_Switches);
+			m_Switches.Follow("FC_CANOPY", inputs.m_bCanopy);
+			m_Switches.Follow("SPD_BRK", inputs.m_bAirbrake);
+			m_Switches.FollowThrottles();
+		}
 		m_Switches.Follow("GEAR", inputs.m_bGearDown);
 		m_Switches.Follow("HOOK", inputs.m_bHook);
 		m_Switches.Follow("PROBE", inputs.m_bProbe);
@@ -1270,15 +1289,12 @@ class ISA_FC_PilotController
 	//! Shows or hides the panels on the screen, seen from the cockpit or from outside
 	protected void OnHud()
 	{
-		ISA_FC_CockpitData cockpit = m_Plane.GetData().m_Cockpit;
-		if (cockpit && cockpit.m_bStrokeDisplays && (Debug.KeyState(KeyCode.KC_LSHIFT) || Debug.KeyState(KeyCode.KC_RSHIFT)))
+		if (Debug.KeyState(KeyCode.KC_LSHIFT) || Debug.KeyState(KeyCode.KC_RSHIFT))
 		{
 			ISA_FC_Mfd.NextOpacity();
 			return;
 		}
 		m_bPanels = !m_bPanels;
-		// the helmet's sight goes with the panels
-		ISA_FC_Hud.s_bHelmet = m_bPanels;
 	}
 
 	//------------------------------------------------------------------------------------------------

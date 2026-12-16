@@ -73,6 +73,7 @@ class ISA_FC_Avionics
 	int m_iReticle = 0;              // 2 standby, 1 primary, 0 off
 	int m_iVelocity = 2;             // 2 CAS, 1 TAS, 0 ground speed
 	int m_iAltitude = 1;             // 2 radar, 1 barometric, 0 automatic
+	int m_iHudDetail;
 	float m_fSymbology = 1;          // the SYM wheel
 	float m_fBright = 1;             // that and DAY / NIGHT
 	int m_iDepression = 60;          // [mil] of the depressible reticle
@@ -396,6 +397,7 @@ class ISA_FC_Avionics
 		m_iReticle = Read(switches, "DEPR_RET", 0);
 		m_iVelocity = Read(switches, "SPEED", 2);
 		m_iAltitude = Read(switches, "ALT", 1);
+		m_iHudDetail = Read(switches, "FC_HUD_DETAIL", 0);
 		int hudLevel = Read(switches, "FC_HUD_BRT", -1);
 		if (hudLevel >= 0) m_fSymbology = Math.ClampInt(hudLevel, 0, 10) * 0.1;
 		m_fBright = m_fSymbology;

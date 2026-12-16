@@ -31,7 +31,6 @@ class ISA_FC_Mfd
 	protected static const float SCOPE_SIZE = 220;
 	protected static const ref array<float> OPACITIES = {1, 0.55, 0.3, 0.8};
 	protected static int s_iOpacity = 1;
-	protected ref ISA_FC_DisplayText m_Stroke;
 	protected bool m_bPainted;
 	protected bool m_bCockpitTarget;
 	protected bool m_bGreenGlass;
@@ -232,13 +231,7 @@ class ISA_FC_Mfd
 	protected void BeginDisplays(ISA_FC_AircraftData data, bool overlay)
 	{
 		bool enabled = data.m_Cockpit && data.m_Cockpit.m_bStrokeDisplays;
-		if (enabled)
-		{
-			if (!m_Stroke)
-				m_Stroke = new ISA_FC_DisplayText();
-			m_Stroke.Begin();
-		}
-		m_bOverlay = enabled && overlay;
+		m_bOverlay = overlay;
 		m_bPainted = enabled;
 	}
 
@@ -313,9 +306,10 @@ class ISA_FC_Mfd
 		m_bGunShown = weapons && weapons.Gun() && weapons.Master() != ISA_FC_EMaster.AG;
 		m_Fc = weapons;
 		BeginDisplays(data, true);
+		bool statusCells = m_bPainted;
 		float viewScale = 1;
 		float side = Math.Min(high * 0.42, 460);
-		if (m_bOverlay)
+		if (statusCells)
 		{
 			if (high <= 0 || wide <= 0)
 				return;
@@ -326,7 +320,7 @@ class ISA_FC_Mfd
 		}
 		float top = high - MARGIN - side;
 		m_bOutside = false;
-		bool showPages = !m_bOverlay || !m_Avionics || m_Avionics.m_bMfdPower;
+		bool showPages = !m_Avionics || m_Avionics.m_bMfdPower;
 		for (int i = 0; i < 2 && showPages; i++)
 		{
 			m_fBaseX = MARGIN;
@@ -348,10 +342,11 @@ class ISA_FC_Mfd
 		m_fBaseX = 0;
 		m_fBaseY = 0;
 		m_fBaseK = viewScale;
+		m_fDisplayInk = 1;
 		Cell(0, 0, 1);
 		m_bOutside = true;
 		m_bPainted = false;
-		if (m_bOverlay)
+		if (statusCells)
 		{
 			// Status cells fit above the two displays even on narrow or portrait screens.
 			float available = Math.Min((wide * 0.5 - MARGIN - GAP) / (SIZE * 2 + GAP), (top - GAP - MARGIN) / SIZE);
@@ -368,10 +363,10 @@ class ISA_FC_Mfd
 				Systems(0, 0, state, inputs);
 				Cell(0, 0, 1);
 			}
-			m_bOverlay = false;
 		}
 		else if (ISA_FC_Threats.s_bOn)
 			Scope(state, (wide - SIZE) * 0.5, high - MARGIN - SIZE, SIZE);
+		m_bOverlay = false;
 		FinishCockpit();
 	}
 
@@ -407,6 +402,7 @@ class ISA_FC_Mfd
 		for (int side = 0; side < 2; side++)
 			DrawSide(side, side * 512, state, inputs, data, origin, sea, weapons, loadout, master);
 		m_bPainted = false;
+		m_fDisplayInk = 1;
 		// the box round the display the keys speak to
 		if (weapons && (!m_Avionics || m_Avionics.m_bMfdPower))
 		{
@@ -593,7 +589,10 @@ class ISA_FC_Mfd
 				case "RPM": InstrumentDial(face, state.m_fRpm * 100, "RPM %"); break;
 				case "FUEL":
 					InstrumentDial(face, 100 * state.m_fFuel / Math.Max(1, data.m_Mass.m_fFuelCapacity), "FUEL %");
-					Label(128, 81, string.Format("%1 KG", Math.Round(state.m_fFuel)), CYAN, 16);
+					if (m_Station)
+						Label(128, 81, m_Station.FuelReading(state), CYAN, 16);
+					else
+						Label(128, 81, string.Format("%1 KG", Math.Round(state.m_fFuel)), CYAN, 16);
 					break;
 				case "LOAD": InstrumentDial(face, state.m_fLoad, "G", true); break;
 				case "HEADING":
@@ -2085,6 +2084,7 @@ class ISA_FC_Mfd
 	protected void DrawSide(int side, float left, ISA_FC_State state, ISA_FC_Inputs inputs, ISA_FC_AircraftData data,
 		vector origin, float sea, ISA_FC_FireControl weapons, ISA_FC_Loadout loadout, int master)
 	{
+		m_fDisplayInk = 1 - (1 - m_aBright[side]) * 235 / 255.0;
 		Cell(left, 0, 1);
 		if (m_Avionics && !m_Avionics.m_bMfdPower)
 		{
@@ -5083,24 +5083,9 @@ class ISA_FC_Mfd
 	//! \param side 0 the text begins at the point, 0.5 it is centred on it, 1 it ends there
 	protected void Label(float x, float y, string text, int colour, int size, float side = 0.5)
 	{
-		if (m_bPainted || m_bOverlay)
-		{
-			if (text.IsEmpty())
-				return;
-			float cx = PX(x);
-			float cy = PY(y);
-			float pixels = S(size * m_fZoom);
-			if (pixels < 18)
-			{
-				cx = Math.Round(cx * 2) * 0.5;
-				cy = Math.Round(cy * 2) * 0.5;
-			}
-			colour = Paint(colour, true);
-			if (m_Stroke.Draw(m_aCommands, cx, cy, text, side, pixels, colour))
-				return;
-		}
-		else
-			colour = PanelInk(colour);
+		if (text.IsEmpty())
+			return;
+		colour = Paint(colour, true);
 		// Widget text is drawn on top of the canvas, so the dimming veil alone cannot dim it.
 		if (m_fDisplayInk < 1)
 		{
@@ -5108,6 +5093,6 @@ class ISA_FC_Mfd
 			colour = (colour & 0x00FFFFFF) | (alpha << 24);
 		}
 		m_Labels.Draw(m_Workspace, m_wRoot, FONT, m_fOriginX + x * m_fZoom, m_fOriginY + y * m_fZoom,
-			text, colour, Math.Round(size * m_fZoom), side, 0.5, 1);
+			text, colour, Math.MaxInt(1, Math.Round(size * m_fZoom)), side, 0.5, 1);
 	}
 }

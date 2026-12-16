@@ -172,6 +172,23 @@ C17 = {
 }
 
 
+def control_models(root):
+    import json
+    def vectors(fields):
+        return {k: tuple(v) if k.startswith("m_v") else v for k, v in fields.items()}
+    return json.loads((root / "tools/control_models.json").read_text(), object_hook=vectors)
+
+
+def switch_block(sub, fields, models):
+    # A control with its own geometry replaces the corresponding part of the parked bank.
+    values = {**fields, **models.get(fields["m_sId"], {})}
+    slides = values.pop("m_aSlides", None)
+    entry = block(sub, "ISA_FC_SwitchData", values, 3)
+    if slides:
+        entry[-1:-1] = ["    m_aSlides {", "     " + num(tuple(slides)), "    }"]
+    return entry
+
+
 def block(sub, head, values, indent):
     pad = " " * indent
     out = ['%s%s "%s" {' % (pad, head, sub())]

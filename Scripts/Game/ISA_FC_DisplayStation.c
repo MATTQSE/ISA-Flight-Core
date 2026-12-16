@@ -182,6 +182,7 @@ class ISA_FC_DisplayStation
 	bool m_bRear;
 	bool m_bBus;
 	bool m_bInstrumentPower;
+	int m_iFuelIndication = -1;
 	int m_iDialLight = -1;
 	int m_iClockLight = -1;
 	int m_iBrightness = 10;
@@ -340,6 +341,17 @@ class ISA_FC_DisplayStation
 		return m_fHeld;
 	}
 
+	string FuelReading(ISA_FC_State state)
+	{
+		switch (m_iFuelIndication)
+		{
+			case 0: return string.Format("%1 LB", Math.Round(state.m_fFuel * 2.20462));
+			case 1: return string.Format("%1 LB/H", Math.Round(state.m_fFuelRate * 3600 * 2.20462));
+			case 2: return string.Format("%1 LOW LB", m_Keypad.m_Nav.m_iBingo);
+		}
+		return string.Format("%1 KG", Math.Round(state.m_fFuel));
+	}
+
 	void Restore(array<ref ISA_FC_SwitchData> controls, array<int> values)
 	{
 		for (int i = 0; i < controls.Count() && i < values.Count(); i++)
@@ -386,6 +398,7 @@ class ISA_FC_DisplayStation
 			case "FC_BINGO": nav.m_iBingo = Math.ClampInt(value, 0, 200) * 100; return;
 			case "FC_COM1": nav.m_iUhf = Math.ClampInt(value + 1, 1, 20); return;
 			case "FC_COM2": nav.m_iVhf = Math.ClampInt(value + 1, 1, 20); return;
+			case "FC_FUEL_IND": m_iFuelIndication = Math.ClampInt(value, 0, 3); return;
 			case "FC_DIAL_BRT": m_iDialLight = Math.ClampInt(value, 0, 10); return;
 			case "FC_CLOCK_BRT": m_iClockLight = Math.ClampInt(value, 0, 10); return;
 			case "FC_UFC_BRT": m_Keypad.m_iBrightness = Math.ClampInt(value, 0, 10); return;

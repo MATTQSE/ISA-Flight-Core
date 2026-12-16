@@ -23,6 +23,10 @@ class ISA_FC_Switches
 	protected float m_fFocal;                       // [px] on the screen for a tangent of one
 	protected float m_fPressed;                     // [s] until which the ring shows the press
 	protected ref set<int> m_Back = new set<int>(); // switches the button is stepping back down
+	protected int m_iLeftLever = -1;
+	protected int m_iRightLever = -1;
+	protected int m_iLeftLevel = -1;
+	protected int m_iRightLevel = -1;
 	protected int m_iPushed = -1;                   // the button shown pushed in, until m_fPressed
 
 	//------------------------------------------------------------------------------------------------
@@ -33,6 +37,8 @@ class ISA_FC_Switches
 		if (!m_aStates)
 			m_aStates = plane.SwitchStates();
 		m_Data = data;
+		m_iLeftLever = Find("FC_LIMIT_L");
+		m_iRightLever = Find("FC_LIMIT_R");
 		if (Find("FC_PANEL_BRT") >= 0) m_SeatLights = new ISA_FC_Lights();
 		m_Workspace = GetGame().GetWorkspace();
 		int flags = WidgetFlags.VISIBLE | WidgetFlags.IGNORE_CURSOR | WidgetFlags.NOFOCUS;
@@ -157,11 +163,12 @@ class ISA_FC_Switches
 	//! Its own model, as FlightGear moves it: turned about the axis through the pivot and slid along it
 	protected void Pose(IEntity model, ISA_FC_SwitchData data, int state)
 	{
-		float turn, slide;
+		float turn = data.m_fDetentAngle * (state - data.m_iStart);
+		float slide;
 		if (data.m_aTurns && data.m_aTurns.Count() > 0)
 			turn = data.m_aTurns[Math.ClampInt(state, 0, data.m_aTurns.Count() - 1)];
 		if (data.m_aSlides && data.m_aSlides.Count() > 0)
-			slide = data.m_aSlides[Math.ClampInt(state, 0, data.m_aSlides.Count() - 1)];
+			slide = Slide(data, state);
 		vector a = data.m_vAxis.Normalized();
 		float c = Math.Cos(turn * Math.DEG2RAD);
 		float s = Math.Sin(turn * Math.DEG2RAD);
@@ -275,9 +282,46 @@ class ISA_FC_Switches
 		return found + " " + Math.Round(least).ToString();
 	}
 
+	// The limit dial keeps its detent while the grip follows the effective throttle.
+	protected float Slide(ISA_FC_SwitchData data, int state)
+	{
+		if ((data.m_sId == "FC_LIMIT_L" || data.m_sId == "FC_LIMIT_R") && m_Plane.GetState().m_Twin)
+		{
+			float level = m_Plane.GetState().m_Twin.Throttle(m_Plane.GetInputs().m_fThrottle, data.m_sId == "FC_LIMIT_R");
+			return data.m_aSlides[0] * (1 - level * state * 0.1);
+		}
+		return data.m_aSlides[Math.ClampInt(state, 0, data.m_aSlides.Count() - 1)];
+	}
+
+	void FollowThrottles()
+	{
+		ISA_FC_TwinSystems twin = m_Plane.GetState().m_Twin;
+		float mean = m_Plane.GetInputs().m_fThrottle;
+		int left = Math.Round(twin.Throttle(mean, false) * 100);
+		int right = Math.Round(twin.Throttle(mean, true) * 100);
+		if (m_iLeftLever < 0 && m_iRightLever < 0)
+		{
+			Follow("FC_THROTTLE_L", left);
+			Follow("FC_THROTTLE_R", right);
+			return;
+		}
+		if (left != m_iLeftLevel && m_iLeftLever >= 0) Turn(m_iLeftLever);
+		if (right != m_iRightLevel && m_iRightLever >= 0) Turn(m_iRightLever);
+		m_iLeftLevel = left;
+		m_iRightLevel = right;
+	}
+
 	//! Where a switch is now: those on the throttle go with it
 	protected vector Where(ISA_FC_SwitchData data)
 	{
+		// Follow long levers after they move, including when operated by a keyboard binding.
+		if ((data.m_sId == "FC_LIMIT_L" || data.m_sId == "FC_LIMIT_R") && data.m_aSlides && !data.m_aSlides.IsEmpty())
+			return data.m_vPosition + data.m_vAxis.Normalized() * Slide(data, State(data.m_sId, data.m_iStart));
+		if (data.m_fDetentAngle != 0 && (data.m_iKind != ISA_FC_ESwitch.KNOB || data.m_sId.IndexOf("FC_THROTTLE_") == 0))
+		{
+			float turn = data.m_fDetentAngle * (State(data.m_sId, data.m_iStart) - data.m_iStart) * Math.DEG2RAD;
+			return data.m_vPivot + ISA_VC_Math.Rotate(data.m_vPosition - data.m_vPivot, data.m_vAxis.Normalized(), Math.Cos(turn), Math.Sin(turn));
+		}
 		ISA_FC_HandsData hands = m_Plane.GetData().m_Hands;
 		if (!hands || data.m_sId != "SPD_BRK" && data.m_sId.IndexOf("THR_") != 0)
 			return data.m_vPosition;
@@ -319,15 +363,7 @@ class ISA_FC_Switches
 		else
 		{
 			if (way == 0)
-			{
-				if (states[index] >= count - 1)
-					m_Back.Insert(index);
-				else if (states[index] <= 0)
-					m_Back.RemoveItem(index);
-				way = 1;
-				if (m_Back.Contains(index))
-					way = -1;
-			}
+				way = NextStep(index, count);
 			states[index] = Math.ClampInt(states[index] + way, 0, count - 1);
 		}
 		Turn(index);
@@ -366,7 +402,28 @@ class ISA_FC_Switches
 		return m_aStates[index];
 	}
 
-	//! \return whether it is a knob: turned with the wheel and not pressed
+	//! Click advances one detent. Reverse at a stop, but keep winding circular knobs.
+	int ClickStep(int index)
+	{
+		if (!Knob(index) || Id(index) == "EHSI_CRS")
+			return 0;
+		ISA_FC_SwitchData data = m_Data.m_aSwitches[index];
+		if (data.m_iPositions == 360)
+			return 1;
+		return NextStep(index, Math.MaxInt(2, data.m_iPositions));
+	}
+
+	protected int NextStep(int index, int count)
+	{
+		if (m_aStates[index] >= count - 1)
+			m_Back.Insert(index);
+		else if (m_aStates[index] <= 0)
+			m_Back.RemoveItem(index);
+		if (m_Back.Contains(index))
+			return -1;
+		return 1;
+	}
+
 	bool Knob(int index)
 	{
 		// the thumb wheels of the control panel are listed as keys, having no places
@@ -419,6 +476,8 @@ class ISA_FC_Switches
 			int state = m_aStates[index];
 			if (state >= 0 && state < places.Count())
 				words = string.Format("%1 : %2", words, places[state]);
+			if (data.m_sId.IndexOf("FC_THROTTLE_") == 0)
+				words = string.Format("%1  %2", data.m_sName, state);
 			if (data.m_sId == "FC_REF_HDG" || data.m_sId == "FC_REF_CRS")
 				words = string.Format("%1  %2 DEG", data.m_sName, state.ToString(3));
 			if (data.m_sId == "FC_QNH" || data.m_sId == "FC_BARO")

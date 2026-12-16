@@ -60,8 +60,8 @@ class ISA_FC_ObserverPanel
 			WidgetManager.GetMousePos(x, y);
 			m_iHover = m_Keys.PickDrawn(x, y);
 		}
-		if (m_iHover >= 0 && !m_Keys.Knob(m_iHover))
-			Press(0);
+		if (m_iHover >= 0)
+			Press(m_Keys.ClickStep(m_iHover));
 	}
 
 	protected void Press(int way)

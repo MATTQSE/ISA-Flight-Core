@@ -18,8 +18,57 @@ modded class ISA_VC_SeatRules
 	}
 }
 
-//! The game's key for leaving a seat is also the speed brake: they are dead while the engine runs or the
-//! aircraft moves. Engine off and standing, they work as always.
+//! Require a fresh press at rest so braking to a stop cannot start an exit.
+class ISA_FC_SeatInput
+{
+	protected IEntity m_User;
+	protected float m_fDown = -1;
+	protected bool m_bReady;
+	bool m_bLeaving;
+
+	static bool InMotion(ISA_FC_State state)
+	{
+		return state && !state.m_bCrashed && (!state.m_bOnGround || state.m_vVelocity.LengthSq() > 0.09);
+	}
+
+	void Update(IEntity owner, IEntity user, ISA_FC_State state)
+	{
+		MenuManager menus = GetGame().GetMenuManager();
+		if (m_User != user || InMotion(state) || !state || state.m_bCrashed || SCR_EditorManagerEntity.IsOpenedInstance()
+			|| (menus && (menus.IsAnyDialogOpen() || (menus.IsAnyMenuOpen() && !ISA_FC_CockpitMenu.CursorOut()))))
+		{
+			m_User = user;
+			m_bReady = false;
+			m_fDown = -1;
+			return;
+		}
+
+		InputManager input = GetGame().GetInputManager();
+		input.ActivateContext("ISA_FC_LeaveContext");
+		if (!input.IsActionActive("ISA_FC_Leave"))
+			return;
+		if (input.GetActionValue("ISA_FC_Leave") < 0.5)
+		{
+			m_bReady = true;
+			m_fDown = -1;
+			return;
+		}
+		if (!m_bReady)
+			return;
+		float now = ISA_FC_Sensor.Now();
+		if (m_fDown < 0)
+			m_fDown = now;
+		if (now - m_fDown < 1)
+			return;
+		m_bReady = false;
+		m_fDown = -1;
+		ISA_FC_CockpitMenu.Shut();
+		m_bLeaving = true;
+		ISA_VC_Crew.Leave(owner, user, -1, false);
+		m_bLeaving = false;
+	}
+}
+
 modded class SCR_CharacterControllerComponent
 {
 	override bool CanGetOutVehicleScript()
@@ -49,10 +98,11 @@ modded class SCR_CharacterControllerComponent
 		if (!slot || !slot.GetOwner())
 			return false;
 		ISA_FC_AircraftComponent plane = ISA_FC_AircraftComponent.Cast(slot.GetOwner().FindComponent(ISA_FC_AircraftComponent));
-		if (!plane || plane.GetState().m_bCrashed)
+		if (!plane || !plane.GetState() || plane.GetState().m_bCrashed)
 			return false;
-		ISA_FC_State state = plane.GetState();
-		return state.m_fRpm > 0.3 || state.m_vVelocity.Length() > 3;
+		if (ISA_FC_SeatInput.InMotion(plane.GetState()))
+			return true;
+		return ISA_VC_Crew.IsLocal(character) && !plane.ConfirmedExit();
 	}
 }
 

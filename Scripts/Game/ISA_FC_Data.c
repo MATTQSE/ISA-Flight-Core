@@ -439,6 +439,8 @@ class ISA_FC_SwitchData
 	vector m_vPivot;
 	[Attribute("1 0 0", desc: "What it turns about and slides along")]
 	vector m_vAxis;
+	[Attribute("0", desc: "Uniform angle per step from the model's initial position [deg]")]
+	float m_fDetentAngle;
 	[Attribute(desc: "[deg] turn about the axis, by state")]
 	ref array<float> m_aTurns;
 	[Attribute(desc: "[m] slide along the axis, by state; a button's second is how far it goes in")]

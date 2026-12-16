@@ -379,6 +379,13 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		}
 	}
 
+	protected ref ISA_FC_SeatInput m_SeatInput;
+
+	bool ConfirmedExit()
+	{
+		return m_SeatInput && m_SeatInput.m_bLeaving;
+	}
+
 	protected bool IsLocalPilot(IEntity pilot)
 	{
 		return ISA_VC_Crew.IsLocal(pilot);
@@ -407,6 +414,15 @@ class ISA_FC_AircraftComponent : ScriptComponent
 			}
 		}
 		UpdateController(mine);
+
+		// One physical occupant owns this hold, also when looking through the other seat.
+		if (mine || (m_ObserverSlot && IsLocalPilot(m_ObserverSlot.GetOccupant())))
+		{
+			if (!m_SeatInput) m_SeatInput = new ISA_FC_SeatInput();
+			m_SeatInput.Update(owner, SCR_PlayerController.GetLocalControlledEntity(), m_State);
+		}
+		else
+			m_SeatInput = null;
 
 		bool server = IsServer();
 		bool simulates = mine;
@@ -1247,7 +1263,8 @@ class ISA_FC_AircraftComponent : ScriptComponent
 			m_Airframe.Build(owner, m_Data.m_aParts);
 		}
 		m_Airframe.Update(owner, m_Data.m_Gear, m_Environment, m_State, m_Inputs,
-			ISA_FC_Engine.Nozzle(m_State, m_Data.m_Engine.m_fIdleRpm), m_Data.m_Engine.m_fIdleRpm);
+			ISA_FC_Engine.Nozzle(m_State, m_Data.m_Engine.m_fIdleRpm), m_Data.m_Engine.m_fIdleRpm,
+			m_Controller != null, m_ObserverControls != null);
 		if (m_Data.m_Cockpit && !m_Data.m_Cockpit.m_sLampSheet.IsEmpty())
 		{
 			ISA_FC_DisplayStation station;

@@ -8,6 +8,8 @@ class ISA_FC_PartData
 	ResourceName m_sModel;
 	[Attribute("0", desc: "This part samples the cockpit annunciator render target")]
 	bool m_bLampSheet;
+	[Attribute("0", desc: "Combined models for an inactive cockpit. 1 pilot, 2 rear seat")]
+	int m_iControlSeat;
 	[Attribute("0 0 0", desc: "Where the hinge is, from the origin of the aircraft [m]")]
 	vector m_vHinge;
 	[Attribute("1 0 0", desc: "Direction of the hinge")]
@@ -173,7 +175,7 @@ class ISA_FC_Airframe
 	}
 
 	void Update(IEntity owner, ISA_FC_GearData gear, ISA_FC_Environment environment, ISA_FC_State state, ISA_FC_Inputs inputs,
-		float nozzle, float idleRpm = -1)
+		float nozzle, float idleRpm = -1, bool pilotControls = false, bool rearControls = false)
 	{
 		float now = owner.GetWorld().GetWorldTime();
 		float dt = 0;
@@ -216,6 +218,8 @@ class ISA_FC_Airframe
 
 			// stowed, the legs are inside: gone while the doors shut over them
 			bool shown = !part.m_bGear || state.m_fGear > DOORS + 0.1;
+			if (part.m_iControlSeat == 1) shown = !pilotControls;
+			if (part.m_iControlSeat == 2) shown = !rearControls;
 			if (part.m_bStowed)
 				shown = state.m_fGear < 0.02;
 			if (shown != m_aShown[i])
