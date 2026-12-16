@@ -98,7 +98,10 @@ class ISA_FC_ObserverPanel
 		m_Station.UpdatePower(main, state, null);
 		m_Station.UpdateNavigation(state, main);
 		if (!m_Plane.GetData().m_Cockpit.m_sLampSheet.IsEmpty())
+		{
+			if (m_Keys) m_Station.m_Annunciators.m_bTest = m_Keys.State("FC_LAMP_TEST", 0) != 0;
 			m_Station.m_Annunciators.Update(state, m_Station, m_Station.m_bBus);
+		}
 	}
 
 	void Update(bool inside)

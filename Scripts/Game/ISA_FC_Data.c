@@ -411,6 +411,8 @@ class ISA_FC_SwitchData
 	string m_sPreviewSound;
 	[Attribute("0", desc: "The cockpit mesh already contains this control. Only add the input target.")]
 	bool m_bEmbedded;
+	[Attribute("0", desc: "Two-way rocker. Keep the selected value and return the cap to centre.")]
+	bool m_bRocker;
 	[Attribute("", desc: "Optional panel key text. Separate two lines with |")]
 	string m_sKeyLabel;
 	[Attribute("0 0 0", desc: "Left, top and side on the render target. Zero size hides the key.")]

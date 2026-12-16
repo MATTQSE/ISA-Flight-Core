@@ -184,7 +184,10 @@ class ISA_FC_DisplayStation
 	bool m_bInstrumentPower;
 	int m_iFuelIndication = -1;
 	int m_iDialLight = -1;
+	protected int m_iPanelMax = 10;
 	int m_iClockLight = -1;
+	int m_iCautionLight = 10;
+	float m_fDisplayLimit = 1;
 	int m_iBrightness = 10;
 	int m_iContrast = 5;
 	ref ISA_FC_FlightKeypad m_Keypad = new ISA_FC_FlightKeypad();
@@ -326,7 +329,7 @@ class ISA_FC_DisplayStation
 	{
 		if (!display.m_bPowered)
 			return 0;
-		return display.m_iBrightness * m_iBrightness * 0.01;
+		return display.m_iBrightness * m_iBrightness * 0.01 * m_fDisplayLimit;
 	}
 
 	float Contrast(ISA_FC_Display display)
@@ -341,21 +344,34 @@ class ISA_FC_DisplayStation
 		return m_fHeld;
 	}
 
+	// The simulation tracks total fuel only. Never substitute that value for a tank quantity.
 	string FuelReading(ISA_FC_State state)
+	{
+		if (m_iFuelIndication == 0) return "6000 LB";
+		if (m_iFuelIndication < 0) return string.Format("%1 KG", Math.Round(state.m_fFuel));
+		return string.Format("%1 LB", Math.Round(state.m_fFuel * 2.20462));
+	}
+
+	string FuelSelector()
 	{
 		switch (m_iFuelIndication)
 		{
-			case 0: return string.Format("%1 LB", Math.Round(state.m_fFuel * 2.20462));
-			case 1: return string.Format("%1 LB/H", Math.Round(state.m_fFuelRate * 3600 * 2.20462));
-			case 2: return string.Format("%1 LOW LB", m_Keypad.m_Nav.m_iBingo);
+			case 0: return "BIT";
+			case 1: return "FEED";
+			case 2: return "INTL WING";
+			case 3: return "TANK 1";
+			case 4: return "EXT WING";
+			case 5: return "EXT CTR";
+			case 6: return "CONF TANK";
 		}
-		return string.Format("%1 KG", Math.Round(state.m_fFuel));
+		return "";
 	}
 
 	void Restore(array<ref ISA_FC_SwitchData> controls, array<int> values)
 	{
 		for (int i = 0; i < controls.Count() && i < values.Count(); i++)
 		{
+			if (controls[i].m_sId == "FC_PANEL_BRT") m_iPanelMax = Math.MaxInt(1, controls[i].m_iPositions - 1);
 			if (controls[i].m_iKind != ISA_FC_ESwitch.BUTTON)
 				Worked(controls[i].m_sId, values[i], 0);
 		}
@@ -364,6 +380,7 @@ class ISA_FC_DisplayStation
 	void Follow(ISA_FC_Switches keys)
 	{
 		ISA_FC_Avionics nav = m_Keypad.m_Nav;
+		if (m_iFuelIndication == 0 && keys.State("FC_FUEL_IND", 1) != 0) m_iFuelIndication = 1;
 		keys.Follow("FC_QNH", Math.ClampInt(nav.m_iBaro - 2500, 0, 700));
 		keys.Follow("FC_HDG", nav.m_iHeadingBug);
 		keys.Follow("FC_CRS", nav.m_iCourse);
@@ -398,7 +415,12 @@ class ISA_FC_DisplayStation
 			case "FC_BINGO": nav.m_iBingo = Math.ClampInt(value, 0, 200) * 100; return;
 			case "FC_COM1": nav.m_iUhf = Math.ClampInt(value + 1, 1, 20); return;
 			case "FC_COM2": nav.m_iVhf = Math.ClampInt(value + 1, 1, 20); return;
-			case "FC_FUEL_IND": m_iFuelIndication = Math.ClampInt(value, 0, 3); return;
+			case "FC_FUEL_IND": m_iFuelIndication = Math.ClampInt(value, 0, 6); return;
+			case "FC_PANEL_BRT":
+				m_iDialLight = Math.ClampInt(Math.Round(10.0 * value / m_iPanelMax), 0, 10);
+				m_iClockLight = m_iDialLight;
+				return;
+			case "FC_WARN_BRT": m_iCautionLight = Math.ClampInt(value, 0, 10); return;
 			case "FC_DIAL_BRT": m_iDialLight = Math.ClampInt(value, 0, 10); return;
 			case "FC_CLOCK_BRT": m_iClockLight = Math.ClampInt(value, 0, 10); return;
 			case "FC_UFC_BRT": m_Keypad.m_iBrightness = Math.ClampInt(value, 0, 10); return;
@@ -407,6 +429,10 @@ class ISA_FC_DisplayStation
 			case "FC_DISP_BRT": m_iBrightness = Math.ClampInt(value, 0, 10); return;
 			case "FC_DISP_CON": m_iContrast = Math.ClampInt(value, 0, 10); return;
 			case "FC_ACK": m_Annunciators.Acknowledge(); return;
+			case "FC_DAY_DISPLAY":
+				m_fDisplayLimit = 1;
+				if (value == 0) m_fDisplayLimit = 0.35;
+				return;
 			case "FC_LAMP_TEST": m_Annunciators.m_bTest = value > 0; return;
 			case "FC_DISP_TEST":
 				if (m_bBus) m_fTestUntil = now + 3;

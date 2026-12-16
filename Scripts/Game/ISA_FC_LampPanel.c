@@ -83,6 +83,7 @@ class ISA_FC_LampPanel
 	protected ref array<int> m_aSignals = {};
 	protected ref PolygonDrawCommand m_Back;
 	protected int m_iLast;
+	protected int m_iLevel = -1;
 	protected bool m_bDrawn;
 
 	void ISA_FC_LampPanel(ISA_FC_CockpitData cockpit)
@@ -136,13 +137,19 @@ class ISA_FC_LampPanel
 		m_aParts.Insert(part);
 	}
 
-	void Draw(int lights)
+	void Draw(int lights, int level = 10)
 	{
-		if (!m_wCanvas || (m_bDrawn && m_iLast == lights)) return;
+		if (!m_wCanvas || (m_bDrawn && m_iLast == lights && m_iLevel == level)) return;
+		m_iLevel = level;
+		int ink = Math.Round(6.4 * level);
 		m_aDraw.Clear();
 		m_aDraw.Insert(m_Back);
 		foreach (int i, ImageDrawCommand image : m_aWindows)
-			if (lights & m_aSignals[i]) m_aDraw.Insert(image);
+			if (lights & m_aSignals[i])
+			{
+				image.m_iColor = 0xFF000000 | (ink << 16) | (ink << 8) | ink;
+				m_aDraw.Insert(image);
+			}
 		m_wCanvas.SetDrawCommands(m_aDraw);
 		m_bDrawn = true;
 		m_iLast = lights;

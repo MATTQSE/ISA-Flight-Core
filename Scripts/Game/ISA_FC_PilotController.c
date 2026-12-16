@@ -317,25 +317,51 @@ class ISA_FC_PilotController
 	protected void Lighting()
 	{
 		int lights = 0;
+		ISA_FC_Lights exterior = m_Plane.GetLights();
+		int tailFlood = 0;
 		if (m_Avionics.m_bMain)
 		{
 			// OFF, ALL, A-C, FORM, NORM
 			int master = LightSwitch("MASTER3", 4);
 			bool all = master == 1 || master == 4;
-			if (all)
+			int position = LightSwitch("FC_POSITION", -1);
+			if (position >= 0 && LightSwitch("ANTI_COLL", 0) > 0) position = 6;
+			bool tomcat = m_Switches && m_Switches.Find("FC_CRANK") >= 0;
+			int flash = LightSwitch("FLASH", 0);
+			int wing = LightSwitch("FC_WING_POS", 2);
+			int tail = LightSwitch("FC_TAIL_POS", 2);
+			if (all && position != 0 && (wing != 1 || tail != 1))
 				lights |= ISA_FC_Lights.NAV;
-			if (LightSwitch("FLASH", 0) == 1)
+			if (position == 7 || (position < 0 && flash == 1))
 				lights |= ISA_FC_Lights.FLASH;
+			tailFlood = LightSwitch("FC_TAIL_FLOOD", 0);
+			if (exterior && (tomcat || position >= 0))
+			{
+				float navLevel = 1;
+				float formLevel = LightSwitch("FORM", 0) / 14.0;
+				if (position >= 0)
+				{
+					navLevel = position / 6.0;
+					formLevel = LightSwitch("FORM", 0) / 6.0;
+				}
+				if (tomcat) exterior.SetPositionSwitches(wing, tail, formLevel);
+				else exterior.SetLevels(navLevel, formLevel);
+			}
 			if ((all || master == 2) && LightSwitch("ANTI_COLL", 1) > 0)
 				lights |= ISA_FC_Lights.BEACON;
 			if ((all || master == 3) && LightSwitch("FORM", 1) > 0)
 				lights |= ISA_FC_Lights.FORMATION;
 			int land = LightSwitch("LIGHTS", 1);
-			if (land == 2)
+			if (tomcat)
+			{
+				if (land > 0) lights |= ISA_FC_Lights.TAXI;
+			}
+			else if (land == 2)
 				lights |= ISA_FC_Lights.LANDING;
 			else if (land == 0)
 				lights |= ISA_FC_Lights.TAXI;
 		}
+		if (exterior) exterior.SetTailFlood(tailFlood);
 		m_Plane.SetLights(lights);
 
 		float power = 0;
@@ -399,6 +425,7 @@ class ISA_FC_PilotController
 			if (flight.m_Twin && !m_Plane.GetData().m_Cockpit.m_sLampSheet.IsEmpty())
 			{
 				flight.m_Twin.m_bAutopilot = m_Avionics.m_bMain && m_Avionics.PitchAp(m_Switches) != 1;
+				station.m_Annunciators.m_bTest = LightSwitch("FC_LAMP_TEST", 0) != 0;
 				station.m_Annunciators.Update(flight, station, m_Avionics.m_bMfdPower);
 			}
 		}
@@ -436,6 +463,17 @@ class ISA_FC_PilotController
 			{
 				if (binding.Step(input.GetActionValue(binding.m_sAction) > 0.5, bindingTime))
 				{
+					if (m_Switches.Id(binding.m_iIndex) == "FC_CRANK")
+					{
+						// Preserve the existing independent bound engine toggles.
+						ISA_FC_State jet = m_Plane.GetState();
+						if (!jet.m_Twin || Busy()) continue;
+						if (binding.m_sAction == "ISA_FC_EngineLeft")
+							jet.m_Twin.Worked(jet, "FC_ENGINE_L", jet.m_Twin.m_Left.m_eEngine == ISA_FC_EEngineState.OFF);
+						else
+							jet.m_Twin.Worked(jet, "FC_ENGINE_R", jet.m_Twin.m_Right.m_eEngine == ISA_FC_EEngineState.OFF);
+						continue;
+					}
 					binding.LinkedLights(m_Switches);
 					PressAt(binding.m_iIndex, binding.m_iWay);
 				}
@@ -1041,7 +1079,7 @@ class ISA_FC_PilotController
 			case "GEAR": inputs.m_bGearDown = state == 1; break;
 			case "HOOK": inputs.m_bHook = state == 1; break;
 			case "PROBE": inputs.m_bProbe = state == 1; break;
-			case "PARKING": inputs.m_bParkingBrake = state == 2; break;
+			case "PARKING": inputs.m_bParkingBrake = state == 2 || (twin && state == 1); break;
 			case "ALT_FLAPS": inputs.m_iFlaps = state * 2; break;
 			case "SPD_BRK":
 				if (twin) inputs.m_bAirbrake = state > 0;
@@ -1083,7 +1121,9 @@ class ISA_FC_PilotController
 		m_Switches.Follow("GEAR", inputs.m_bGearDown);
 		m_Switches.Follow("HOOK", inputs.m_bHook);
 		m_Switches.Follow("PROBE", inputs.m_bProbe);
-		if (inputs.m_bParkingBrake)
+		if (m_Plane.GetState().m_Twin)
+			m_Switches.Follow("PARKING", inputs.m_bParkingBrake);
+		else if (inputs.m_bParkingBrake)
 			m_Switches.Follow("PARKING", 2);
 		else if (m_Switches.State("PARKING", 1) == 2)
 			m_Switches.Follow("PARKING", 1);

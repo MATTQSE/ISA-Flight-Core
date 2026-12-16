@@ -27,6 +27,11 @@ class ISA_FC_Switches
 	protected int m_iRightLever = -1;
 	protected int m_iLeftLevel = -1;
 	protected int m_iRightLevel = -1;
+	protected float m_fPickX, m_fPickY;
+	protected int m_iRockerWay;
+	protected float m_fCrankRelease;
+	protected float m_fFuelTestRelease;
+	protected float m_fLampRelease;
 	protected int m_iPushed = -1;                   // the button shown pushed in, until m_fPressed
 
 	//------------------------------------------------------------------------------------------------
@@ -68,7 +73,11 @@ class ISA_FC_Switches
 				{
 					if (first.m_sId == "CONSOLES" || first.m_sId == "INST_PNL") initial = 2;
 					if (first.m_sId == "FLOOD") initial = 1;
-					if (first.m_sId == "FC_FLOOD") initial = 4;
+					if (first.m_sId == "FC_FLOOD")
+					{
+						initial = 4;
+						if (first.m_iPositions == 3) initial = 1;
+					}
 				}
 				states.Insert(initial);
 			}
@@ -114,7 +123,12 @@ class ISA_FC_Switches
 		int state = m_aStates[index];
 		if (!data.m_sModel.IsEmpty())
 		{
-			if (data.m_iKind == ISA_FC_ESwitch.BUTTON)
+			if (data.m_bRocker)
+			{
+				state = data.m_iStart;
+				if (index == m_iPushed) state += m_iRockerWay;
+			}
+			else if (data.m_iKind == ISA_FC_ESwitch.BUTTON)
 			{
 				state = 0;
 				if (index == m_iPushed)
@@ -260,6 +274,8 @@ class ISA_FC_Switches
 	//! Click against the frame that was shown, even if the aircraft has moved since.
 	int PickDrawn(float x, float y)
 	{
+		m_fPickX = x;
+		m_fPickY = y;
 		return ISA_VC_Input.Pick(m_aProjected, x, y);
 	}
 
@@ -315,7 +331,7 @@ class ISA_FC_Switches
 	protected vector Where(ISA_FC_SwitchData data)
 	{
 		// Follow long levers after they move, including when operated by a keyboard binding.
-		if ((data.m_sId == "FC_LIMIT_L" || data.m_sId == "FC_LIMIT_R") && data.m_aSlides && !data.m_aSlides.IsEmpty())
+		if ((data.m_sId == "FC_LIMIT_L" || data.m_sId == "FC_LIMIT_R" || data.m_sId.IndexOf("FC_THROTTLE_") == 0) && data.m_aSlides && !data.m_aSlides.IsEmpty())
 			return data.m_vPosition + data.m_vAxis.Normalized() * Slide(data, State(data.m_sId, data.m_iStart));
 		if (data.m_fDetentAngle != 0 && (data.m_iKind != ISA_FC_ESwitch.KNOB || data.m_sId.IndexOf("FC_THROTTLE_") == 0))
 		{
@@ -340,6 +356,29 @@ class ISA_FC_Switches
 		ISA_FC_SwitchData data = m_Data.m_aSwitches[index];
 		array<int> states = m_aStates;
 		m_fPressed = ISA_FC_Sensor.Now() + 0.15;
+		if (data.m_bRocker)
+		{
+			if (way == 0) way = ClickStep(index);
+			m_iRockerWay = Math.ClampInt(way, -1, 1);
+			int lastRocker = m_iPushed;
+			m_iPushed = index;
+			if (lastRocker >= 0 && lastRocker != index) Turn(lastRocker);
+		}
+		if (data.m_sId == "FC_LAMP_TEST")
+		{
+			m_fLampRelease = m_fPressed;
+			states[index] = 1;
+			if (way < 0) states[index] = 0;
+			Turn(index);
+			return states[index];
+		}
+		if (data.m_sId == "FC_CRANK")
+		{
+			m_fCrankRelease = m_fPressed;
+			states[index] = 1 + Math.ClampInt(way, -1, 1);
+			Turn(index);
+			return states[index];
+		}
 		if (data.m_iKind == ISA_FC_ESwitch.BUTTON)
 		{
 			int was = m_iPushed;
@@ -366,6 +405,8 @@ class ISA_FC_Switches
 				way = NextStep(index, count);
 			states[index] = Math.ClampInt(states[index] + way, 0, count - 1);
 		}
+		if (data.m_sId == "FC_FUEL_IND" && states[index] == 0)
+			m_fFuelTestRelease = m_fPressed;
 		Turn(index);
 		return states[index];
 	}
@@ -405,6 +446,16 @@ class ISA_FC_Switches
 	//! Click advances one detent. Reverse at a stop, but keep winding circular knobs.
 	int ClickStep(int index)
 	{
+		if (m_Data.m_aSwitches[index].m_bRocker)
+		{
+			if (index < m_aProjected.Count() && m_fPickY > m_aProjected[index][1]) return -1;
+			return 1;
+		}
+		if (Id(index) == "FC_CRANK")
+		{
+			if (index < m_aProjected.Count() && m_fPickX < m_aProjected[index][0]) return -1;
+			return 1;
+		}
 		if (!Knob(index) || Id(index) == "EHSI_CRS")
 			return 0;
 		ISA_FC_SwitchData data = m_Data.m_aSwitches[index];
@@ -450,6 +501,16 @@ class ISA_FC_Switches
 	void Draw(int index, bool dot, float x, float y)
 	{
 		m_aCommands.Clear();
+		if (m_fFuelTestRelease > 0 && ISA_FC_Sensor.Now() >= m_fFuelTestRelease)
+		{
+			m_fFuelTestRelease = 0;
+			if (State("FC_FUEL_IND", 1) == 0) Follow("FC_FUEL_IND", 1);
+		}
+		if (m_fCrankRelease > 0 && ISA_FC_Sensor.Now() >= m_fCrankRelease)
+		{
+			m_fCrankRelease = 0;
+			Follow("FC_CRANK", 1);
+		}
 		// the button pushed comes back out
 		if (m_iPushed >= 0 && ISA_FC_Sensor.Now() >= m_fPressed)
 		{
@@ -518,8 +579,34 @@ class ISA_FC_Switches
 		if (!m_SeatLights) return;
 		float level = 0;
 		if (powered) level = 0.1;
-		m_SeatLights.SeatLighting(m_Plane.GetOwner(), eye, level * State("FC_CONSOLE_BRT", 0),
-			level * State("FC_PANEL_BRT", 0), level * State("FC_FLOOD", 0), m_Data);
+		int index = Find("FC_FLOOD");
+		int flood = State("FC_FLOOD", 0);
+		if (index >= 0 && m_Data.m_aSwitches[index].m_iPositions == 3)
+		{
+			if (flood == 0) flood = 4;
+			else if (flood == 1) flood = 0;
+			else flood = 10;
+		}
+		if (m_fLampRelease > 0 && ISA_FC_Sensor.Now() >= m_fLampRelease)
+		{
+			Follow("FC_LAMP_TEST", 0);
+			m_fLampRelease = 0;
+		}
+		float dimmer = level;
+		int panel = Find("FC_PANEL_BRT");
+		if (powered && panel >= 0) dimmer = 1.0 / Math.MaxInt(1, m_Data.m_aSwitches[panel].m_iPositions - 1);
+		float red = 0;
+		int redSwitch = State("FC_RED_FLOOD", -1);
+		if (redSwitch >= 0) red = dimmer * State("FC_CONSOLE_BRT", 0) * (redSwitch + 1) / 3.0;
+		float indexer = 0;
+		ISA_FC_State flight = m_Plane.GetState();
+		if (flight && flight.m_fGear > 0.99) indexer = dimmer * State("FC_INDEX_BRT", 0);
+		if (indexer > 0 && State("FC_HOOK_BYPASS", 1) == 0 && flight.m_fHook < 0.99 && Math.Mod(ISA_FC_Sensor.Now(), 1) >= 0.5)
+			indexer = 0;
+		m_SeatLights.ExtraLighting(m_Plane.GetOwner(), eye, dimmer * State("FC_PANEL_BRT", 0) * State("FC_COMPASS_LT", 0),
+			red, redSwitch == 2, dimmer * State("FC_ACM_BRT", 0), indexer);
+		m_SeatLights.SeatLighting(m_Plane.GetOwner(), eye, dimmer * State("FC_CONSOLE_BRT", 0),
+			dimmer * State("FC_PANEL_BRT", 0), level * flood, m_Data, level * State("FC_CHART_BRT", 0));
 	}
 
 	void Delete()

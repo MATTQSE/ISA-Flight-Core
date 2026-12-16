@@ -102,6 +102,10 @@ class ISA_FC_TwinSystems
 		int mask;
 		switch (id)
 		{
+			case "FC_CRANK":
+				if (value == 0) SetRun(state, m_Left, FEED_L, true);
+				if (value == 2) SetRun(state, m_Right, FEED_R, true);
+				break;
 			case "FC_ENGINE_L": SetRun(state, m_Left, FEED_L, value > 0); break;
 			case "FC_ENGINE_R": SetRun(state, m_Right, FEED_R, value > 0); break;
 			case "FC_FEED_L": mask = FEED_L; break;

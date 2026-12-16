@@ -576,8 +576,11 @@ SEA の波クラッター、リアーム画面の塗装と機番(モデルがな
 
 ### 照明(`ISA_FC_Lights.c`)
 - 機外: EXT LIGHTING の MASTER(OFF/ALL/A-C/FORM/NORM)、ANTI COLL、FLASH、FORM。着陸灯/タキシー灯は LIGHTS(上=着陸、下=タキシー、脚下げ時のみ)。状態は機体の同期フラグ(512 の位から6ビット)で全員に伝わる。
-- 機内: CONSOLES、INST PNL、FLOOD、DED(明るさ)。MAL & IND と AOA のノブは未対応。
-- 明るさ(LV)と半径は仮の値。ゲーム内で見て調整する。
+- 操縦席の照明は CONSOLES、INST PNL、FLOOD で調整できます。操作設定の「操縦席照明を明るくする」「操縦席照明を暗くする」で3系統をまとめて動かせます。
+- F-16C の右コンソールにある MAL & IND LTS は警告灯・表示灯の2段階、INDV LTG CONT は迎角表示灯の3段階の調光です。初期値は両方 BRT です。DIM でも点灯中の警告は消えません。DED は個別に調光できます。
+- 「計器・航法（搭乗席）」で個別の調光とランプテストを割り当てられます。F-16C のランプテストは3秒で終了します。[BRT](tools/preview/reforger-f16c-indicators-bright.png) と [DIM](tools/preview/reforger-f16c-indicators-dim.png) は夜間のテスト画面です。
+- 「予備姿勢計の固定・解除」は F-16C、F-14B の前後席、F-15E の前席で使えます。CAGE は予備姿勢計だけを水平に固定し、FREE に戻すと現在の姿勢に追従します。F-14B と F-15E の前席ではピッチを 0.5 度刻みで上下 10 度まで補正できます。F-16C の[傾斜時](tools/preview/reforger-f16c-standby-bank.png)、[固定時](tools/preview/reforger-f16c-standby-caged.png)、[解除後](tools/preview/reforger-f16c-standby-released.png)の表示を比較できます。
+- 前席の「HUDを明るくする」「HUDを暗くする」は F-16C、F-14B、F-15E に対応します。F-16C と F-15E では「HUD照明を昼側へ」「HUD照明を夜側へ」で NIGHT、AUTO、DAY を選べます。AUTO はゲーム内の18時から翌6時まで設定輝度の55%です。NIGHT は F-16C で50%、F-15E で35%、DAY は100%です。
 
 ### 航法と着陸(`ISA_FC_Nav.c`)
 - 局はアーランドのみ: TACAN 75X、ILS 110.30(RWY 07)、111.10(RWY 25)。滑走路長 1200 m は推定。他のマップは `ISA_FC_Nav.Stations()` に座標を足す。

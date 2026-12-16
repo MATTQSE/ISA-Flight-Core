@@ -426,7 +426,7 @@ class ISA_FC_Airframe
 			foreach (int i, ISA_FC_PartData part : m_aData)
 				if (part.m_bLampSheet && m_aEntities[i]) m_LampPanel.Attach(m_aEntities[i]);
 		}
-		m_LampPanel.Draw(station.m_Annunciators.m_iLights);
+		m_LampPanel.Draw(station.m_Annunciators.m_iLights, station.m_iCautionLight);
 	}
 
 	void Delete()

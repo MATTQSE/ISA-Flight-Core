@@ -590,7 +590,11 @@ class ISA_FC_Mfd
 				case "FUEL":
 					InstrumentDial(face, 100 * state.m_fFuel / Math.Max(1, data.m_Mass.m_fFuelCapacity), "FUEL %");
 					if (m_Station)
+					{
 						Label(128, 81, m_Station.FuelReading(state), CYAN, 16);
+						if (m_Station.m_iFuelIndication >= 0)
+							Label(128, 101, m_Station.FuelSelector(), CYAN, 12);
+					}
 					else
 						Label(128, 81, string.Format("%1 KG", Math.Round(state.m_fFuel)), CYAN, 16);
 					break;

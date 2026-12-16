@@ -379,6 +379,8 @@ class ISA_FC_Avionics
 			generating = state.m_Twin.Generating();
 		ISA_VC_Power.Resolve(main, generating, m_bBattery, m_bMain);
 		m_bHudPower = m_bMain && Read(switches, "MMC", 1) > 0;
+		if (state.m_Twin && Read(switches, "FC_HUD_BRT", 10) == 0)
+			m_bHudPower = false;
 		m_bMfdPower = m_bMain && Read(switches, "MFD", 1) > 0;
 		m_iHmcs = Read(switches, "SYMBOLOGY", 3);
 		if (!m_bMain)
@@ -566,7 +568,7 @@ class ISA_FC_Avionics
 			now.Insert("ELEC SYS");
 		if (state.m_fHook > 0.01 || switches && Read(switches, "HOOK", 0) == 1)
 			now.Insert("HOOK");
-		if (switches && Read(switches, "PARKING", 2) == 0 && knots > 5 && state.m_bOnGround)
+		if (switches && !state.m_Twin && Read(switches, "PARKING", 2) == 0 && knots > 5 && state.m_bOnGround)
 			now.Insert("ANTI|SKID");
 		if (switches && NeedsCategory3(plane) != (Read(switches, "STORES_CFG", 1) == 0))
 			now.Insert("STORES|CONFIG");
@@ -636,7 +638,25 @@ class ISA_FC_Avionics
 			m_iStandbyTrim = state - 20;
 		// autopilot push buttons, for cockpits that have them in place of the F-16's PITCH switch
 		if (id == "AP_OFF")
+		{
 			SetPitchAp(switches, 1);
+			if (switches && switches.Find("FC_CRANK") >= 0)
+			{
+				switches.Follow("AP_ATT", 0);
+				switches.Follow("AP_ALT", 0);
+			}
+		}
+		else if ((id == "AP_ATT" || id == "AP_ALT") && switches && switches.Find("FC_CRANK") >= 0)
+		{
+			// The ALT selector alone never engages the Tomcat's AFCS.
+			int selected = 1;
+			if (switches.State("AP_ATT", 0) != 0)
+			{
+				selected = 0;
+				if (switches.State("AP_ALT", 0) != 0) selected = 2;
+			}
+			SetPitchAp(switches, selected);
+		}
 		else if (id == "AP_ATT")
 		{
 			if (PitchAp(switches) == 0)

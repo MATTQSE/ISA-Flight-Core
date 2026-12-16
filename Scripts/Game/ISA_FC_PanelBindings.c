@@ -100,6 +100,10 @@ class ISA_FC_PanelBindings
 				case "FC_HUD_DAY": Knob("HudDay", i); break;
 				case "MAL": Button("IndicatorLight", i); break;
 				case "AOA": Knob("IndexerLight", i); break;
+				case "FC_CRANK":
+					Button("EngineLeft", i);
+					Button("EngineRight", i);
+					break;
 				case "FC_ENGINE_L": Button("EngineLeft", i); break;
 				case "FC_ENGINE_R": Button("EngineRight", i); break;
 				case "FC_LIMIT_L": Knob("LimitLeft", i); break;
@@ -115,6 +119,9 @@ class ISA_FC_PanelBindings
 				case "FC_INST": Button("PanelInst", i); break;
 				case "FC_DISP_TEST": Button("PanelTest", i); break;
 				case "FC_DISP_BRT": Knob("PanelBrightness", i); break;
+				case "FC_D1_CON":
+					if (panel.m_aSwitches[i].m_fRadius == 0) Knob("PanelContrast", i);
+					break;
 				case "FC_DISP_CON": Knob("PanelContrast", i); break;
 			}
 		}
