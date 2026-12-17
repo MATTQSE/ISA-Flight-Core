@@ -191,6 +191,12 @@ class ISA_FC_DisplayStation
 	int m_iBrightness = 10;
 	int m_iContrast = 5;
 	ref ISA_FC_FlightKeypad m_Keypad = new ISA_FC_FlightKeypad();
+	// Seat-local instrument. It does not need a loadout or a fire-control component.
+	ref ISA_FC_Radar m_Scope;
+	protected ref ISA_FC_Sensor m_ScopeSensor;
+	protected ref array<ref ISA_FC_Target> m_aScopeReturns;
+	protected int m_iArrowKeys;
+	protected bool m_bStepHeld;
 	bool m_bLocalMfd = true;
 	// These are local instrument references, independent of the autopilot and the other seat.
 	int m_iRefHeading, m_iRefCourse;
@@ -229,7 +235,10 @@ class ISA_FC_DisplayStation
 		bus = bus && m_bLocalMfd;
 		m_bBus = bus;
 		if (!bus)
+		{
+			m_Scope = null;
 			m_fTestUntil = 0;
+		}
 		foreach (ISA_FC_Display display : m_aDisplays)
 			display.Power(bus);
 	}
@@ -240,8 +249,8 @@ class ISA_FC_DisplayStation
 		bool main = panel;
 		if (pilot) main = pilot.m_bMain;
 		else if (state.m_Twin) main = state.m_Twin.MainPower();
-		if (m_bRear && state.m_Twin)
-			panel = main;
+		if (state.m_Twin)
+			panel = main && (m_bRear || panel);
 		Power(panel);
 		if (!m_bLoadSample)
 		{
@@ -365,6 +374,160 @@ class ISA_FC_DisplayStation
 			case 6: return "CONF TANK";
 		}
 		return "";
+	}
+
+	void ToggleScope()
+	{
+		if (m_Scope || !m_bBus || !Screen(2) || !Screen(2).m_bPowered)
+		{
+			m_Scope = null;
+			return;
+		}
+		// Same defaults as a standard Flight Core air-search set.
+		ISA_FC_RadarData profile = new ISA_FC_RadarData();
+		profile.m_fDetectRange = 40;
+		profile.m_fLookDown = 0.75;
+		profile.m_fGimbal = 60;
+		profile.m_fScanSpeed = 60;
+		profile.m_fClutterSpeed = 71;
+		profile.m_iTracks = 10;
+		profile.m_fTrackMemory = 13;
+		m_Scope = new ISA_FC_Radar(profile);
+		if (!m_ScopeSensor)
+		{
+			m_ScopeSensor = new ISA_FC_Sensor();
+			m_aScopeReturns = {};
+		}
+	}
+
+	protected void SetDisplaySwitch(ISA_FC_Switches keys, string id, int value)
+	{
+		if (keys.Find(id) < 0) return;
+		keys.Follow(id, value);
+		Worked(id, value, ISA_FC_Sensor.Now());
+	}
+
+	protected bool m_bDisplaySupply;
+
+	protected void RestoreLight(ISA_FC_Switches keys, string id)
+	{
+		int index = keys.Find(id);
+		if (index < 0 || keys.State(id, -1) != 0) return;
+		SetDisplaySwitch(keys, id, Math.MaxInt(1, keys.Initial(index)));
+	}
+
+	// Supply is the generator bus, independent of each seat's display switches.
+	void DisplaySupply(ISA_FC_Switches keys, bool supplied, bool restore = false)
+	{
+		if (!supplied)
+		{
+			m_bDisplaySupply = false;
+			m_Scope = null;
+			return;
+		}
+		if (!keys || (m_bDisplaySupply && !restore)) return;
+		m_bDisplaySupply = true;
+		SetDisplaySwitch(keys, "MFD", 1);
+		SetDisplaySwitch(keys, "UFC", 1);
+		SetDisplaySwitch(keys, "MMC", 1);
+		RestoreLight(keys, "FC_HUD_BRT");
+		RestoreLight(keys, "FC_UFC_BRT");
+		RestoreLight(keys, "FC_DISP_BRT");
+		RestoreLight(keys, "FC_PANEL_BRT");
+		RestoreLight(keys, "FC_CONSOLE_BRT");
+		for (int i = 1; i <= m_aDisplays.Count(); i++)
+		{
+			string id = "FC_D" + i.ToString();
+			SetDisplaySwitch(keys, id + "_ON", 1);
+			RestoreLight(keys, id + "_BRT");
+			Screen(i).m_bEnabled = true;
+		}
+	}
+
+	void ToggleDisplays(ISA_FC_Switches keys)
+	{
+		if (m_bRear && keys.Find("FC_REPEATER") >= 0)
+		{
+			Worked("FC_REPEATER", 0, ISA_FC_Sensor.Now());
+			return;
+		}
+		bool enabled = false;
+		foreach (ISA_FC_Display d : m_aDisplays)
+			if (d.m_bEnabled) enabled = true;
+		int setting = 1;
+		if (enabled && m_bLocalMfd) setting = 0;
+		SetDisplaySwitch(keys, "MFD", setting);
+		if (setting == 1)
+			for (int i = 1; i <= m_aDisplays.Count(); i++)
+				SetDisplaySwitch(keys, "FC_D" + i.ToString() + "_ON", 1);
+	}
+
+	void DimDisplays(ISA_FC_Switches keys, int way)
+	{
+		for (int i = 1; i <= m_aDisplays.Count(); i++)
+		{
+			string id = "FC_D" + i.ToString() + "_BRT";
+			SetDisplaySwitch(keys, id, Math.ClampInt(keys.State(id, 10) + way, 0, 10));
+		}
+	}
+
+	void PageKeys(int arrows)
+	{
+		int pressed = arrows & ~m_iArrowKeys;
+		m_iArrowKeys = arrows;
+		if (m_Scope || !m_bBus || !pressed) return;
+		if (m_aDisplays.Count() == 2)
+		{
+			if (m_bRear && (pressed & 4)) m_bFlightData = !m_bFlightData;
+			if (m_bRear && (pressed & 8)) m_bCompact = !m_bCompact;
+			return;
+		}
+		for (int i = 0; i < m_aDisplays.Count(); i++)
+			if ((pressed & (1 << i)) && m_aDisplays[i].m_bPowered) m_aDisplays[i].Next();
+	}
+
+	void TwinKeys(InputManager input, ISA_FC_Switches keys, ISA_FC_AircraftComponent plane, float dt)
+	{
+		input.ActivateContext("ISA_FC_TwinPanelContext");
+		if (input.GetActionTriggered("ISA_FC_DisplayPower")) ToggleDisplays(keys);
+		if (input.GetActionTriggered("ISA_FC_DisplayDim")) DimDisplays(keys, -1);
+		if (input.GetActionTriggered("ISA_FC_DisplayBright")) DimDisplays(keys, 1);
+		if (!m_bBus || !m_bLocalMfd || !Screen(2) || !Screen(2).m_bPowered)
+			m_Scope = null;
+		else if (input.GetActionTriggered("ISA_FC_AirScope"))
+			ToggleScope();
+		int arrows;
+		if (input.GetActionValue("ISA_FC_CursorLeft") > 0.5) arrows |= 1;
+		if (input.GetActionValue("ISA_FC_CursorRight") > 0.5) arrows |= 2;
+		if (input.GetActionValue("ISA_FC_CursorDown") > 0.5) arrows |= 4;
+		if (input.GetActionValue("ISA_FC_CursorUp") > 0.5) arrows |= 8;
+		PageKeys(arrows);
+		if (!m_Scope) return;
+
+		if (input.GetActionTriggered("ISA_FC_RadarMode"))
+		{
+			if (m_Scope.m_eMode == ISA_FC_ERadar.RWS) m_Scope.SetMode(ISA_FC_ERadar.TWS);
+			else m_Scope.SetMode(ISA_FC_ERadar.RWS);
+		}
+		if (input.GetActionTriggered("ISA_FC_ScopeUp")) m_Scope.StepScale(1);
+		if (input.GetActionTriggered("ISA_FC_ScopeDown")) m_Scope.StepScale(-1);
+		if (input.GetActionTriggered("ISA_FC_Azimuth")) m_Scope.CycleAzimuth();
+		if (input.GetActionTriggered("ISA_FC_Bars")) m_Scope.CycleBars();
+		m_Scope.Tilt(input.GetActionValue("ISA_FC_AntennaUp") - input.GetActionValue("ISA_FC_AntennaDown"), dt);
+		float x = input.GetActionValue("ISA_FC_CursorRight") - input.GetActionValue("ISA_FC_CursorLeft");
+		float y = input.GetActionValue("ISA_FC_CursorUp") - input.GetActionValue("ISA_FC_CursorDown");
+		m_Scope.Slew(x, y, dt);
+		ISA_FC_State state = plane.GetState();
+		if (m_ScopeSensor.Look(plane.GetOwner(), state, dt, m_aScopeReturns))
+			foreach (ISA_FC_Target seen : m_aScopeReturns)
+				ISA_FC_Contacts.Put(seen.m_Id, seen.m_vPosition, seen.m_vVelocity, seen.m_vForward, seen.m_iFlags);
+		ISA_FC_Contacts.Prune();
+		m_Scope.Update(state, dt, true);
+		if (input.GetActionTriggered("ISA_FC_Designate")) m_Scope.Designate();
+		if (input.GetActionTriggered("ISA_FC_Reject")) m_Scope.Reject();
+		bool step = input.GetActionValue("ISA_FC_TargetStep") > 0.5;
+		if (step && !m_bStepHeld) m_Scope.Step();
+		m_bStepHeld = step;
 	}
 
 	void Restore(array<ref ISA_FC_SwitchData> controls, array<int> values)

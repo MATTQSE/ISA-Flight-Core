@@ -198,6 +198,8 @@ class ISA_FC_RadarData
 {
 	[Attribute("40", desc: "Fighter of 5 m2 seen against the sky [NM]")]
 	float m_fDetectRange;
+	[Attribute("0", desc: "Maximum range against 5 m2 after search bonuses [NM], zero for no cap")]
+	float m_fMaxDetectRange;
 	[Attribute("0.75", desc: "Share of that range looking down into the ground")]
 	float m_fLookDown;
 	[Attribute("60", desc: "Antenna travel to either side, and up and down [deg]")]
@@ -402,6 +404,31 @@ class ISA_FC_Loadout
 				fuel += store.m_fFuel;
 		}
 		return fuel;
+	}
+
+	//! External stores only. A tank or pod counts even when empty, a rack loses its rounds individually.
+	float ExternalShare(ISA_FC_CombatData combat)
+	{
+		if (m_aStores.IsEmpty())
+			return 0;
+		float occupied = 0;
+		for (int i = 0; i < m_aStores.Count(); i++)
+		{
+			ISA_FC_StoreData store = combat.m_Arsenal.Store(m_aStores[i]);
+			if (!store)
+				continue;
+			if (store.m_sWeapon.IsEmpty() || store.m_iCount <= 0)
+				occupied += 1;
+			else
+			{
+				float fill = m_aLeft[i];
+				fill = Math.Clamp(fill / store.m_iCount, 0, 1);
+				if (!store.m_sRack.IsEmpty())
+					fill = Math.Lerp(0.2, 1, fill);
+				occupied += fill;
+			}
+		}
+		return occupied / m_aStores.Count();
 	}
 
 	//! Everything hanging and in the drum, without fuel [kg]

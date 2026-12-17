@@ -200,11 +200,7 @@ class ISA_FC_FlightModel
 			state.m_fAirbrake = ISA_FC_Math.Approach(state.m_fAirbrake, brake, dt * 1.2);
 		}
 
-		ISA_FC_AeroData aero = m_Data.m_Aero;
-		float sweep = 0;
-		if (aero.m_bVariableSweep)
-			sweep = ISA_FC_Math.Share(state.m_fMach, aero.m_fSweepStartMach, aero.m_fSweepEndMach);
-		state.m_fSweep = ISA_FC_Math.Approach(state.m_fSweep, sweep, aero.m_fSweepRate * dt);
+		state.StepSweep(m_Data.m_Aero, dt);
 	}
 
 	//------------------------------------------------------------------------------------------------

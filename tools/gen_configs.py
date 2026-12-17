@@ -60,8 +60,10 @@ F16C.update({
                 "m_fCat3Aoa": 16, "m_fFullControlPressure": 2500, "m_fGearAoa": 21, "m_fGearAoaKnee": 18, "m_fCat3Roll": 0.6, "m_fGearRoll": 0.55, "m_fRudderFadeStart": 14,
                 "m_bRollOnPath": True},
     "Gear": {"m_fMaxSinkRate": 9},
-    "Structure": {"m_fRadarSection": 1.5, "m_fCrashImpactSpeed": 5},
+    "Structure": {"m_fRadarSection": 1.2, "m_fLoadedRadarSection": 3, "m_fCrashImpactSpeed": 5},
     "combat": True,
+    # 50 NM peak against the clean nose, including VS. Search peaks at 1.1 times nominal.
+    "radar": {"m_fDetectRange": 64.9418, "m_fMaxDetectRange": 71.436},
     # nozzle mouth, wing tips and strakes of the model, for flame and vapour
     "fx": {"nozzles": [(0, 1.931, -5.89)], "m_vWingtip": (4.83, 1.95, -1.9), "m_bStrakes": True,
            "m_vStrake": (0.95, 2.18, 0.9), "m_vBody": (0, 1.95, -0.4), "m_fContrailHeight": 8000, "m_fBingoFuel": 680},
@@ -87,7 +89,7 @@ F15C = {
                "m_fFuelAfterburner": 5.5, "m_fSpoolUpTime": 2.0, "m_fRamAfterburnerB": 0.3},
     "Control": {"m_fMaxG": 9, "m_fMaxAoa": 30, "m_fMaxRollRate": 220, "m_fMaxPitchRate": 38},
     "Gear": {"m_fStaticCompression": 0.22},
-    "Structure": {},
+    "Structure": {"m_fRadarSection": 5, "m_fLoadedRadarSection": 10},
     "Placeholder": {"m_fLength": 19.4},
     "wheels": [((0, 0, 4.4), 40, False), ((-1.38, 0, -1.0), 0, True), ((1.38, 0, -1.0), 0, True)],
     "points": [(0, 2.2, 9.8), (0, 2.4, -9.4), (-6.5, 2.7, -2), (6.5, 2.7, -2), (0, 1.2, 1), (-1.8, 5.7, -7), (1.8, 5.7, -7), (0, 4, 4)],
@@ -108,7 +110,7 @@ A10C = {
     "Control": {"m_bFlyByWire": False, "m_fMaxG": 7.3, "m_fBreakingG": 11, "m_fMaxPitchRate": 24, "m_fMaxRollRate": 150,
                 "m_fMaxRollAccel": 350, "m_fRollTime": 0.3, "m_fFullControlPressure": 6000},
     "Gear": {"m_fStaticCompression": 0.22, "m_fMaxSinkRate": 6},
-    "Structure": {},
+    "Structure": {"m_fRadarSection": 4, "m_fLoadedRadarSection": 9},
     "Placeholder": {"m_fLength": 16.3},
     "wheels": [((0, 0, 4.8), 50, False), ((-2.6, 0, -0.6), 0, True), ((2.6, 0, -0.6), 0, True)],
     "points": [(0, 2.0, 8), (0, 2.4, -8), (-8.7, 2.3, -0.5), (8.7, 2.3, -0.5), (0, 1.2, 1), (-2.9, 4.4, -7), (2.9, 4.4, -7), (0, 3.8, 4)],
@@ -126,7 +128,7 @@ F14A = {
     "Control": {"m_bFlyByWire": False, "m_fMaxG": 7.5, "m_fBreakingG": 12, "m_fMaxPitchRate": 28, "m_fMaxRollRate": 180,
                 "m_fMaxRollAccel": 360, "m_fSupersonicControl": 0.7},
     "Gear": {"m_fStaticCompression": 0.25, "m_fMaxSinkRate": 7.5, "m_fTravel": 0.55},
-    "Structure": {},
+    "Structure": {"m_fRadarSection": 7, "m_fLoadedRadarSection": 14},
     "Placeholder": {"m_fLength": 19.1},
     "wheels": [((0, 0, 5.6), 45, False), ((-2.5, 0, -1.0), 0, True), ((2.5, 0, -1.0), 0, True)],
     "points": [(0, 2.2, 9.5), (0, 2.5, -9.3), (-9.7, 2.8, -2), (9.7, 2.8, -2), (0, 1.3, 1), (-1.6, 5.0, -6.5), (1.6, 5.0, -6.5), (0, 4, 4.5)],
@@ -142,7 +144,7 @@ SU30 = {
                "m_fVectorArm": 8, "m_bVectorYaw": True, "m_fRamAfterburnerB": 0.28, "m_fFuelMilitary": 1.6, "m_fFuelAfterburner": 7},
     "Control": {"m_fMaxG": 9, "m_fMaxAoa": 35, "m_fMaxRollRate": 240, "m_fMaxPitchRate": 45},
     "Gear": {"m_fStaticCompression": 0.22},
-    "Structure": {},
+    "Structure": {"m_fRadarSection": 6, "m_fLoadedRadarSection": 12},
     "Placeholder": {"m_fLength": 21.9},
     "wheels": [((0, 0, 4.9), 45, False), ((-2.2, 0, -0.9), 0, True), ((2.2, 0, -0.9), 0, True)],
     "points": [(0, 2.6, 11), (0, 2.6, -10.8), (-7.4, 2.8, -2.5), (7.4, 2.8, -2.5), (0, 1.3, 1), (-2.2, 6.3, -7), (2.2, 6.3, -7), (0, 4.4, 5)],
@@ -165,7 +167,7 @@ C17 = {
                 "m_fPitchStability": 0.6, "m_fFullControlPressure": 4500, "m_fStickRate": 1.5},
     "Gear": {"m_fStaticCompression": 0.35, "m_fTravel": 0.8, "m_fMaxSinkRate": 4.5, "m_fRetractTime": 10,
              "m_fSteerLoad": 0.2},
-    "Structure": {"m_fCrashSlideSpeed": 30},
+    "Structure": {"m_fRadarSection": 35, "m_fLoadedRadarSection": 35, "m_fCrashSlideSpeed": 30},
     "Placeholder": {"m_fLength": 53},
     "wheels": [((0, 0, 18), 60, False), ((-5.1, 0, -2.2), 0, True), ((5.1, 0, -2.2), 0, True)],
     "points": [(0, 4, 26), (0, 8, -27), (-25.9, 6.5, -5), (25.9, 6.5, -5), (0, 1.8, 0), (-10, 3.0, 2), (10, 3.0, 2), (0, 16.8, -24)],
@@ -179,9 +181,11 @@ def control_models(root):
     return json.loads((root / "tools/control_models.json").read_text(), object_hook=vectors)
 
 
-def switch_block(sub, fields, models):
+def switch_block(sub, fields, models, static_ids=()):
     # A control with its own geometry replaces the corresponding part of the parked bank.
     values = {**fields, **models.get(fields["m_sId"], {})}
+    if fields["m_sId"] in static_ids:
+        values["m_bStaticOnly"] = True
     slides = values.pop("m_aSlides", None)
     entry = block(sub, "ISA_FC_SwitchData", values, 3)
     if slides:
@@ -275,10 +279,10 @@ def mount(name, position):
     return values
 
 
-def combat(sub):
+def combat(sub, radar):
     out = [' m_Combat ISA_FC_CombatData "%s" {' % sub(),
            '  m_sArsenal "%s%s"' % (ARSENAL_GUID, ARSENAL)]
-    out += block(sub, "m_Radar ISA_FC_RadarData", {}, 2)
+    out += block(sub, "m_Radar ISA_FC_RadarData", radar, 2)
     out += block(sub, "m_Gun ISA_FC_GunData", {"m_vMuzzle": tuple(round(v, 3) for v in F16.EXT_GUN)}, 2)
     out.append("  m_aStations {")
     for number, allowed, position, *label in STATIONS:
@@ -595,7 +599,7 @@ def config(spec, base):
         out += ["  %s %s" % (key, num(value)) for key, value in spec["hands"].items()]
         out.append(" }")
     if spec.get("combat"):
-        out += combat(sub)
+        out += combat(sub, spec.get("radar", {}))
     if spec.get("model"):
         out += parts()
         out += cockpit()

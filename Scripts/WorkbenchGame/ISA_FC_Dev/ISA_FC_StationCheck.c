@@ -305,6 +305,7 @@ class ISA_FC_StationTests
 		Check(pilot.m_fTestUntil == 0 && !pilot.Screen(1).m_bPowered, "test without power");
 		ISA_FC_State state = new ISA_FC_State();
 		state.m_Twin = new ISA_FC_TwinSystems();
+		state.m_Twin.m_Right.m_eEngine = ISA_FC_EEngineState.RUNNING;
 		state.m_Twin.m_Right.m_fRpm = 0.7;
 		pilot.UpdatePower(false, state, pilot.m_Keypad.m_Nav);
 		rear.UpdatePower(false, state, null);

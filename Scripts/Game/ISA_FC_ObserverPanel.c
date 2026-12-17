@@ -72,6 +72,7 @@ class ISA_FC_ObserverPanel
 	protected void PressAt(int index, int way)
 	{
 		int value = m_Keys.Work(index, way);
+		if (value < 0) return;
 		m_Station.Worked(m_Keys.Id(index), value, ISA_FC_Sensor.Now());
 		m_Station.Follow(m_Keys);
 		ISA_FC_Audio audio = m_Plane.GetAudio();
@@ -95,6 +96,8 @@ class ISA_FC_ObserverPanel
 	{
 		bool main = !state.m_bPanelOff && state.m_fRpm > 0.55;
 		if (state.m_Twin) main = state.m_Twin.MainPower();
+		if (state.m_Twin && !m_Plane.GetData().m_Combat && m_Station.Screen(2))
+			m_Station.DisplaySupply(m_Keys, main);
 		m_Station.UpdatePower(main, state, null);
 		m_Station.UpdateNavigation(state, main);
 		if (!m_Plane.GetData().m_Cockpit.m_sLampSheet.IsEmpty())
@@ -104,7 +107,7 @@ class ISA_FC_ObserverPanel
 		}
 	}
 
-	void Update(bool inside)
+	void Update(bool inside, float dt)
 	{
 		m_bInside = inside;
 		ISA_FC_State state = m_Plane.GetState();
@@ -122,6 +125,8 @@ class ISA_FC_ObserverPanel
 		}
 		InputManager input = GetGame().GetInputManager();
 		input.ActivateContext("ISA_FC_ObserverContext");
+		if (state.m_Twin && !m_Plane.GetData().m_Combat && m_Station.Screen(2))
+			m_Station.TwinKeys(input, m_Keys, m_Plane, dt);
 		float bindingTime = ISA_FC_Sensor.Now();
 		foreach (ISA_FC_PanelBinding binding : m_PanelBindings.m_aEntries)
 		{

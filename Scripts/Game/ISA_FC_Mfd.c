@@ -486,6 +486,7 @@ class ISA_FC_Mfd
 		feet = ISA_FC_Math.IndicatedAltitude(feet, PanelPressure());
 		bool hasSwitches = cockpit.m_aSwitches && !cockpit.m_aSwitches.IsEmpty();
 		bool on = !state.m_bPanelOff && (!hasSwitches || state.m_fRpm > 0.55);
+		if (state.m_Twin) on = !state.m_bPanelOff && state.m_Twin.MainPower();
 		if (m_Avionics)
 			on = m_Avionics.m_bMfdPower;
 		if (m_Station)
@@ -637,6 +638,52 @@ class ISA_FC_Mfd
 	}
 
 	//! The inner area is inset so the edge legends never cover the page's own markings.
+	protected float ScopeX(float az)
+	{
+		return 256 + Math.Clamp(az, -60, 60) * (410.0 / 120);
+	}
+
+	protected void DrawScope(ISA_FC_State state, ISA_FC_Radar radar)
+	{
+		float miles = radar.ScaleMiles();
+		string mode = "RWS";
+		if (radar.m_eMode == ISA_FC_ERadar.TWS) mode = "TWS";
+		if (radar.m_bSingle) mode = "STT";
+		Label(96, 25, mode, GREEN, 25);
+		Label(256, 25, Math.Round(miles).ToString() + " NM", GREEN, 25);
+		Label(416, 25, "EL " + Math.Round(radar.m_fElevation).ToString(), GREEN, 25);
+		Frame(51, 51, 410, 410, GREEN);
+		for (int i = 1; i < 4; i++)
+		{
+			float p = 51 + 102.5 * i;
+			Line(51, p, 461, p, DIM, 1);
+			Line(p, 51, p, 461, DIM, 1);
+		}
+		float centre = radar.ScanCentre();
+		float half = radar.Azimuth();
+		Line(ScopeX(centre - half), 51, ScopeX(centre + half), 51, GREEN, 4);
+		float sweep = ScopeX(radar.m_fAntennaAzimuth);
+		Line(sweep, 51, sweep, 63, GREEN, 4);
+		float now = ISA_FC_Sensor.Now();
+		foreach (ISA_FC_Track track : radar.m_aTracks)
+		{
+			vector delta = track.At(now) - state.m_vPosition;
+			float az, el;
+			ISA_FC_Radar.Angles(state, delta, false, az, el);
+			float fraction = delta.Length() / (miles * MILE);
+			if (Math.AbsFloat(az) > 60 || fraction > 1) continue;
+			float x = ScopeX(az);
+			float y = 461 - fraction * 410;
+			Rect(x - 5, y - 4, 10, 8, GREEN);
+			if (track.m_Id == radar.m_Bug) Frame(x - 11, y - 10, 22, 20, WHITE);
+		}
+		float cx = ScopeX(radar.m_fCursorAzimuth);
+		float cy = 461 - radar.m_fCursorRange * 410;
+		Line(cx - 9, cy - 10, cx - 9, cy + 10, WHITE, 3);
+		Line(cx + 9, cy - 10, cx + 9, cy + 10, WHITE, 3);
+		Label(256, 486, string.Format("AZ %1   BAR %2   %3 NM", radar.Azimuth(), radar.Bars(), Math.Round(radar.m_fCursorRange * miles * 10) * 0.1), GREEN, 24);
+	}
+
 	protected void DrawDisplay(ISA_FC_Display display, ISA_FC_InstrumentData face, ISA_FC_State state, ISA_FC_AircraftData data, float feet)
 	{
 		vector cell = face.m_vCell;
@@ -655,7 +702,9 @@ class ISA_FC_Mfd
 		float contrast = m_Station.Contrast(display);
 		m_fDisplayInk = level * Math.Clamp(0.5 + contrast, 0, 1);
 		float now = ISA_FC_Sensor.Now();
-		if (now < display.m_fTestUntil || now < m_Station.m_fTestUntil)
+		if (m_Station.m_Scope && display == m_Station.Screen(2))
+			DrawScope(state, m_Station.m_Scope);
+		else if (now < display.m_fTestUntil || now < m_Station.m_fTestUntil)
 		{
 			for (int stripe = 0; stripe < 8; stripe++)
 			{
@@ -1082,9 +1131,11 @@ class ISA_FC_Mfd
 		Rect(0, 0, 256, 256, 0xFF080D10);
 		if (!aero.m_bVariableSweep)
 			return;
-		float demand = ISA_FC_Math.Share(state.m_fMach, aero.m_fSweepStartMach, aero.m_fSweepEndMach);
+		float demand = state.SweepDemand(aero);
 		float angle = Math.Lerp(face.m_fLow, face.m_fHigh, state.m_fSweep);
-		Label(128, 36, "SWEEP", WHITE, 20);
+		string mode = "SWEEP AUTO";
+		if (state.ManualSweep()) mode = "SWEEP MAN";
+		Label(128, 36, mode, WHITE, 17);
 		Label(128, 208, string.Format("%1 DEG", Math.Round(angle)), GREEN, 22);
 		float range = face.m_fHigh - face.m_fLow;
 		if (range <= 0)
@@ -3327,7 +3378,10 @@ class ISA_FC_Mfd
 				int colour = WHITE;
 				if (track.m_Id == m_Fc.m_Radar.m_Bug)
 					colour = YELLOW;
-				Rect(tx - 3, ty - 3, 6, 6, colour);
+				if (track.m_bCoasting)
+					Frame(tx - 3, ty - 3, 6, 6, colour);
+				else
+					Rect(tx - 3, ty - 3, 6, 6, colour);
 			}
 		}
 
@@ -3561,7 +3615,15 @@ class ISA_FC_Mfd
 			int colour = WHITE;
 			if (tracked || bugged)
 				colour = YELLOW;
-			Rect(px - 4, py - 4, 8, 8, colour);
+			// Open symbols distinguish dead reckoning from a confirmed return.
+			if (track.m_bCoasting)
+			{
+				if (track.m_fQuality < 0.4)
+					colour = DIM;
+				Frame(px - 4, py - 4, 8, 8, colour);
+			}
+			else
+				Rect(px - 4, py - 4, 8, 8, colour);
 			if (!plan && radar.m_eMode == ISA_FC_ERadar.RWS && !bugged)
 			{
 				// the hot line: below the square when it is coming
@@ -3579,7 +3641,12 @@ class ISA_FC_Mfd
 				float vy = vector.Dot(track.m_vVelocity, ahead);
 				float speed = Math.Sqrt(vx * vx + vy * vy);
 				if (speed > 3)
-					Line(px, py, px + vx / speed * 18, py - vy / speed * 18, colour, 2);
+				{
+					float start = 0;
+					if (track.m_bCoasting)
+						start = 5;
+					Line(px + vx / speed * start, py - vy / speed * start, px + vx / speed * 18, py - vy / speed * 18, colour, 2);
+				}
 				if (!plan)
 				{
 					int thousands = Math.Round((at[1] - sea) * FEET / 1000);

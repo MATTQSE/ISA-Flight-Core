@@ -262,6 +262,39 @@ class ISA_FC_State
 	float m_fProbe;        // refuelling probe, 0 stowed .. 1 out
 	bool m_bPanelOff;      // display power for the observer
 	float m_fSweep;        // 0 spread .. 1 swept
+	float m_fSelectedSweep;
+
+	bool ManualSweep()
+	{
+		return m_Twin && m_Twin.m_bManualSweep;
+	}
+
+	float SweepDemand(ISA_FC_AeroData aero)
+	{
+		if (!aero.m_bVariableSweep) return 0;
+		float limit = ISA_FC_Math.Share(m_fMach, aero.m_fSweepStartMach, aero.m_fSweepEndMach);
+		if (ManualSweep()) return Math.Max(limit, m_fSelectedSweep);
+		return limit;
+	}
+
+	void SelectSweep(ISA_FC_AeroData aero, bool toggle, float direction, float dt)
+	{
+		if (!m_Twin || !aero.m_bVariableSweep) return;
+		if (toggle)
+		{
+			m_Twin.m_bManualSweep = !m_Twin.m_bManualSweep;
+			m_fSelectedSweep = m_fSweep;
+		}
+		if (!ManualSweep() || direction == 0 || !Hydraulics()) return;
+		float limit = ISA_FC_Math.Share(m_fMach, aero.m_fSweepStartMach, aero.m_fSweepEndMach);
+		m_fSelectedSweep = Math.Clamp(Math.Max(limit, m_fSelectedSweep) + direction * aero.m_fSweepRate * dt, limit, 1);
+	}
+
+	void StepSweep(ISA_FC_AeroData aero, float dt)
+	{
+		if (aero.m_bVariableSweep && Hydraulics())
+			m_fSweep = ISA_FC_Math.Approach(m_fSweep, SweepDemand(aero), aero.m_fSweepRate * dt);
+	}
 	bool m_bOnGround;
 	float m_fAirTime;      // [s] since the wheels last touched
 	bool m_bCrashed;

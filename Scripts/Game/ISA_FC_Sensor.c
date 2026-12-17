@@ -13,7 +13,7 @@ class ISA_FC_Target
 	static const int RADIATING = 32;
 	static const int TYPE = 64;        // 64 and 128: kind of radar
 	static const int JAMMING = 256;    // its jammer transmits
-	static const int SECTION = 512;    // from here on: radar cross section in tenths of m2
+	static const int SECTION = 512;    // from here on: apparent section in tenths of m2
 
 	RplId m_Id;
 	vector m_vPosition;
@@ -32,9 +32,29 @@ class ISA_FC_Target
 		return (m_iFlags & JAMMING) != 0;
 	}
 
+	//! Server computes each observer's aspect before packing the return. Sight points from observer to aircraft.
+	void SetSection(float nose, vector up, vector sight)
+	{
+		float section = nose;
+		if (IsAir() && m_vForward.LengthSq() > 0.001)
+		{
+			// Squared direction cosines in the target's body frame. Banking rotates the 30x axis too.
+			float longitudinal = vector.Dot(m_vForward.Normalized(), sight);
+			float vertical = vector.Dot(up.Normalized(), sight);
+			float end = 1;
+			if (longitudinal > 0)
+				end = 3;
+			float sideWeight = Math.Max(0, 1 - longitudinal * longitudinal - vertical * vertical);
+			section *= end * longitudinal * longitudinal + 10 * sideWeight + 30 * vertical * vertical;
+		}
+		int tenths = Math.ClampInt(Math.Round(section * 10), 1, 4194303);
+		m_iFlags = (m_iFlags & (SECTION - 1)) | (tenths * SECTION);
+	}
+
 	float Section()
 	{
-		return (m_iFlags / SECTION) * 0.1;
+		int tenths = m_iFlags / SECTION;
+		return tenths * 0.1;
 	}
 
 	vector At(float now)
@@ -264,7 +284,7 @@ class ISA_FC_Sensor
 			ISA_FC_AircraftComponent other = ISA_FC_AircraftComponent.Cast(entity.FindComponent(ISA_FC_AircraftComponent));
 			if (other)
 			{
-				section = other.GetData().m_Structure.m_fRadarSection;
+				section = other.FrontalSection();
 				if (other.GetState().m_fAfterburner > 0.05)
 					target.m_iFlags |= ISA_FC_Target.HOT;
 				if (ISA_FC_Ecm.Jams(entity, eye))
@@ -290,8 +310,7 @@ class ISA_FC_Sensor
 				else
 					target.m_iFlags |= ISA_FC_Target.HOSTILE;
 			}
-			int tenths = Math.Clamp(section * 10, 1, 5000);
-			target.m_iFlags |= tenths * ISA_FC_Target.SECTION;
+			target.SetSection(section, mat[1], way.Normalized());
 			found.Insert(target);
 		}
 		return true;

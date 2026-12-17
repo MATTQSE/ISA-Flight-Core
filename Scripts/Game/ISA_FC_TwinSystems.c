@@ -4,8 +4,11 @@ class ISA_FC_TwinSystems
 {
 	ref ISA_FC_State m_Left = new ISA_FC_State();
 	ref ISA_FC_State m_Right = new ISA_FC_State();
+	float m_fIdleRpm = 0.65;
 	float m_fCabinFeet;
 	bool m_bAutopilot;
+	bool m_bManualSweep;
+	protected static const int MANUAL_SWEEP = 1 << 31;
 	protected bool m_bCabinReady;
 	protected float m_fUnmetered;
 	protected float m_fSplit; // left minus right, paired with the existing mean throttle
@@ -34,9 +37,15 @@ class ISA_FC_TwinSystems
 
 	bool Generator(bool right)
 	{
+		ISA_FC_State side = m_Left;
+		int mask = GEN_L;
 		if (right)
-			return (m_iOff & GEN_R) == 0 && m_Right.m_fRpm > 0.55;
-		return (m_iOff & GEN_L) == 0 && m_Left.m_fRpm > 0.55;
+		{
+			side = m_Right;
+			mask = GEN_R;
+		}
+		// 70% of this engine's idle speed, including startup but not coast-down.
+		return (m_iOff & mask) == 0 && side.m_eEngine != ISA_FC_EEngineState.OFF && side.m_fRpm >= m_fIdleRpm * 0.70;
 	}
 
 	bool BatteryPower()
@@ -89,16 +98,35 @@ class ISA_FC_TwinSystems
 		side.m_fFuelRate = 0;
 	}
 
+	protected bool m_bStartRight;
+	protected bool m_bStopLeft;
+
 	void ToggleBoth(ISA_FC_State state)
 	{
-		bool run = state.m_eEngine == ISA_FC_EEngineState.OFF;
-		SetRun(state, m_Left, FEED_L, run);
-		SetRun(state, m_Right, FEED_R, run);
+		if (m_bStopLeft) return;
+		m_bStartRight = false;
+		if (m_Left.m_eEngine == ISA_FC_EEngineState.OFF && m_Right.m_eEngine == ISA_FC_EEngineState.OFF)
+		{
+			SetRun(state, m_Left, FEED_L, true);
+			m_bStartRight = m_Left.m_eEngine == ISA_FC_EEngineState.STARTING && !(m_iOff & FEED_R);
+		}
+		else
+		{
+			m_bStopLeft = m_Left.m_eEngine == ISA_FC_EEngineState.RUNNING && m_Right.m_eEngine != ISA_FC_EEngineState.OFF;
+			SetRun(state, m_Right, FEED_R, false);
+			if (!m_bStopLeft) SetRun(state, m_Left, FEED_L, false);
+		}
 		Combine(state);
 	}
 
 	void Worked(ISA_FC_State state, string id, int value)
 	{
+		// An explicit side command overrides any pending automatic step.
+		if (id == "FC_ENGINE_L" || id == "FC_ENGINE_R" || (id == "FC_CRANK" && value != 1))
+		{
+			m_bStartRight = false;
+			m_bStopLeft = false;
+		}
 		int mask;
 		switch (id)
 		{
@@ -200,6 +228,22 @@ class ISA_FC_TwinSystems
 			SetRun(state, m_Left, FEED_L, false);
 			SetRun(state, m_Right, FEED_R, false);
 		}
+		if (m_Left.m_eEngine == ISA_FC_EEngineState.OFF || m_Right.m_eEngine != ISA_FC_EEngineState.OFF)
+		{
+			m_bStartRight = false;
+			m_bStopLeft = false;
+		}
+		if (m_bStartRight && m_Left.m_eEngine == ISA_FC_EEngineState.RUNNING && m_Left.m_fRpm >= data.m_fIdleRpm)
+		{
+			m_bStartRight = false;
+			SetRun(state, m_Right, FEED_R, true);
+		}
+		// Below 1% the coasting turbine is treated as stopped.
+		if (m_bStopLeft && m_Right.m_fRpm <= 0.01)
+		{
+			m_bStopLeft = false;
+			SetRun(state, m_Left, FEED_L, false);
+		}
 		Combine(state);
 		return state.m_fThrust;
 	}
@@ -211,7 +255,9 @@ class ISA_FC_TwinSystems
 		int autopilot = m_bAutopilot;
 		// Bits 23..30 encode a signed difference. Older snapshots have a common lever.
 		int split = Math.Round(m_fSplit * 127);
-		return m_iOff | (m_iPower << 7) | (m_iLimitL << 9) | (m_iLimitR << 13)
+		int sweepMode;
+		if (m_bManualSweep) sweepMode = MANUAL_SWEEP;
+		return sweepMode | m_iOff | (m_iPower << 7) | (m_iLimitL << 9) | (m_iLimitR << 13)
 			| (m_Left.m_eEngine << 17) | (m_Right.m_eEngine << 19) | (ready << 21) | (autopilot << 22) | ((split & 255) << 23);
 	}
 
@@ -249,11 +295,14 @@ class ISA_FC_TwinSystems
 		int modeR = (settings >> 19) & 3;
 		int split = (settings >> 23) & 255;
 		if (split > 127) split -= 256;
-		if (settings < 0 || split == -128 || power > 2 || limitL > 10 || limitR > 10 || modeL > 2 || modeR > 2)
+		if (split == -128 || power > 2 || limitL > 10 || limitR > 10 || modeL > 2 || modeR > 2)
 			return false;
 		if (!ValidChannel(left) || !ValidChannel(right) || !(meters[0] >= -5000 && meters[0] <= 300000
 			&& meters[1] >= 0 && meters[1] <= 1000 && meters[2] >= 0 && meters[2] <= 1000))
 			return false;
+		m_bStartRight = false;
+		m_bStopLeft = false;
+		m_bManualSweep = (settings & MANUAL_SWEEP) != 0;
 		m_fSplit = split / 127.0;
 		m_iOff = settings & 127;
 		m_iPower = power;

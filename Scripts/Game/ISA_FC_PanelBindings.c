@@ -19,6 +19,11 @@ class ISA_FC_PanelBinding
 	// Turning a knob directly still changes only that knob.
 	void LinkedLights(ISA_FC_Switches keys)
 	{
+		if (keys.Id(m_iIndex) == "FC_WING_POS")
+		{
+			keys.Follow("FC_TAIL_POS", Math.ClampInt(keys.State("FC_WING_POS", 1) + m_iWay, 0, 2));
+			return;
+		}
 		if (m_sAction != "ISA_FC_CockpitLightUp" && m_sAction != "ISA_FC_CockpitLightDown") return;
 		int panel, consoles;
 		if (keys.Id(m_iIndex) == "FLOOD")
@@ -73,6 +78,7 @@ class ISA_FC_PanelBindings
 	{
 		for (int i = 0; i < panel.m_aSwitches.Count(); i++)
 		{
+			if (panel.m_aSwitches[i].m_bStaticOnly) continue;
 			string id = panel.m_aSwitches[i].m_sId;
 			switch (id)
 			{
@@ -92,8 +98,20 @@ class ISA_FC_PanelBindings
 				case "FC_UFC_BRT": Knob("KeypadBrightness", i); break;
 			}
 			if (rear) continue;
+			// Only the twin panel context activates these actions.
 			switch (id)
 			{
+				case "FC_GEN_L": Button("GeneratorLeft", i); break;
+				case "FC_FEED_L": Button("FuelFeedLeft", i); break;
+				case "FC_GEN_R": Button("GeneratorRight", i); break;
+				case "FC_FEED_R": Button("FuelFeedRight", i); break;
+				case "PITCH": Knob("PitchTrim", i); break;
+				case "ROLL": Knob("RollTrim", i); break;
+				case "YAW": Knob("YawTrim", i); break;
+				case "FC_POSITION":
+				case "FC_WING_POS": Knob("PositionLight", i); break;
+				case "LIGHTS": Knob("LandingLight", i); break;
+				case "ANTI_COLL": Button("Beacon", i); break;
 				case "WHEEL_SYM":
 				case "FC_HUD_BRT": Knob("HudBrightness", i); break;
 				case "BRT":

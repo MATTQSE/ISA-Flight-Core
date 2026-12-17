@@ -35,6 +35,7 @@ class ISA_FC_TwinTests
 			s.m_Twin.ToggleBoth(s);
 			ISA_FC_JetEngine jet = new ISA_FC_JetEngine();
 			jet.Step(s, data.m_Engine, 0, ISA_FC_Math.SEA_DENSITY, 0, data.m_Engine.m_fStartTime + 1);
+			jet.Step(s, data.m_Engine, 0, ISA_FC_Math.SEA_DENSITY, 0, data.m_Engine.m_fStartTime + 1);
 			if (side == 0) s.m_Twin.Worked(s, "FC_ENGINE_R", 0);
 			if (side == 1) s.m_Twin.Worked(s, "FC_ENGINE_L", 0);
 			model.Step(s, input, air, ISA_FC_FlightModel.STEP);
@@ -122,6 +123,7 @@ class ISA_FC_TwinTests
 		ISA_FC_FlightModel model = new ISA_FC_FlightModel(data);
 		CheckYaw(data, model, air);
 		ISA_FC_JetEngine engine = new ISA_FC_JetEngine();
+		engine.Step(flight, data.m_Engine, 0, ISA_FC_Math.SEA_DENSITY, 0, data.m_Engine.m_fStartTime + 0.1);
 		engine.Step(flight, data.m_Engine, 0, ISA_FC_Math.SEA_DENSITY, 0, data.m_Engine.m_fStartTime + 0.1);
 		flight.m_Twin.Worked(flight, "FC_HYD_L", 0);
 		flight.m_Twin.Worked(flight, "FC_HYD_R", 0);
@@ -417,9 +419,30 @@ class ISA_FC_TwinTests
 		Check(peer.m_fCabinFeet == twin.m_fCabinFeet && peer.m_Left.m_fFuelRate == twin.m_Left.m_fFuelRate && peer.Pressure(false) == twin.Pressure(false), "instrument snapshot");
 		Check(!peer.Read(-1, vector.Zero, vector.Zero, vector.Zero) && !peer.Read(0, Vector(4, 0, 0), vector.Zero, vector.Zero) && peer.Settings() == twin.Settings(), "invalid snapshot unchanged");
 		twin.ToggleBoth(s);
-		Check(s.m_eEngine == ISA_FC_EEngineState.OFF, "paired shutdown");
+		Check(twin.m_Right.m_eEngine == ISA_FC_EEngineState.OFF && twin.m_Left.m_eEngine == ISA_FC_EEngineState.RUNNING, "paired shutdown cuts right first");
+		jet.Step(s, d, 0, rho, 0, d.m_fShutdownTime + dt);
+		Check(s.m_eEngine == ISA_FC_EEngineState.OFF, "left cutoff after right coast-down");
+		twin.Worked(s, "FC_GEN_L", 1);
 		twin.ToggleBoth(s);
-		Check(twin.m_Left.m_eEngine == ISA_FC_EEngineState.STARTING && twin.m_Right.m_eEngine == ISA_FC_EEngineState.STARTING, "paired keyboard command");
+		Check(twin.m_Left.m_eEngine == ISA_FC_EEngineState.STARTING && twin.m_Right.m_eEngine == ISA_FC_EEngineState.OFF, "left first");
+		jet.Step(s, d, 0, rho, 0, d.m_fStartTime - 0.1);
+		Check(twin.Generating() && twin.m_Right.m_eEngine == ISA_FC_EEngineState.OFF, "generator before right starter");
+		jet.Step(s, d, 0, rho, 0, 0.2);
+		Check(twin.m_Left.m_eEngine == ISA_FC_EEngineState.RUNNING && twin.m_Left.m_fRpm >= d.m_fIdleRpm &&
+			twin.m_Right.m_eEngine == ISA_FC_EEngineState.STARTING && twin.m_Right.m_fStartTimer == 0, "right begins at left idle");
+		jet.Step(s, d, 0, rho, 0, d.m_fStartTime + dt);
+		Check(twin.m_Right.m_eEngine == ISA_FC_EEngineState.RUNNING, "paired start complete");
+		twin.ToggleBoth(s);
+		jet.Step(s, d, 0, rho, 0, dt);
+		Check(twin.m_Right.m_fRpm > 0.01 && twin.m_Left.m_eEngine == ISA_FC_EEngineState.RUNNING, "left runs while right coasts");
+		jet.Step(s, d, 0, rho, 0, d.m_fShutdownTime + dt);
+		Check(s.m_eEngine == ISA_FC_EEngineState.OFF, "paired shutdown complete");
+		twin.ToggleBoth(s);
+		twin.ToggleBoth(s);
+		jet.Step(s, d, 0, rho, 0, d.m_fStartTime + dt);
+		Check(s.m_eEngine == ISA_FC_EEngineState.OFF, "aborted sequence stays off");
+		twin.ToggleBoth(s);
+		jet.Step(s, d, 0, rho, 0, d.m_fStartTime + dt);
 		jet.Step(s, d, 0, rho, 0, d.m_fStartTime + dt);
 		s.m_fFuel = 0.00001;
 		float empty = jet.Step(s, d, 1, rho, 0, 1);

@@ -1,6 +1,5 @@
 //! The fire control radar, after the AN/APG-68(V)9 of the F-16C. A mechanically steered antenna: a target is only
-//! updated when the beam passes over it, and looking down it is lost in the ground when it closes or opens slowly.
-//! Targets going away are seen less far than closing ones.
+//! updated when the beam passes over it. Air returns depend on aspect, external stores and the terrain in the beam.
 //!
 //! Air: range while search (with situation awareness once a target is picked), track while scan, velocity search,
 //! single target track, and the air combat modes that lock the first thing they find. Ground: map (terrain and what
@@ -31,6 +30,20 @@ class ISA_FC_Track
 	int m_iFlags;
 	int m_iHits;
 	float m_fPainted;
+	float m_fChecked = -1;            // last sensor report tested in single target track
+	bool m_bConfirmed;
+	float m_fQuality = 1;
+	bool m_bCoasting;
+
+	void SetQuality(float quality)
+	{
+		m_fQuality = Math.Clamp(quality, 0, 1);
+		// Separate thresholds keep brief dropouts from toggling the symbol on every update.
+		if (m_fQuality <= 0.8)
+			m_bCoasting = true;
+		else if (m_fQuality >= 0.95)
+			m_bCoasting = false;
+	}
 
 	vector At(float now)
 	{
@@ -212,6 +225,33 @@ class ISA_FC_Radar
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected static float Smooth(float x)
+	{
+		x = Math.Clamp(x, 0, 1);
+		return x * x * (3 - 2 * x);
+	}
+
+	protected float Surface(vector at)
+	{
+		return ISA_FC_Sensor.Surface(GetGame().GetWorld(), at);
+	}
+
+	//! Game approximation. Sample beneath the return and twice beyond it; terrain masking is handled by the server.
+	protected float Background(vector way, float range)
+	{
+		float spread = Math.Max(1, range * Math.Tan(BAR_HALF * Math.DEG2RAD));
+		float clutter = Smooth(-way[1] / spread);
+		float step = Math.Min(0.125, 2000 / Math.Max(range, 1));
+		for (int i = 0; i < 3 && clutter < 1; i++)
+		{
+			float factor = 1 + i * step;
+			vector at = m_Own.m_vPosition + way * factor;
+			float clearance = at[1] - Surface(at);
+			clutter = Math.Max(clutter, 1 - Smooth(clearance / (spread * factor)));
+		}
+		return clutter;
+	}
+
 	//! Can the beam see it at all, wherever it is pointed now: antenna travel, range and the ground behind
 	protected bool Detectable(ISA_FC_Target target, bool certain)
 	{
@@ -234,32 +274,31 @@ class ISA_FC_Radar
 			return speed < MOVING;
 		}
 
-		if (!target.IsAir())
+		if (!target.IsAir() || m_fNow - target.m_fTime > 0.6)
 			return false;
-		float limit = m_Data.m_fDetectRange * MILE * Math.Pow(Math.Max(0.1, target.Section()) / 5, 0.25);
+		vector sight = way.Normalized();
+		float rangeScale = MILE * Math.Pow(Math.Max(0.1, target.Section()) / 5, 0.25);
+		if (m_Data.m_fMaxDetectRange > 0 && range >= m_Data.m_fMaxDetectRange * rangeScale)
+			return false;
+		float limit = m_Data.m_fDetectRange * rangeScale;
 		// a jammer hides it until its echo is stronger than the noise: the burn-through range
 		if (target.IsJamming())
 			limit *= ISA_FC_Ecm.BURN_THROUGH;
-		vector sight = way.Normalized();
 		float coming = -vector.Dot(target.m_vVelocity, sight);
-		if (m_eMode == ISA_FC_ERadar.VS && !m_bSingle)
+		float band = m_Data.m_fClutterSpeed / 1.94384;
+		if (IsVelocityPicture())
 		{
 			// velocity search: only what comes this way, but farther out
-			if (coming < m_Data.m_fClutterSpeed / 1.94384)
+			if (coming < band)
 				return false;
 			limit *= 1.3;
 		}
-		else if (coming < 0)
-		{
-			limit *= 0.7;
-		}
-		if (sight[1] < -0.02)
-		{
-			limit *= m_Data.m_fLookDown;
-			// the notch: no doppler against the ground
-			if (Math.AbsFloat(vector.Dot(target.m_vVelocity, sight)) < m_Data.m_fClutterSpeed / 1.94384)
-				return false;
-		}
+		if (range >= limit * 1.1)
+			return false;
+		float clutter = Background(way, range);
+		limit *= Math.Lerp(1, m_Data.m_fLookDown, clutter);
+		if (band > 0)
+			limit *= 1 - clutter * (1 - Smooth(Math.AbsFloat(coming) / (1.5 * band)));
 		if (certain)
 			return range < limit * 1.1;
 		return range < limit * (0.8 + 0.3 * Math.RandomFloat01());
@@ -283,6 +322,10 @@ class ISA_FC_Radar
 		track.m_vForward = target.m_vForward;
 		track.m_iFlags = target.m_iFlags;
 		track.m_fPainted = m_fNow;
+		track.m_fChecked = target.m_fTime;
+		track.m_bConfirmed = true;
+		if (!m_bSingle)
+			track.SetQuality(1);
 		track.m_iHits++;
 	}
 
@@ -301,7 +344,7 @@ class ISA_FC_Radar
 		if (m_eMode == ISA_FC_ERadar.SAR)
 			TakeImage();
 		else if (m_bSingle)
-			Hold();
+			Hold(dt);
 		else if (IsCombatMode())
 			Acquire(dt);
 		else
@@ -365,7 +408,7 @@ class ISA_FC_Radar
 	}
 
 	//! Single target track: the antenna stays on it
-	protected void Hold()
+	protected void Hold(float dt)
 	{
 		ISA_FC_Track track = Find(m_Bug);
 		if (!track)
@@ -374,8 +417,29 @@ class ISA_FC_Radar
 			return;
 		}
 		ISA_FC_Target target = ISA_FC_Contacts.Find(m_Bug);
-		bool seen = target && (Detectable(target, true) || !IsAirMode() && !target.IsAir());
-		if (seen)
+		if (IsAirMode())
+		{
+			// The contacts feed is slower than the cockpit. Extrapolating a packet is not a new hit.
+			if (target && target.m_fTime > track.m_fChecked)
+			{
+				track.m_fChecked = target.m_fTime;
+				track.m_bConfirmed = Detectable(target, true);
+				if (track.m_bConfirmed)
+					Paint(target);
+			}
+			bool fresh = target && track.m_bConfirmed && m_fNow - track.m_fChecked <= 0.4;
+			if (fresh)
+				track.SetQuality(track.m_fQuality + dt);
+			else
+				track.SetQuality(track.m_fQuality - dt / STALE_LOCK);
+			if (track.m_fQuality <= 0 || m_fNow - track.m_fPainted > STALE_LOCK)
+			{
+				Release();
+				m_aTracks.RemoveItem(track);
+				return;
+			}
+		}
+		else if (target && !target.IsAir())
 			Paint(target);
 		else if (m_fNow - track.m_fPainted > STALE_LOCK)
 		{
@@ -487,7 +551,7 @@ class ISA_FC_Radar
 			if (!ground && Math.AbsFloat(el - m_fAntennaElevation) > BAR_HALF)
 				continue;
 			ISA_FC_Track known = Find(target.m_Id);
-			if (known && m_fNow - known.m_fPainted < 0.4)
+			if (known && (m_fNow - known.m_fPainted < 0.4 || (!ground && target.m_fTime <= known.m_fChecked)))
 				continue;
 			if (Detectable(target, false))
 				Paint(target);
@@ -498,10 +562,11 @@ class ISA_FC_Radar
 		{
 			m_fDwell -= dt;
 			ISA_FC_Target held = ISA_FC_Contacts.Find(m_Bug);
-			if (m_fDwell <= 0 && held && Detectable(held, true))
+			if (m_fDwell <= 0 && held)
 			{
 				m_fDwell = DWELL;
-				Paint(held);
+				if ((ground || !bug || held.m_fTime > bug.m_fChecked) && Detectable(held, true))
+					Paint(held);
 			}
 		}
 	}
@@ -509,10 +574,11 @@ class ISA_FC_Radar
 	protected void Age()
 	{
 		float memory = m_Data.m_fTrackMemory;
+		float sweepTime = Azimuth() * 2 * Bars() / Math.Max(1, m_Data.m_fScanSpeed);
 		if (m_eMode == ISA_FC_ERadar.RWS || m_eMode == ISA_FC_ERadar.VS || IsGroundMode())
 		{
 			// returns stay about as long as the next frame of the scan takes
-			memory = Math.Max(3, Azimuth() * 2 * Bars() / m_Data.m_fScanSpeed * 2);
+			memory = Math.Max(3, sweepTime * 2);
 		}
 		for (int i = m_aTracks.Count() - 1; i >= 0; i--)
 		{
@@ -520,7 +586,16 @@ class ISA_FC_Radar
 			float keep = memory;
 			if (track.m_Id == m_Bug)
 				keep = Math.Min(m_Data.m_fTrackMemory, Math.Max(memory, 4));
-			if (m_fNow - track.m_fPainted <= keep)
+			float age = m_fNow - track.m_fPainted;
+			if (IsAirMode() && !(m_bSingle && track.m_Id == m_Bug))
+			{
+				// A routine interval between sweeps is not a lost return.
+				float revisit = sweepTime;
+				if (track.m_Id == m_Bug && m_eMode == ISA_FC_ERadar.RWS)
+					revisit = DWELL;
+				track.SetQuality(1 - ISA_FC_Math.Share(age, Math.Min(revisit, keep * 0.8), keep));
+			}
+			if (age <= keep)
 				continue;
 			if (track.m_Id == m_Bug)
 				Release();

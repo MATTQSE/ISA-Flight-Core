@@ -836,7 +836,8 @@ class ISA_FC_Avionics
 	void Autopilot(ISA_FC_Switches switches, ISA_FC_State state, ISA_FC_Inputs inputs, ISA_FC_AircraftData data)
 	{
 		m_bPilotEngaged = false;
-		if (!switches || !data.m_Control.m_bFlyByWire)
+		// The Tomcat uses a separate AFCS even though its flight controls are mechanical.
+		if (!switches || (!data.m_Control.m_bFlyByWire && switches.Find("FC_CRANK") < 0))
 			return;
 		int pitchMode = PitchAp(switches);
 		int rollMode = switches.State("ROLL_AP", 1);
@@ -857,6 +858,8 @@ class ISA_FC_Avionics
 		{
 			// the solenoid lets the switch spring back
 			SetPitchAp(switches, 1);
+			switches.Follow("AP_ATT", 0);
+			switches.Follow("AP_ALT", 0);
 			m_iPitchWas = 1;
 			return;
 		}

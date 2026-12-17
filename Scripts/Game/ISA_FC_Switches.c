@@ -121,6 +121,7 @@ class ISA_FC_Switches
 			return;
 		ISA_FC_SwitchData data = m_Data.m_aSwitches[index];
 		int state = m_aStates[index];
+		if (data.m_bStaticOnly) state = data.m_iStart;
 		if (!data.m_sModel.IsEmpty())
 		{
 			if (data.m_bRocker)
@@ -216,7 +217,7 @@ class ISA_FC_Switches
 	protected bool OnScreen(ISA_FC_SwitchData data, out float x, out float y, out float size)
 	{
 		// no radius: worked by keys only, not with the pointer (the throttle's cutoff stop)
-		if (data.m_fRadius <= 0)
+		if (data.m_bStaticOnly || data.m_fRadius <= 0)
 			return false;
 		CameraBase camera = GetGame().GetCameraManager().CurrentCamera();
 		vector view[4];
@@ -354,6 +355,7 @@ class ISA_FC_Switches
 	int Work(int index, int way)
 	{
 		ISA_FC_SwitchData data = m_Data.m_aSwitches[index];
+		if (data.m_bStaticOnly) return -1;
 		array<int> states = m_aStates;
 		m_fPressed = ISA_FC_Sensor.Now() + 0.15;
 		if (data.m_bRocker)
@@ -422,6 +424,11 @@ class ISA_FC_Switches
 			return;
 		states[index] = state;
 		Turn(index);
+	}
+
+	int Initial(int index)
+	{
+		return m_Data.m_aSwitches[index].m_iStart;
 	}
 
 	int Find(string id)

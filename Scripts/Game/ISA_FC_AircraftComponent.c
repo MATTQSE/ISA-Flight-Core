@@ -84,6 +84,7 @@ class ISA_FC_AircraftComponent : ScriptComponent
 	// armament
 	protected static ref array<ISA_FC_AircraftComponent> s_aAll = {};
 	protected ref ISA_FC_Loadout m_Loadout;
+	protected float m_fFrontalSection;
 	protected ref ISA_FC_Sensor m_Sensor;
 	protected ref ISA_FC_Audio m_Audio;
 	protected ref ISA_FC_Effects m_Effects;
@@ -134,6 +135,13 @@ class ISA_FC_AircraftComponent : ScriptComponent
 	ISA_FC_Loadout GetLoadout()
 	{
 		return m_Loadout;
+	}
+
+	float FrontalSection()
+	{
+		if (!m_Loadout)
+			return m_Data.m_Structure.m_fRadarSection;
+		return m_fFrontalSection;
 	}
 
 	//! Every aircraft of this mod in the world
@@ -212,6 +220,7 @@ class ISA_FC_AircraftComponent : ScriptComponent
 			if (m_TwinComponent)
 			{
 				m_State.m_Twin = m_TwinComponent.m_Systems;
+				m_State.m_Twin.m_fIdleRpm = m_Data.m_Engine.m_fIdleRpm;
 				if (m_iInitialNozzles) ISA_FC_FlightFrame.RestoreNozzles(m_State, m_iInitialNozzles);
 			}
 		}
@@ -550,7 +559,7 @@ class ISA_FC_AircraftComponent : ScriptComponent
 			bool inside = ObserverInside();
 			m_ObserverPanel.Show(inside);
 			if (m_ObserverControls)
-				m_ObserverControls.Update(inside);
+				m_ObserverControls.Update(inside, timeSlice);
 			if (inside)
 			{
 				BaseWorld world = owner.GetWorld();
@@ -1135,6 +1144,8 @@ class ISA_FC_AircraftComponent : ScriptComponent
 		// RplLoad can run before OnPostInit. Decoding must not depend on the aircraft config.
 		int sweepValue = (flags / FLAG_SWEEP) & 127;
 		m_State.m_fSweep = sweepValue / 127.0;
+		// The pilot drives the actuators. On transfer, hold the last received position.
+		m_State.m_fSelectedSweep = m_State.m_fSweep;
 		int travel = (flags / FLAG_GEAR_TRAVEL) & 31;
 		if (m_Inputs.m_bGearDown)
 			travel = 31 - travel;
@@ -1248,6 +1259,7 @@ class ISA_FC_AircraftComponent : ScriptComponent
 			return;
 		m_State.m_fStoresMass = m_Loadout.Mass(m_Data.m_Combat);
 		m_State.m_fStoresDrag = m_Loadout.Drag(m_Data.m_Combat);
+		m_fFrontalSection = m_Data.m_Structure.FrontalSection(m_Loadout.ExternalShare(m_Data.m_Combat));
 		m_bStoresDirty = true;
 	}
 

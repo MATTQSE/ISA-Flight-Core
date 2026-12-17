@@ -356,8 +356,18 @@ class ISA_FC_StructureData
 	ref array<ref ISA_FC_Point> m_aPoints;
 	[Attribute("100", desc: "Damage it takes from weapons before it is lost")]
 	float m_fHitPoints;
-	[Attribute("5", desc: "Radar cross section seen from ahead [m2]")]
+	[Attribute("5", desc: "Clean radar cross section seen from ahead [m2]")]
 	float m_fRadarSection;
+	[Attribute("0", desc: "Frontal section with every external station full [m2], zero keeps the clean value")]
+	float m_fLoadedRadarSection;
+
+	float FrontalSection(float externalShare)
+	{
+		if (m_fLoadedRadarSection <= 0)
+			return m_fRadarSection;
+		return Math.Lerp(m_fRadarSection, m_fLoadedRadarSection, externalShare);
+	}
+
 	[Attribute("3", desc: "Speed into the ground that destroys at a point of the airframe [m/s]")]
 	float m_fCrashImpactSpeed;
 	[Attribute("40", desc: "Speed along the ground that destroys a sliding airframe [m/s]")]
@@ -411,6 +421,8 @@ class ISA_FC_SwitchData
 	string m_sPreviewSound;
 	[Attribute("0", desc: "The cockpit mesh already contains this control. Only add the input target.")]
 	bool m_bEmbedded;
+	[Attribute("0", desc: "Leave this control at its rest pose with no mouse or panel binding input")]
+	bool m_bStaticOnly;
 	[Attribute("0", desc: "Two-way rocker. Keep the selected value and return the cap to centre.")]
 	bool m_bRocker;
 	[Attribute("", desc: "Optional panel key text. Separate two lines with |")]

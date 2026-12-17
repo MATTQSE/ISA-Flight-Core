@@ -411,10 +411,13 @@ class ISA_FC_PilotController
 		ISA_FC_Inputs inputs = m_Plane.GetInputs();
 		Helmet(dt);
 		Body(dt);
+		ISA_FC_DisplayStation station;
+		if (m_Cockpit) station = m_Cockpit.GetMfd().Station();
+		if (station && m_Plane.GetState().m_Twin && !m_Weapons && station.Screen(2))
+			station.DisplaySupply(m_Switches, m_Plane.GetState().m_Twin.MainPower());
 		m_Avionics.Update(m_Plane, m_Switches, m_Weapons, dt);
-		if (m_Cockpit && m_Cockpit.GetMfd().Station())
+		if (station)
 		{
-			ISA_FC_DisplayStation station = m_Cockpit.GetMfd().Station();
 			if (m_Plane.SoloRear())
 			{
 				station.UpdatePower(m_Avionics.m_bMfdPower, m_Plane.GetState(), m_Avionics);
@@ -458,6 +461,25 @@ class ISA_FC_PilotController
 		SeatKey(input);
 		if (m_PanelBindings && !m_Plane.SoloRear())
 		{
+			if (m_Plane.GetState().m_Twin && !m_Weapons && m_Cockpit && station && station.Screen(2))
+			{
+				station.UpdatePower(m_Avionics.m_bMfdPower, m_Plane.GetState(), m_Avionics);
+				ISA_FC_AeroData aero = m_Plane.GetData().m_Aero;
+				if (aero.m_bVariableSweep)
+				{
+					input.ActivateContext("ISA_FC_WingContext");
+					m_Plane.GetState().SelectSweep(aero, input.GetActionTriggered("ISA_FC_SweepMode"),
+						input.GetActionValue("ISA_FC_SweepAft") - input.GetActionValue("ISA_FC_SweepForward"), dt);
+				}
+				station.TwinKeys(input, m_Switches, m_Plane, dt);
+				if (input.GetActionTriggered("ISA_FC_ApAttitude")) SelectPitchHold(0);
+				if (input.GetActionTriggered("ISA_FC_ApAltitude")) SelectPitchHold(2);
+				if (input.GetActionTriggered("ISA_FC_ApHeading")) m_Switches.Follow("ROLL_AP", 2);
+				if (input.GetActionTriggered("ISA_FC_ApBank")) m_Switches.Follow("ROLL_AP", 1);
+				if (input.GetActionTriggered("ISA_FC_ApNavigation")) m_Switches.Follow("ROLL_AP", 0);
+				if (input.GetActionTriggered("ISA_FC_MainPowerOn")) SetMainPower(2);
+				if (input.GetActionTriggered("ISA_FC_MainPowerOff")) SetMainPower(0);
+			}
 			float bindingTime = ISA_FC_Sensor.Now();
 			foreach (ISA_FC_PanelBinding binding : m_PanelBindings.m_aEntries)
 			{
@@ -891,6 +913,23 @@ class ISA_FC_PilotController
 		PressAt(m_iHover, way);
 	}
 
+	protected void SelectPitchHold(int mode)
+	{
+		// Select the reference and engage the Tomcat AFCS together.
+		m_Switches.Follow("AP_ALT", mode == 2);
+		m_Switches.Follow("AP_ATT", 1);
+		m_Avionics.SetPitchAp(m_Switches, mode);
+	}
+
+	protected void SetMainPower(int setting)
+	{
+		int index = m_Switches.Find("MAIN_PWR");
+		int delta = setting - m_Switches.State("MAIN_PWR", setting);
+		if (index >= 0 && delta != 0) PressAt(index, delta);
+		if (setting == 2 && m_Cockpit && m_Cockpit.GetMfd().Station())
+			m_Cockpit.GetMfd().Station().DisplaySupply(m_Switches, m_Plane.GetState().m_Twin.MainPower(), true);
+	}
+
 	protected void PressAt(int index, int way)
 	{
 		if (!m_Switches || index < 0 || m_Plane.SoloRear() || Busy())
@@ -899,6 +938,7 @@ class ISA_FC_PilotController
 		string worked = m_Switches.Id(index);
 		int before = m_Switches.State(worked, 0);
 		int state = m_Switches.Work(index, way);
+		if (state < 0) return;
 		ISA_FC_Audio audio = m_Plane.GetAudio();
 		string preview = m_Plane.GetData().m_Cockpit.m_aSwitches[index].m_sPreviewSound;
 		if (!preview.IsEmpty())
