@@ -154,13 +154,19 @@ class ISA_FC_Effects
 	void ISA_FC_Effects(ISA_FC_AircraftData data)
 	{
 		ISA_FC_FxData fx = data.m_Fx;
+		ResourceName flame = FLAME;
+		if (!fx.m_sFlame.IsEmpty())
+			flame = fx.m_sFlame;
+		ResourceName diamonds = DIAMONDS;
+		if (!fx.m_sDiamonds.IsEmpty())
+			diamonds = fx.m_sDiamonds;
 		foreach (ISA_FC_Point point : fx.m_aNozzles)
 		{
 			vector at = point.m_vPosition;
 			m_aNozzleAt.Insert(at);
 			m_aLastRpm.Insert(0);
-			m_aFlames.Insert(Make(FLAME, at));
-			m_aDiamonds.Insert(Make(DIAMONDS, at));
+			m_aFlames.Insert(Make(flame, at));
+			m_aDiamonds.Insert(Make(diamonds, at));
 			m_aNozzles.Insert(Make(NOZZLE, at));
 			m_aSmoke.Insert(Make(SMOKE, at - Vector(0, 0, 1.5)));
 			m_aContrails.Insert(Make(CONTRAIL, at - Vector(0, 0, 9)));
