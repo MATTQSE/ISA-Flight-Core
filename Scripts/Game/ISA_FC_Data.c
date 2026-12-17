@@ -637,6 +637,10 @@ class ISA_FC_FxData
 	float m_fContrailHeight;
 	[Attribute("680", desc: "Bingo call below this fuel [kg]")]
 	float m_fBingoFuel;
+	[Attribute("", UIWidgets.ResourcePickerThumbnail, desc: "Afterburner flame; empty for the core's own", params: "ptc")]
+	ResourceName m_sFlame;
+	[Attribute("", UIWidgets.ResourcePickerThumbnail, desc: "Shock diamonds in the afterburner plume; empty for the core's own", params: "ptc")]
+	ResourceName m_sDiamonds;
 }
 
 [BaseContainerProps()]
